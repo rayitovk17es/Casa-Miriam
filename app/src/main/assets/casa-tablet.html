@@ -63,8 +63,8 @@ var CONFIG = {
   esperaEnvio: 90,            // segundos sin cambios antes de mandar el aviso agrupado
   recordatorioNoche: "20:30", // aviso de tareas pendientes ("" para desactivarlo)
 
-  // Tiempo (Open-Meteo). Por defecto, Madrid
-  lat: 40.390, lon: -3.659,
+  // Tiempo (Open-Meteo). Se usa la ubicación de la tablet; si no la da, A Coruña
+  lat: 43.3623, lon: -8.4115, ciudad: "A Coruña",
 
   nocheDesde: 21, nocheHasta: 7   // Nena duerme y la pantalla baja el brillo
 };
@@ -606,7 +606,8 @@ function defaultsConfig() {
     horaTareas: CONFIG.horaTareas,
     recordatorioNoche: CONFIG.recordatorioNoche,
     salva: 10,                     // minutos sin tocar antes del salvapantallas de Nena (0 = nunca)
-    lat: CONFIG.lat, lon: CONFIG.lon
+    lat: CONFIG.lat, lon: CONFIG.lon, ciudad: CONFIG.ciudad,
+    ubicAuto: true                 // usar la ubicación de la tablet (wifi/GPS)
   };
 }
 function cfg() { return S.config; }
@@ -1031,9 +1032,14 @@ function pintarConfig() {
        '<div class="fila2"><div><label>Salvapantallas de Nena tras (minutos sin tocar, 0 = nunca)</label>' +
        '<input type="text" value="' + esc(String(cfgTmp.salva == null ? 10 : cfgTmp.salva)) + '" oninput="cfgSalva(this)" style="width:90px"></div>' +
        '<div><label>De ' + CONFIG.nocheDesde + ':00 a ' + CONFIG.nocheHasta + ':00 Nena duerme y la pantalla se oscurece</label></div></div>' +
-       '<div class="fila2"><div><label>Latitud del tiempo</label>' +
+       '<div class="cfgCampo" style="margin-top:6px"><label>Ubicación del tiempo</label>' +
+       '<span class="cfgAdd" style="' + (cfgTmp.ubicAuto !== false ? "background:var(--cafe);color:#fff;border-style:solid" : "") + '" onclick="cfgUbic(true)">📍 La de la tablet</span> ' +
+       '<span class="cfgAdd" style="' + (cfgTmp.ubicAuto === false ? "background:var(--cafe);color:#fff;border-style:solid" : "") + '" onclick="cfgUbic(false)">✏ Fija (abajo)</span>' +
+       '<div class="nota">' + (S.ubic ? "Ahora la tablet está en <b>" + esc(S.ubic.ciudad || (S.ubic.lat.toFixed(3) + ", " + S.ubic.lon.toFixed(3))) + "</b>." :
+         "La tablet aún no ha dado su ubicación: activa <b>Ubicación</b> en los ajustes de Android y permite a Casa usarla. Mientras, se usa " + esc(cfgTmp.ciudad || "la fija") + ".") + "</div></div>" +
+       '<div class="fila2"><div><label>Latitud fija</label>' +
        '<input type="text" value="' + esc(String(cfgTmp.lat)) + '" oninput="cfgLat(this)" style="width:130px"></div>' +
-       '<div><label>Longitud del tiempo</label>' +
+       '<div><label>Longitud fija</label>' +
        '<input type="text" value="' + esc(String(cfgTmp.lon)) + '" oninput="cfgLon(this)" style="width:130px"></div></div>' +
        '</div>';
   // Panel en el móvil (web servida por la propia tablet en la wifi de casa)
@@ -1136,6 +1142,7 @@ function cfgCuiDel(i) { cfgTmp.cuidados.splice(i, 1); pintarConfig(); }
 function cfgCuiAdd() { cfgTmp.cuidados.push({ nombre: "", cada: 30, ultima: "" }); pintarConfig(); }
 function cfgSalva(el) { var n = parseInt(el.value, 10); cfgTmp.salva = isNaN(n) ? 10 : Math.max(0, Math.min(240, n)); }
 function cfgNoche(el) { cfgTmp.recordatorioNoche = trim(el.value); }
+function cfgUbic(auto) { cfgTmp.ubicAuto = auto; pintarConfig(); }
 function cfgLat(el) { var n = parseFloat(el.value); if (!isNaN(n)) cfgTmp.lat = n; }
 function cfgLon(el) { var n = parseFloat(el.value); if (!isNaN(n)) cfgTmp.lon = n; }
 function guardarConfig() {
@@ -1630,8 +1637,29 @@ var WMO = { 0:["☀️","Despejado"], 1:["🌤","Casi despejado"], 2:["⛅","Par
   61:["🌧","Lluvia débil"], 63:["🌧","Lluvia"], 65:["🌧","Lluvia fuerte"], 71:["🌨","Nieve débil"], 73:["🌨","Nieve"],
   75:["❄️","Nieve fuerte"], 80:["🌦","Chubascos"], 81:["🌧","Chubascos"], 82:["⛈","Chubascos fuertes"],
   95:["⛈","Tormenta"], 96:["⛈","Tormenta con granizo"], 99:["⛈","Tormenta con granizo"] };
+// Ubicación: la que da la tablet (wifi/GPS) o la fija de Ajustes
+function leerUbicacion() {
+  if (!window.Tablet || !Tablet.ubicacion) return;
+  var t = ""; try { t = Tablet.ubicacion(); } catch (e) {}
+  if (!t) return;
+  try {
+    var u = JSON.parse(t);
+    if (typeof u.lat === "number" && typeof u.lon === "number") {
+      var cambia = !S.ubic || Math.abs(S.ubic.lat - u.lat) > 0.02 || Math.abs(S.ubic.lon - u.lon) > 0.02;
+      S.ubic = u; guardar();
+      if (cambia) cargarTiempo();
+    }
+  } catch (e) {}
+}
+function ubicacionTiempo() {
+  if (cfg().ubicAuto !== false && S.ubic) return { lat: S.ubic.lat, lon: S.ubic.lon, ciudad: S.ubic.ciudad || "" };
+  return { lat: cfg().lat, lon: cfg().lon, ciudad: cfg().ciudad || "" };
+}
+// La app avisa cuando Android da una ubicación nueva
+function ubicacionLista() { leerUbicacion(); }
 function cargarTiempo() {
-  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + cfg().lat + "&longitude=" + cfg().lon +
+  var U = ubicacionTiempo();
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + U.lat.toFixed(4) + "&longitude=" + U.lon.toFixed(4) +
     "&current=temperature_2m,relative_humidity_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min" +
     "&hourly=precipitation_probability&timezone=Europe%2FMadrid&forecast_days=5";
   peticion("GET", url, null, function (txt) {
@@ -1640,7 +1668,8 @@ function cargarTiempo() {
     S.tiempo = w[0] + " " + Math.round(c.temperature_2m) + "° · " + w[1];
     S.lluvia = avisoLluvia(d);
     $("ahora").innerHTML = '<div class="ico">' + w[0] + '</div><div class="t">' + Math.round(c.temperature_2m) + "°</div>" +
-      '<div class="d">' + w[1] + (c.relative_humidity_2m != null ? " · " + c.relative_humidity_2m + "% hum." : "") + "</div>" +
+      '<div class="d">' + w[1] + (c.relative_humidity_2m != null ? " · " + c.relative_humidity_2m + "% hum." : "") +
+      (U.ciudad ? '<br><span style="font-size:15px">📍 ' + esc(U.ciudad) + "</span>" : "") + "</div>" +
       (S.lluvia ? '<div class="lluvia">' + esc(S.lluvia) + "</div>" : "");
     f = d.daily || { time: [] };
     for (i = 1; i < f.time.length; i++) {
@@ -2107,6 +2136,7 @@ function vuelta() {
   reloj();
   generarDia();
   avisoEventos();
+  leerUbicacion();
   if (cfg().tgToken && !S.tgBot) tgConocerBot();
   if (cfg().tgToken) tgEscuchar(); else leerEntrada();   // Telegram si está puesto; si no, ntfy
   jobEnvio();

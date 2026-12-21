@@ -20,6 +20,7 @@ pueden convivir en el mismo dispositivo.
   19:00 de los eventos de mañana.
 - **Móviles** (botón de la barra): QR de la web para el iPhone (PIN `1001`), QR para suscribir el
   calendario en el Calendario del iPhone y QR del grupo de Telegram.
+- **Tiempo** del sitio donde está la tablet (ubicación por wifi/GPS; si no, A Coruña).
 - **Noche** de 21:00 a 7:00: fondo con Nena durmiendo y brillo bajo.
 - Copia de seguridad diaria en `Descargas/casa-nena-copia.json` (Ajustes → Copia de seguridad).
 
@@ -28,8 +29,9 @@ pueden convivir en el mismo dispositivo.
 2. Abrir Casa. Para que arranque sola: Ajustes de Android → Aplicaciones → Aplicaciones predeterminadas →
    **Aplicación de inicio → Casa**. (También al pulsar el botón de inicio y elegir "Casa · Siempre".)
 3. Ajustes de Android → Batería → Casa → **Sin restricciones**.
-4. En la app, Ajustes: ubicación del tiempo y, si no viene de serie, el token del bot de Telegram.
-5. Botón **Móviles**: escanear los QR.
+4. Activar **Ubicación** en los ajustes de Android y permitir a Casa usarla (para el tiempo).
+5. En la app, Ajustes: si no viene de serie, el token del bot de Telegram.
+6. Botón **Móviles**: escanear los QR.
 
 ## Compilar
 GitHub Actions (`.github/workflows/compilar-apk.yml`) compila en cada cambio y publica la APK en Releases.

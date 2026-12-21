@@ -9,6 +9,12 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Looper;
 import android.net.Uri;
 import android.provider.MediaStore;
 import android.graphics.Color;
@@ -41,6 +47,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -54,6 +62,8 @@ public class MainActivity extends Activity {
     private static final String PANEL = "file:///android_asset/casa-tablet.html";
     private WebView web;
     private ServidorCasa servidor;
+    /** Última ubicación conocida en JSON ({"lat","lon","ciudad","t"}) para el tiempo del panel. */
+    private volatile String ubicacionJson = "";
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -97,6 +107,7 @@ public class MainActivity extends Activity {
 
         ocultarBarras();
         pedirPermisoCopia();
+        pedirPermisoUbicacion();
 
         // Panel para los móviles en la wifi de casa (http://IP-de-la-tablet:8080)
         servidor = new ServidorCasa(getAssets(), new ServidorCasa.Api() {
@@ -147,6 +158,110 @@ public class MainActivity extends Activity {
                     Manifest.permission.READ_EXTERNAL_STORAGE}, 1);
         }
     }
+
+    // ----------------------------------------------------------------
+    //  Ubicación (para que el tiempo sea el del sitio donde está la tablet)
+    // ----------------------------------------------------------------
+    private static final int PEDIR_UBICACION = 2;
+
+    private boolean tienePermisoUbicacion() {
+        return Build.VERSION.SDK_INT < 23
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void pedirPermisoUbicacion() {
+        if (tienePermisoUbicacion()) {
+            actualizarUbicacion();
+        } else if (Build.VERSION.SDK_INT >= 23) {
+            requestPermissions(new String[]{
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION}, PEDIR_UBICACION);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int peticion, String[] permisos, int[] resultados) {
+        super.onRequestPermissionsResult(peticion, permisos, resultados);
+        if (peticion == PEDIR_UBICACION && tienePermisoUbicacion()) actualizarUbicacion();
+    }
+
+    /** Coge la última ubicación conocida y pide una nueva (wifi o GPS). */
+    @SuppressLint("MissingPermission")
+    private void actualizarUbicacion() {
+        if (!tienePermisoUbicacion()) return;
+        try {
+            final LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+            if (lm == null) return;
+            Location mejor = null;
+            for (String p : lm.getProviders(true)) {
+                Location l = lm.getLastKnownLocation(p);
+                if (l != null && (mejor == null || l.getTime() > mejor.getTime())) mejor = l;
+            }
+            if (mejor != null) guardarUbicacion(mejor);
+            String prov = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER
+                    : lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER : null;
+            if (prov == null) return;
+            lm.requestSingleUpdate(prov, new LocationListener() {
+                @Override
+                public void onLocationChanged(Location l) {
+                    guardarUbicacion(l);
+                }
+
+                @Override
+                public void onStatusChanged(String p, int s, Bundle b) {
+                }
+
+                @Override
+                public void onProviderEnabled(String p) {
+                }
+
+                @Override
+                public void onProviderDisabled(String p) {
+                }
+            }, Looper.getMainLooper());
+        } catch (Throwable ignore) {
+        }
+    }
+
+    /** Guarda la ubicación y busca el nombre de la ciudad (en segundo plano, necesita internet). */
+    private void guardarUbicacion(final Location l) {
+        final double lat = l.getLatitude(), lon = l.getLongitude();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String ciudad = "";
+                try {
+                    if (Geocoder.isPresent()) {
+                        List<Address> r = new Geocoder(MainActivity.this, new Locale("es", "ES")).getFromLocation(lat, lon, 1);
+                        if (r != null && !r.isEmpty()) {
+                            Address a = r.get(0);
+                            ciudad = a.getLocality() != null ? a.getLocality()
+                                    : a.getSubAdminArea() != null ? a.getSubAdminArea() : "";
+                        }
+                    }
+                } catch (Throwable ignore) {
+                }
+                try {
+                    JSONObject o = new JSONObject();
+                    o.put("lat", lat);
+                    o.put("lon", lon);
+                    o.put("ciudad", ciudad);
+                    o.put("t", System.currentTimeMillis());
+                    ubicacionJson = o.toString();
+                } catch (Throwable ignore) {
+                }
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (web != null) web.evaluateJavascript("typeof ubicacionLista === 'function' && ubicacionLista()", null);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private long ultimaPeticionUbicacion = 0;
 
     private static final String NOMBRE_COPIA = "casa-nena-copia.json";
     private static final int PEDIR_COPIA = 77;
@@ -304,6 +419,22 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+
+        /** Ubicación de la tablet en JSON ("" si aún no hay). Pide una nueva como mucho cada 3 horas. */
+        @JavascriptInterface
+        public String ubicacion() {
+            long ahora = System.currentTimeMillis();
+            if (ahora - ultimaPeticionUbicacion > 3 * 3600 * 1000L) {
+                ultimaPeticionUbicacion = ahora;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        actualizarUbicacion();
+                    }
+                });
+            }
+            return ubicacionJson;
         }
 
         /** Dirección del panel para móviles en la wifi de casa ("" si no hay red). */
