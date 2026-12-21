@@ -129,6 +129,11 @@
     <div class="anadir"><input id="nuevoEvF" type="date" style="flex:1.3"><input id="nuevoEvH" type="time" style="flex:1"><button onclick="anadirEvento()">Añadir</button></div>
     <h2>Próximos eventos <span class="n" id="nE"></span></h2>
     <div id="eventos"></div>
+    <h2>Deberes pendientes <span class="n" id="nD"></span></h2>
+    <div id="deberesM"></div>
+    <div class="anadir"><input id="nuevoDb" placeholder="Nuevos deberes (ej.: Ficha de mates)" enterkeyhint="next"></div>
+    <div class="anadir"><select id="nuevoDbQ" style="flex:1;border:2px solid #e0d0b8;border-radius:14px;padding:11px;font-size:16px;background:#fff"></select>
+      <input id="nuevoDbF" type="date" style="flex:1.2"><button onclick="anadirDeber()">Añadir</button></div>
   </section>
 
   <section class="vista" id="vTareas">
@@ -260,6 +265,30 @@ function pintarEventos() {
   $("eventos").innerHTML = h || '<div class="vacio"><img src="/nena.webp" alt="">No hay nada apuntado.<br>¡Añadid el primer plan!</div>';
   $("nE").textContent = lista.length ? "· " + lista.length : "";
 }
+function pintarDeberesM() {
+  var h = "", i, d, l = E.deberes || [];
+  for (i = 0; i < l.length; i++) {
+    d = l[i];
+    h += '<div class="item' + (d.tarde ? " tarde" : "") + '" id="d' + d.id + '" onclick="deberHecho(' + d.id + ')"><span class="chk"></span><span class="txt">' + d.emoji + " " + esc(d.t) +
+      '<span class="sub"><span class="punto" style="background:' + d.c + ';margin-right:5px"></span>' + esc(d.quien) + " · para el " + esc(d.fecha) + "</span></span>" +
+      '<span class="sub" style="white-space:nowrap">' + esc(d.cuando) + "</span></div>";
+  }
+  $("deberesM").innerHTML = h || '<div class="vacio">Nada pendiente 📚✨</div>';
+  $("nD").textContent = l.length ? "· " + l.length : "";
+  var sel = $("nuevoDbQ");
+  if (!sel.options.length && E.ninios) for (i = 0; i < E.ninios.length; i++) { var o = document.createElement("option"); o.value = E.ninios[i].i; o.textContent = E.ninios[i].n; sel.appendChild(o); }
+}
+function deberHecho(id) {
+  var el = $("d" + id); if (el) el.className = "item fuera";
+  setTimeout(function () { accion({ tipo: "deber_hecho", id: id }, "✔ ¡Bien hecho!"); }, 220);
+}
+function anadirDeber() {
+  var t = $("nuevoDb").value.trim(), f = $("nuevoDbF").value, q = $("nuevoDbQ").value;
+  if (!t) { $("nuevoDb").focus(); return; }
+  if (!f) { $("nuevoDbF").focus(); toast("Elige para cuándo"); return; }
+  $("nuevoDb").value = "";
+  accion({ tipo: "deber", txt: t, f: f, quien: +q }, "📚 Apuntado");
+}
 function anadirEvento() {
   var t = $("nuevoEv").value.trim(), f = $("nuevoEvF").value, h = $("nuevoEvH").value;
   if (!t) { $("nuevoEv").focus(); return; }
@@ -270,6 +299,7 @@ function anadirEvento() {
 function pintar() {
   if (!E) return;
   pintarEventos();
+  pintarDeberesM();
   $("fecha").textContent = E.fecha;
   $("botonYo").innerHTML = yo >= 0 ? punto(yo) + " " + esc(E.personas[yo]) : "¿Quién eres?";
   $("tiempo").textContent = E.tiempo;
@@ -382,6 +412,7 @@ function comprado(id) {
   var el = $("c" + id); if (el) el.className = "item fuera";
   setTimeout(function () { accion({ tipo: "comprado", id: id }); }, 220);
 }
+(function () { var d = new Date(Date.now() + 86400000); $("nuevoDbF").value = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); })();
 (function () { var d = new Date(); $("nuevoEvF").value = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); })();
 $("nuevaTarea").addEventListener("keydown", function (e) { if (e.key === "Enter") anadirTarea(); });
 $("nuevaCompra").addEventListener("keydown", function (e) { if (e.key === "Enter") anadirCompra(); });

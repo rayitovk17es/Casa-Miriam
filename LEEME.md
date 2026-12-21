@@ -15,7 +15,14 @@ pueden convivir en el mismo dispositivo.
 - **Inicio**: hora y tiempo · próximos eventos en el centro · hoy en casa (tareas, compra, cómo vamos) · Nena.
 - **Calendario**: mes en grande, se cambia de mes con las flechas o deslizando; al tocar un día se ven sus
   eventos o se añade uno (tipo con icono propio, para quién, hora, repetir cada semana/año, nota, aviso).
-- **Tareas de casa** (reparto Miriam/Oscar), **Compra** y **Cómo vamos**.
+- **Deberes**: deberes, trabajos de clase, exámenes y "llevar al cole" por niño, con hecho/atrasado.
+  Aviso la tarde anterior por Telegram con botones ✔ y recordatorio por la mañana si siguen pendientes.
+- **Compra inteligente**: lista agrupada por secciones del súper, "🔎 Revisa si queda…" según el ritmo
+  al que compráis cada cosa (aprende de vosotros; "Aún queda" lo retrasa) y "Compradas antes" con buscador.
+- **Tareas de casa** (reparto Miriam/Oscar) y **Cómo vamos**.
+- **Iconos del tiempo** dibujados para la app.
+- **Del iPhone a la tablet**: lo que apuntéis en un calendario del iPhone llamado "Casa" se manda a la
+  tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
 - **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
   19:00 de los eventos de mañana.
 - **Móviles** (botón de la barra): QR de la web para el iPhone (PIN `1001`), QR para suscribir el

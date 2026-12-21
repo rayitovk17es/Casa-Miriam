@@ -85,12 +85,12 @@ var CONFIG = {
     box-shadow:0 3px 10px rgba(90,46,23,.18); }
   #rail .logo img { width:62px; }
   .nav { width:80px; padding:9px 0 8px 0; margin:3px 0; border-radius:16px; text-align:center; color:var(--suave);
-    font-size:13px; cursor:pointer; }
+    font-size:13px; cursor:pointer; position:relative; }
   .nav svg { width:30px; height:30px; display:block; margin:0 auto 4px auto; fill:none; stroke:currentColor;
     stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
   .nav.on { background:var(--cafe); color:#fff; box-shadow:0 4px 12px rgba(124,66,37,.3); }
-  .nav .bd { display:inline-block; min-width:18px; padding:0 5px; border-radius:9px; background:var(--rojo); color:#fff;
-    font-size:11px; line-height:18px; margin-left:2px; }
+  .nav .bd { position:absolute; top:4px; right:14px; min-width:18px; padding:0 5px; border-radius:9px; background:var(--rojo); color:#fff;
+    font-size:11px; line-height:18px; box-sizing:border-box; }
   #rail .hueco { flex:1 1 auto; }
   /* Vistas */
   #vistas { position:absolute; top:0; left:96px; right:0; bottom:0; }
@@ -116,7 +116,7 @@ var CONFIG = {
   #hora { font-size:84px; font-weight:300; line-height:1; letter-spacing:-2px; color:var(--cafe); }
   #fecha { font-size:21px; color:var(--suave); margin:8px 0 18px 0; }
   #ahora { margin-bottom:12px; min-height:60px; }
-  #ahora .ico { font-size:50px; float:left; margin-right:12px; line-height:60px; }
+  #ahora .ico { float:left; margin-right:12px; height:60px; margin-top:-2px; }
   #ahora .t { font-size:46px; font-weight:300; line-height:50px; color:var(--choco); }
   #ahora .d { font-size:17px; color:var(--suave); clear:both; padding-top:4px; }
   table.prev { width:100%; border-collapse:collapse; margin-top:6px; }
@@ -140,14 +140,20 @@ var CONFIG = {
   /* Hoy en casa */
   .mini { background:#fdf6ec; border-radius:14px; padding:10px 12px; margin-bottom:10px; cursor:pointer; }
   .mini h4 { margin:0 0 6px 0; font-size:14px; color:var(--caramelo); text-transform:uppercase; letter-spacing:.6px; display:flex; }
-  .mini h4 span { margin-left:auto; color:var(--tenue); font-weight:normal; text-transform:none; letter-spacing:0; }
+  .mini h4 span { margin-left:auto; padding-left:8px; color:var(--tenue); font-weight:normal; text-transform:none; letter-spacing:0; white-space:nowrap; }
   .mini .l { font-size:17px; padding:3px 0; color:var(--choco); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .mini .l.tarde { color:var(--rojo); }
   .mini .v { font-size:15px; color:var(--tenue); }
   #nena { flex:0 0 auto; text-align:center; padding-top:6px; margin-top:auto; }
   #nena img { height:150px; width:auto; }
   #nenaSello { font-size:15px; color:var(--caramelo); font-style:italic; letter-spacing:.3px; }
-  @media (max-height:650px) { #nena img { height:104px; } #hora { font-size:68px; } }
+  @media (max-height:650px) {
+    #nena img { height:78px; } #nenaSello { font-size:13px; } #hora { font-size:58px; }
+    #rail { padding:6px 0; } #rail .logo { width:40px; height:40px; border-radius:20px; margin-bottom:4px; } #rail .logo img { width:40px; }
+    .nav { padding:5px 0 4px 0; margin:1px 0; font-size:11.5px; } .nav svg { width:24px; height:24px; margin-bottom:2px; }
+    .mini { padding:7px 10px; margin-bottom:7px; } #hoyResumen .v { display:none; }
+  }
+  #c3 { overflow:hidden; }
   @media (max-width:1100px) {
     #c1 { flex:25 1 0; } #c2 { flex:47 1 0; } #c3 { flex:28 1 0; }
     #hora { font-size:62px; } #fecha { font-size:18px; margin-bottom:12px; } #ahora .t { font-size:38px; } #ahora .ico { font-size:40px; line-height:50px; }
@@ -183,6 +189,34 @@ var CONFIG = {
   .acc.quien span { flex:1 1 0; margin:0 5px !important; text-align:center; font-size:21px; padding:16px 6px !important; }
   /* Tareas / Compra: dos columnas */
   #t1 { flex:62 1 0; } #t2 { flex:38 1 0; } #k1 { flex:58 1 0; } #k2 { flex:42 1 0; }
+  /* Deberes */
+  #d1 { flex:62 1 0; } #d2 { flex:38 1 0; }
+  .deb { display:flex; align-items:center; background:#fdf6ec; border-radius:16px; padding:10px 12px; margin-bottom:8px; }
+  .deb.tarde { background:#f9e0d6; }
+  .deb.hecho { opacity:.7; }
+  .deb .tx { flex:1 1 auto; min-width:0; margin-left:10px; cursor:pointer; }
+  .deb .ti { font-size:19px; line-height:1.25; }
+  .deb.hecho .ti { text-decoration:line-through; color:var(--suave); }
+  .deb .su { font-size:14.5px; color:var(--suave); margin-top:2px; line-height:1.4; }
+  .deb .cu { flex:0 0 auto; margin-left:8px; font-size:14px; color:var(--cafe); background:#f3e2cd; border-radius:12px; padding:5px 10px; white-space:nowrap; }
+  .deb .cu.ya { background:var(--caramelo); color:#fff; } .deb.tarde .cu { background:var(--rojo); color:#fff; }
+  .chk2 { flex:0 0 auto; width:30px; height:30px; border-radius:16px; border:2.5px solid #d4b693; margin-right:10px; cursor:pointer;
+    text-align:center; line-height:30px; color:#fff; font-size:18px; box-sizing:border-box; }
+  .deb.tarde .chk2 { border-color:var(--rojo); }
+  .chk2.on { background:#00897b; border-color:#00897b; line-height:25px; }
+  svg.ic.mini { width:32px; height:32px; }
+  /* Compra inteligente */
+  .revisa { background:#fbeedd; border-radius:16px; padding:10px 12px 6px 12px; margin-bottom:8px; border:2px solid #f0d9bb; }
+  .revisa h4 { margin:0 0 6px 0; font-size:15px; color:var(--cafe); }
+  .rv { display:flex; align-items:center; padding:6px 0; border-top:1px solid #f0dfc8; }
+  .rv:first-of-type { border-top:none; }
+  .rv .nm { flex:1 1 auto; font-size:18px; } .rv .nm .v { display:block; font-size:13px; color:var(--tenue); }
+  .rv .b { flex:0 0 auto; margin-left:6px; padding:8px 12px; border-radius:12px; background:#efe1cf; font-size:15px; cursor:pointer; }
+  .rv .b.si { background:var(--cafe); color:#fff; }
+  .busca { width:100%; box-sizing:border-box; font-size:17px; padding:10px 12px; border-radius:12px; border:2px solid #e3ccae; background:#fdf6ec; color:var(--choco); margin:4px 0; }
+  /* Iconos del tiempo */
+  svg.wt { width:30px; height:30px; vertical-align:middle; }
+  svg.wt.grande { width:64px; height:64px; }
   /* Calendario */
   #v-calendario { flex-direction:row; }
   #calMes { flex:70 1 0; } #calDia { flex:30 1 0; }
@@ -416,7 +450,49 @@ var CONFIG = {
     <symbol id="i-otro" viewBox="0 0 48 48">
       <path d="M24 4.5l5.7 11.6l12.8 1.9l-9.3 9l2.2 12.7L24 33.7l-11.4 6l2.2-12.7l-9.3-9l12.8-1.9z" fill="#c49a22" stroke="#a37f15" stroke-width="1.6" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="i-trabajo" viewBox="0 0 48 48">
+      <rect x="6" y="9" width="30" height="31" rx="3" fill="#c49a22"/>
+      <circle cx="16" cy="19" r="4.5" fill="#c8553d"/><circle cx="27" cy="27" r="3.5" fill="#00897b"/><circle cx="15" cy="31" r="2.5" fill="#fffaf3"/>
+      <path d="M21 15l2 1.5M11 26l3 1" stroke="#fffaf3" stroke-width="1.8" stroke-linecap="round"/>
+      <g transform="rotate(35 37 26)"><rect x="34.5" y="12" width="5.5" height="22" rx="1" fill="#8048a0"/><path d="M34.5 34l2.75 5.5l2.75-5.5z" fill="#f3d9b0"/></g>
+    </symbol>
+    <!-- Tiempo -->
+    <symbol id="w-sol" viewBox="0 0 64 64">
+      <path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7" stroke="#e8a62a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="13" fill="#f2b931"/><circle cx="28" cy="28" r="5" fill="#f8d36b" opacity=".7"/>
+    </symbol>
+    <symbol id="w-solnube" viewBox="0 0 64 64">
+      <path d="M24 5v6M8 21h6M12.6 9.6l4.2 4.2M35.4 9.6l-4.2 4.2" stroke="#e8a62a" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="24" cy="22" r="10" fill="#f2b931"/>
+      <path d="M19 52h29a10.5 10.5 0 0 0 1-21a14 14 0 0 0-27-2a10 10 0 0 0-3 23z" fill="#f6ecdf" stroke="#b89a7c" stroke-width="2.5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="w-nube" viewBox="0 0 64 64">
+      <path d="M30 34h22a8 8 0 0 0 0-16a11 11 0 0 0-21-2a7.5 7.5 0 0 0-1 18z" fill="#dcc8af"/>
+      <path d="M14 52h29a10.5 10.5 0 0 0 1-21a14 14 0 0 0-27-2a10 10 0 0 0-3 23z" fill="#f6ecdf" stroke="#b89a7c" stroke-width="2.5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="w-niebla" viewBox="0 0 64 64">
+      <path d="M14 38h29a10 10 0 0 0 1-20a14 14 0 0 0-27-2a10 10 0 0 0-3 22z" fill="#f6ecdf" stroke="#b89a7c" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M10 46h44M16 53h36M22 60h20" stroke="#b89a7c" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="w-llovizna" viewBox="0 0 64 64">
+      <path d="M14 40h29a10 10 0 0 0 1-20a14 14 0 0 0-27-2a10 10 0 0 0-3 22z" fill="#f6ecdf" stroke="#b89a7c" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M22 47l-2 5M32 47l-2 5M42 47l-2 5" stroke="#00897b" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="w-lluvia" viewBox="0 0 64 64">
+      <path d="M14 38h29a10 10 0 0 0 1-20a14 14 0 0 0-27-2a10 10 0 0 0-3 22z" fill="#e3d2bd" stroke="#9f8064" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M21 45l-4 10M31 45l-4 10M41 45l-4 10" stroke="#00897b" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="w-tormenta" viewBox="0 0 64 64">
+      <path d="M14 36h29a10 10 0 0 0 1-20a14 14 0 0 0-27-2a10 10 0 0 0-3 22z" fill="#cbb79e" stroke="#7c6046" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M33 38l-8 12h7l-4 11l12-15h-7l4-8z" fill="#f2b931" stroke="#c48a1a" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M18 44l-3 7M46 44l-3 7" stroke="#00897b" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="w-nieve" viewBox="0 0 64 64">
+      <path d="M14 38h29a10 10 0 0 0 1-20a14 14 0 0 0-27-2a10 10 0 0 0-3 22z" fill="#f6ecdf" stroke="#b89a7c" stroke-width="2.5" stroke-linejoin="round"/>
+      <g stroke="#4f9fc2" stroke-width="2.6" stroke-linecap="round"><path d="M20 46v10M15.7 48.5l8.6 5M15.7 53.5l8.6-5"/><path d="M40 46v10M35.7 48.5l8.6 5M35.7 53.5l8.6-5"/></g>
+    </symbol>
     <!-- Pestañas -->
+    <symbol id="n-deberes" viewBox="0 0 24 24"><path d="M3 6c3-1.2 6-.6 9 1.5c3-2.1 6-2.7 9-1.5v13c-3-1.2-6-.6-9 1.5c-3-2.1-6-2.7-9-1.5z"/><path d="M12 7.5V20"/></symbol>
     <symbol id="n-inicio" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7v8.5a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
     <symbol id="n-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14.5h2M11 14.5h2M14.5 14.5h2M7.5 17.5h2M11 17.5h2"/></symbol>
     <symbol id="n-tareas" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2l4-4M8 15.5h8"/></symbol>
@@ -431,6 +507,7 @@ var CONFIG = {
   <div class="logo"><img src="nena.webp" alt="Nena"></div>
   <div class="nav on" id="nav-inicio" onclick="ver('inicio')"><svg><use href="#n-inicio" xlink:href="#n-inicio"/></svg>Inicio</div>
   <div class="nav" id="nav-calendario" onclick="ver('calendario')"><svg><use href="#n-cal" xlink:href="#n-cal"/></svg>Calendario</div>
+  <div class="nav" id="nav-deberes" onclick="ver('deberes')"><svg><use href="#n-deberes" xlink:href="#n-deberes"/></svg>Deberes <span id="bdD"></span></div>
   <div class="nav" id="nav-tareas" onclick="ver('tareas')"><svg><use href="#n-tareas" xlink:href="#n-tareas"/></svg>Tareas <span id="bdT"></span></div>
   <div class="nav" id="nav-compra" onclick="ver('compra')"><svg><use href="#n-compra" xlink:href="#n-compra"/></svg>Compra <span id="bdC"></span></div>
   <div class="nav" id="nav-resumen" onclick="ver('resumen')"><svg><use href="#n-resumen" xlink:href="#n-resumen"/></svg>Cómo vamos</div>
@@ -458,6 +535,7 @@ var CONFIG = {
     </div>
     <div class="col" id="c3">
       <h2>Hoy en casa</h2>
+      <div class="mini" onclick="ver('deberes')" id="hoyDeberes"></div>
       <div class="mini" onclick="ver('tareas')" id="hoyTareas"></div>
       <div class="mini" onclick="ver('compra')" id="hoyCompra"></div>
       <div class="mini" onclick="ver('resumen')" id="hoyResumen"></div>
@@ -484,6 +562,20 @@ var CONFIG = {
       <div id="calDiaTit"></div>
       <div id="calDiaLista"></div>
       <div class="pieCol"><div class="boton lleno" onclick="nuevoEvento(calSel)">+ Añadir evento este día</div></div>
+    </div>
+  </section>
+
+  <!-- DEBERES -->
+  <section class="vista" id="v-deberes">
+    <div class="col" id="d1">
+      <h2>Deberes y cosas del cole</h2>
+      <div class="pers" id="debFiltro" style="margin-bottom:6px"></div>
+      <div class="lista" id="deberes"></div>
+      <div class="pieCol"><div class="boton lleno" onclick="nuevoDeber()">+ Añadir deberes</div></div>
+    </div>
+    <div class="col" id="d2">
+      <h2>Hechos</h2>
+      <div class="lista" id="deberesHechos"></div>
     </div>
   </section>
 
@@ -515,7 +607,7 @@ var CONFIG = {
       </div>
     </div>
     <div class="col" id="k2">
-      <h2>Añadir con un toque</h2>
+      <h2>Revisa y añade</h2>
       <div class="lista" id="compraRapida"></div>
     </div>
   </section>
@@ -595,6 +687,7 @@ function cargarEstado() {
   if (!S.config.tgToken && CONFIG.tgToken) S.config.tgToken = CONFIG.tgToken;
   if (!S.config.tgPersonas) S.config.tgPersonas = {};
   if (!S.tgUsuarios) S.tgUsuarios = {};
+  if (!S.deberes) S.deberes = [];
   if (!S.eventos) {                  // primera vez: cumpleaños de la familia
     S.eventos = [];
     for (var ei = 0; ei < CONFIG.eventosIniciales.length; ei++) {
@@ -682,6 +775,7 @@ function avisoManana() {
   var l = pendientesHoy(), P = cfg().personas, grupos = {}, orden = [], i, q, h = hoy(), txt = [];
   var evs = eventosDe(h);
   if (!l.length && !evs.length && !S.tiempo) return;
+  podarDeberes();
   for (i = 0; i < l.length; i++) {
     q = l[i].quien || "Sin asignar";
     if (!grupos[q]) { grupos[q] = []; orden.push(q); }
@@ -699,7 +793,11 @@ function avisoManana() {
   }
   if (l.length) txt.push("🧹 Tareas de casa:");
   for (i = 0; i < orden.length; i++) txt.push(orden[i].charAt(0).toUpperCase() + orden[i].substr(1) + ":", grupos[orden[i]].join("\n"));
+  var dbh = deberesPendientes(h);
+  if (dbh.length) { txt.push("", "📚 Deberes para hoy:"); for (i = 0; i < dbh.length; i++) txt.push("• " + lineaDeber(dbh[i])); }
   if (S.compra.length) txt.push("", resumenCompra());
+  var rv = porRevisar();
+  if (rv.length) txt.push("🔎 Quizá falte: " + rv.map(function (x) { return x.n.toLowerCase(); }).join(", "));
   txt.push("", fraseManana(evs));
   encolar("☀️ Buenos días" + (evs.length ? " · " + evs.length + (evs.length === 1 ? " evento" : " eventos") : "") +
     (l.length ? " · " + l.length + (l.length === 1 ? " tarea" : " tareas") : ""), txt.join("\n"), ["sunny"], accionesHecha(l));
@@ -744,9 +842,7 @@ function quitar(cual, id, origen, q) {
       if (S.hist.length > 3000) S.hist.splice(0, S.hist.length - 3000);
       cambio("✔ Hecha: " + it.txt + (q >= 0 ? " · " + nombreQ(q) : "") + por);
     } else {
-      k = "c:" + it.txt.toLowerCase();
-      if (!S.comprado[k]) S.comprado[k] = { n: it.txt, c: 0 };
-      S.comprado[k].c++;
+      apuntarCompra(it.txt);
       cambio("✔ Comprado: " + it.txt + por);
     }
     return true;
@@ -779,8 +875,11 @@ function pintar() {
   html = "";
   for (i = 0; i < S.compra.length; i++)
     html += '<div class="item" onclick="tocar(\'compra\',' + S.compra[i].id + ')"><span class="chk"></span>' + esc(S.compra[i].txt) + "</div>";
-  $("compra").innerHTML = html || '<div class="vacio">La lista está vacía</div>';
+  pintarCompraLista();
   $("nc").innerHTML = S.compra.length ? "· " + S.compra.length : "";
+  var dp = deberesPendientes(iso(sumaDias(new Date(), 1))).length;
+  $("bdD").innerHTML = dp ? '<span class="bd">' + dp + "</span>" : "";
+  pintarDeberes();
   $("bdT").innerHTML = n ? '<span class="bd">' + n + "</span>" : "";
   $("bdC").innerHTML = S.compra.length ? '<span class="bd">' + S.compra.length + "</span>" : "";
   pintarInicio();
@@ -1406,7 +1505,7 @@ function enviarLista() {
   var botones = [], i;
   for (i = 0; i < S.compra.length && i < 30; i++)
     botones.push({ label: "✔ " + S.compra[i].txt, body: "compra#" + S.compra[i].id });
-  publicar("🛒 Lista de la compra", resumenCompra().replace(/: /, ":\n• ").replace(/, /g, "\n• ") +
+  publicar("🛒 Lista de la compra · " + S.compra.length, (S.compra.length ? resumenCompraSecciones() : "La lista está vacía") +
     (tgActivo() && botones.length ? "\n\nToca cada cosa al echarla al carro." : ""), ["shopping_cart"],
     function () { pie("Lista enviada a los móviles"); },
     function (e) { pie("No se pudo enviar la lista (" + (e || "sin red") + ")", true); }, tgActivo() ? botones : null);
@@ -1462,6 +1561,7 @@ function procesarMensaje(t, origen, q) {
   }
   if ((r = /^hecho#(\d+)$/.exec(b))) { quitar("tareas", +r[1], origen, q != null && q >= 0 ? q : null); return; }   // botón ✔
   if ((r = /^compra#(\d+)$/.exec(b))) { quitar("compra", +r[1], origen); return; }
+  if ((r = /^deber#(\d+)$/.exec(b))) { marcarDeber(+r[1], origen); return; }
   if ((r = /^tarea[:\s]+(.+)$/i.exec(t))) { anadirTarea(r[1], origen); return; }
   if ((r = /^(hecho|hecha|comprado|quitar)[:\s]+(.+)$/i.exec(t))) {
     if (!buscarYQuitar(r[2], origen)) publicar("Casa", "No encuentro «" + r[2] + "» en las listas", ["question"]);
@@ -1552,6 +1652,7 @@ function tgProcesar(u) {
     var data = String(cq.data || ""), hecho = false, r;
     if ((r = /^hecho#(\d+)$/.exec(data))) hecho = quitar("tareas", +r[1], quien + " por Telegram", q >= 0 ? q : null);
     else if ((r = /^compra#(\d+)$/.exec(data))) hecho = quitar("compra", +r[1], quien + " por Telegram");
+    else if ((r = /^deber#(\d+)$/.exec(data))) hecho = marcarDeber(+r[1], quien + " por Telegram");
     tgLlamar("answerCallbackQuery", { callback_query_id: cq.id, text: hecho ? "✔ Hecho" : "Ya estaba hecho" });
     // Se quita ese botón del mensaje para que se vea lo que queda
     var kb = (cq.message.reply_markup && cq.message.reply_markup.inline_keyboard) || [], nuevo = [], i;
@@ -1577,6 +1678,7 @@ function casaApi(ruta, pin, cuerpo) {
     var yo = b.yo === 0 || b.yo === 1 ? b.yo : -1, P = cfg().personas;
     var origen = yo >= 0 ? "móvil de " + P[yo] : "móvil";
     if (ruta === "GET /api/ics") return { ics: icsTexto() };
+    if (ruta === "POST /api/importar") { var nv = importarIphone(JSON.parse(cuerpo || "{}"), yo >= 0 ? "iPhone de " + P[yo] : "iPhone"); return { ok: 1, nuevos: nv }; }
     if (ruta === "POST /api/accion") {
       var id = +b.id;
       switch (b.tipo) {
@@ -1588,6 +1690,14 @@ function casaApi(ruta, pin, cuerpo) {
         case "compra": anadirCompra(String(b.txt || ""), origen); break;
         case "comprado": quitar("compra", id, origen); break;
         case "enviarLista": enviarLista(); break;
+        case "deber_hecho": marcarDeber(id, origen); break;
+        case "deber":
+          var dt0 = trim(String(b.txt || "")), df0 = String(b.f || ""), dq0 = +b.quien;
+          if (dt0 && /^\d{4}-\d{2}-\d{2}$/.test(df0) && CONFIG.familia[dq0]) {
+            S.deberes.push({ id: S.sig++, t: dt0.charAt(0).toUpperCase() + dt0.substr(1), quien: dq0, f: df0, tipo: b.tipo || "deberes", nota: "", hecho: 0 });
+            cambio("📚 Nuevo: " + dt0 + " · " + nombreFam(dq0) + " · para el " + fechaBonita(df0) + " (" + origen + ")");
+          }
+          break;
         case "evento":
           var tt = trim(String(b.txt || "")), ff = String(b.f || ""), hh2 = String(b.h || "");
           if (tt && /^\d{4}-\d{2}-\d{2}$/.test(ff)) {
@@ -1629,6 +1739,11 @@ function estadoParaMovil() {
                aTiempo: t30.tot ? Math.round((t30.tot - t30.tarde) * 100 / t30.tot) : null, total30: t30.tot,
                frase: fraseNena(sem).replace(/&amp;/g, "&"), ultimas: ult },
     cuidados: cui,
+    ninios: niniosIdx().map(function (i) { return { i: i, n: nombreFam(i), c: CONFIG.familia[i].c }; }),
+    deberes: deberesPendientes().map(function (x) {
+      return { id: x.id, t: x.t, emoji: datoTipoD(x.tipo)[2], quien: nombreFam(x.quien), c: CONFIG.familia[x.quien] ? CONFIG.familia[x.quien].c : "",
+               fecha: fechaBonita(x.f), cuando: x.f < hoy() ? "atrasado" : cuandoTxt(x.f), tarde: x.f < hoy() ? 1 : 0 };
+    }),
     eventos: proximos(45).slice(0, 30).map(function (o) {
       return { t: tituloEv(o.ev, o.f), f: o.f, fecha: fechaBonita(o.f), cuando: cuandoTxt(o.f), h: o.ev.h || "", cat: o.ev.cat,
                emoji: emojiCat(o.ev.cat), quien: quienTxt(o.ev), id: o.ev.id };
@@ -1672,7 +1787,7 @@ function cargarTiempo() {
     var c = d.current || {}, w = WMO[c.weather_code] || ["🌡", ""], html = "", i, f, p;
     S.tiempo = w[0] + " " + Math.round(c.temperature_2m) + "° · " + w[1];
     S.lluvia = avisoLluvia(d);
-    $("ahora").innerHTML = '<div class="ico">' + w[0] + '</div><div class="t">' + Math.round(c.temperature_2m) + "°</div>" +
+    $("ahora").innerHTML = '<div class="ico">' + iconoTiempo(c.weather_code, "wt grande") + '</div><div class="t">' + Math.round(c.temperature_2m) + "°</div>" +
       '<div class="d">' + w[1] + (c.relative_humidity_2m != null ? " · " + c.relative_humidity_2m + "% hum." : "") +
       (U.ciudad ? '<br><span style="font-size:15px">📍 ' + esc(U.ciudad) + "</span>" : "") + "</div>" +
       (S.lluvia ? '<div class="lluvia">' + esc(S.lluvia) + "</div>" : "");
@@ -1680,7 +1795,7 @@ function cargarTiempo() {
     for (i = 1; i < f.time.length; i++) {
       p = f.time[i].split("-");
       w = WMO[f.weather_code[i]] || ["", ""];
-      html += "<tr><td>" + DIAS_C[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + '</td><td class="ico">' + w[0] +
+      html += "<tr><td>" + DIAS_C[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + '</td><td class="ico">' + iconoTiempo(f.weather_code[i]) +
         '</td><td class="max">' + Math.round(f.temperature_2m_max[i]) + '°</td><td class="min">' + Math.round(f.temperature_2m_min[i]) + "°</td></tr>";
     }
     $("prev").innerHTML = html;
@@ -1763,7 +1878,7 @@ function enviarCopia() {
 // =====================================================================
 var vistaActual = "inicio";
 function ver(v) {
-  var vs = ["inicio", "calendario", "tareas", "compra", "resumen"], i;
+  var vs = ["inicio", "calendario", "deberes", "tareas", "compra", "resumen"], i;
   for (i = 0; i < vs.length; i++) {
     $("v-" + vs[i]).className = "vista" + (vs[i] === v ? " on" : "");
     $("nav-" + vs[i]).className = "nav" + (vs[i] === v ? " on" : "");
@@ -1833,7 +1948,8 @@ function cuandoTxt(f) {
 function edadEn(ev, f) { return ev.cat === "cumple" && ev.nace ? +f.substr(0, 4) - ev.nace : 0; }
 function tituloEv(ev, f) {
   var e = f ? edadEn(ev, f) : 0;
-  return ev.t + (e > 0 ? " · " + e + (e === 1 ? " año" : " años") : "");
+  var t = ev.cat === "cumple" ? ev.t.replace(/^cumplea[ñn]os de/i, "Cumple de") : ev.t;
+  return t + (e > 0 ? " · " + e + (e === 1 ? " año" : " años") : "");
 }
 function tituloCorto(ev) { return ev.cat === "cumple" ? ev.t.replace(/^cumplea[ñn]os de\s+/i, "🎂 ") : ev.t; }
 function quienTxt(ev) {
@@ -1876,10 +1992,18 @@ function pintarInicio() {
   for (i = 0; i < p.length && i < 4; i++) t += '<div class="l' + (p[i].due < hh ? " tarde" : "") + '">• ' + esc(p[i].txt) + (p[i].quien ? ' <span class="v">· ' + esc(p[i].quien) + "</span>" : "") + "</div>";
   if (p.length > 4) t += '<div class="v">y ' + (p.length - 4) + " más…</div>";
   $("hoyTareas").innerHTML = "<h4>Tareas de hoy <span>" + (p.length ? p.length + " pendientes ›" : "›") + "</span></h4>" + (t || '<div class="v">Todo hecho por hoy 🎉</div>');
+  // Deberes de hoy y mañana
+  var dl = deberesPendientes(iso(sumaDias(new Date(), 1))), dt = "";
+  for (i = 0; i < dl.length && i < 3; i++) dt += '<div class="l' + (dl[i].f < hh ? " tarde" : "") + '">' + datoTipoD(dl[i].tipo)[2] + " " + esc(dl[i].t) +
+    ' <span class="v">· ' + esc(nombreFam(dl[i].quien)) + (dl[i].f === hh ? " · hoy" : dl[i].f < hh ? " · atrasado" : " · mañana") + "</span></div>";
+  if (dl.length > 3) dt += '<div class="v">y ' + (dl.length - 3) + " más…</div>";
+  $("hoyDeberes").innerHTML = "<h4>Deberes <span>" + (dl.length ? dl.length + " pendientes ›" : "›") + "</span></h4>" + (dt || '<div class="v">Nada para mañana 📚✨</div>');
   // Compra
+  var rvi = porRevisar();
   var c = []; for (i = 0; i < S.compra.length && i < 8; i++) c.push(esc(S.compra[i].txt));
   $("hoyCompra").innerHTML = "<h4>Compra <span>" + (S.compra.length ? S.compra.length + " cosas ›" : "›") + "</span></h4>" +
-    (c.length ? '<div class="l" style="white-space:normal">' + c.join(", ") + (S.compra.length > 8 ? "…" : "") + "</div>" : '<div class="v">La lista está vacía</div>');
+    (c.length ? '<div class="l" style="white-space:normal">' + c.join(", ") + (S.compra.length > 8 ? "…" : "") + "</div>" : '<div class="v">La lista está vacía</div>') +
+    (rvi.length ? '<div class="v">🔎 ¿Queda ' + esc(rvi.slice(0, 3).map(function (x) { return x.n.toLowerCase(); }).join(", ")) + "?</div>" : "");
 }
 // "Esta semana" en la pestaña de tareas: lo que toca cada día
 function pintarSemana() {
@@ -1892,12 +2016,6 @@ function pintarSemana() {
     h += "</div>";
   }
   $("semanaTareas").innerHTML = h;
-}
-function pintarCompraRapida() {
-  var sug = sugerencias(), h = "", i;
-  for (i = 0; i < sug.length; i++) h += '<span class="chip" onclick="anadirCompra(this.textContent, \'\')">' + esc(sug[i]) + "</span>";
-  $("compraRapida").innerHTML = '<div class="nota" style="margin:0 4px 6px 4px">Lo que más compráis y lo de siempre. Tócalo para apuntarlo.</div>' +
-    '<div class="chips" style="margin-top:0">' + h + "</div>";
 }
 
 // =====================================================================
@@ -1915,7 +2033,7 @@ function calMover(n) {
 function calHoy() { calSel = hoy(); calAnio = null; calInit(); pintarCalendario(); }
 function calElegir(f) {
   var d = fechaDe(f);
-  if (f === calSel || !eventosDe(f).length) { calSel = f; pintarCalendario(); nuevoEvento(f); return; }   // día vacío: a añadir directamente
+  if (f === calSel || (!eventosDe(f).length && !deberesDe(f).length)) { calSel = f; pintarCalendario(); nuevoEvento(f); return; }   // día vacío: a añadir directamente
   calSel = f;
   if (d.getMonth() !== calMes) { calMes = d.getMonth(); calAnio = d.getFullYear(); }
   pintarCalendario();
@@ -1932,8 +2050,10 @@ function pintarCalendario() {
       d = sumaDias(ini, k * 7 + j); f = iso(d); evs = eventosDe(f);
       cls = "dc" + (d.getMonth() !== calMes ? " fuera" : "") + (j >= 5 ? " finde" : "") + (f === h ? " hoy" : "") + (f === calSel ? " sel" : "");
       html += '<div class="' + cls + '" onclick="calElegir(\'' + f + '\')"><span class="nu">' + d.getDate() + "</span>";
-      for (i = 0; i < evs.length && i < max; i++) html += '<div class="ce">' + icono(evs[i].cat, "") + "<i>" + esc(tituloCorto(evs[i])) + "</i></div>";
-      if (evs.length > max) html += '<div class="mm">+' + (evs.length - max) + " más</div>";
+      var dbs = deberesDe(f).filter(function (x) { return !x.hecho; }), tot = evs.length + dbs.length, pu = 0;
+      for (i = 0; i < evs.length && pu < max; i++, pu++) html += '<div class="ce">' + icono(evs[i].cat, "") + "<i>" + esc(tituloCorto(evs[i])) + "</i></div>";
+      for (i = 0; i < dbs.length && pu < max; i++, pu++) html += '<div class="ce">' + iconoD(dbs[i].tipo, "") + "<i>" + esc(dbs[i].t) + "</i></div>";
+      if (tot > max) html += '<div class="mm">+' + (tot - max) + " más</div>";
       html += "</div>";
     }
     html += "</div>";
@@ -1943,6 +2063,8 @@ function pintarCalendario() {
   var dd = fechaDe(calSel), l = eventosDe(calSel), t = "";
   $("calDiaTit").innerHTML = DIAS[dd.getDay()] + ", " + dd.getDate() + " de " + MESES[dd.getMonth()];
   for (i = 0; i < l.length; i++) t += filaEvento({ ev: l[i], f: calSel });
+  var dd2 = deberesDe(calSel);
+  if (dd2.length) { t += '<div class="grupo">Deberes para este día</div>'; for (i = 0; i < dd2.length; i++) t += dd2[i].hecho ? '<div class="deb hecho"><span class="chk2 on">✓</span><div class="tx"><div class="ti">' + esc(dd2[i].t) + "</div></div></div>" : filaDeber(dd2[i]); }
   $("calDiaLista").innerHTML = t || '<div class="vacio">Nada apuntado este día.</div>';
 }
 // Deslizar el dedo para cambiar de mes
@@ -2061,10 +2183,17 @@ function avisoEventos() {
   S.avisoEv = hoy(); guardar();
   var man = iso(sumaDias(d, 1)), l = eventosDe(man), txt = [], i, cumple = false;
   l = l.filter(function (e) { return e.aviso !== 0; });
-  if (!l.length) return;
+  var dbs = deberesPendientes(man);
+  if (!l.length && !dbs.length) return;
   for (i = 0; i < l.length; i++) { txt.push(lineaEvento(l[i], man)); if (l[i].nota) txt.push("   📝 " + l[i].nota); if (l[i].cat === "cumple") cumple = true; }
-  txt.push("", cumple ? "🎂 ¡Mañana hay cumple! Nena ya está nerviosa 🐾" : "Nena os lo recuerda para que no se escape nada 🐾");
-  encolar("📅 Mañana, " + fechaBonita(man) + " · " + l.length + (l.length === 1 ? " evento" : " eventos"), txt.join("\n"), ["calendar"]);
+  if (dbs.length) {
+    if (l.length) txt.push("");
+    txt.push("📚 Deberes para mañana (o atrasados):");
+    for (i = 0; i < dbs.length; i++) txt.push("• " + lineaDeber(dbs[i]));
+  }
+  txt.push("", cumple ? "🎂 ¡Mañana hay cumple! Nena ya está nerviosa 🐾" : dbs.length ? "Nena vigila que la mochila quede lista 🎒🐾" : "Nena os lo recuerda para que no se escape nada 🐾");
+  encolar("📅 Mañana, " + fechaBonita(man) + (l.length ? " · " + l.length + (l.length === 1 ? " evento" : " eventos") : "") +
+    (dbs.length ? " · " + dbs.length + " de deberes" : ""), txt.join("\n"), ["calendar"], accionesDeber(dbs));
 }
 
 // =====================================================================
@@ -2076,8 +2205,15 @@ function icsTexto() {
   var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Casa Nena//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
            "X-WR-CALNAME:Casa 🐾", "X-WR-TIMEZONE:Europe/Madrid", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
   var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), i, e, fin, p;
+  for (i = 0; i < S.deberes.length; i++) {
+    e = S.deberes[i]; if (e.hecho) continue;
+    L.push("BEGIN:VEVENT", "UID:deb" + e.id + "@casa-nena", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + icsFecha(e.f),
+           "DTEND;VALUE=DATE:" + icsFecha(iso(sumaDias(fechaDe(e.f), 1))), "SUMMARY:" + icsEsc(datoTipoD(e.tipo)[2] + " " + e.t + " (" + nombreFam(e.quien) + ")"),
+           "DESCRIPTION:" + icsEsc(datoTipoD(e.tipo)[1] + (e.nota ? "\n" + e.nota : "")), "END:VEVENT");
+  }
   for (i = 0; i < S.eventos.length; i++) {
     e = S.eventos[i];
+    if (e.origen === "iphone") continue;     // ya está en el calendario del iPhone
     L.push("BEGIN:VEVENT", "UID:ev" + e.id + "@casa-nena", "DTSTAMP:" + stamp);
     if (e.h) {
       p = e.h.split(":"); fin = new Date(fechaDe(e.f).getTime() + ((+p[0]) * 60 + (+p[1]) + 60) * 60000);
@@ -2132,6 +2268,289 @@ function pintarConectar(url) {
     if (url) { QR.pintar($("qrW"), url, 6); QR.pintar($("qrK"), url + "/suscribir?k=" + encodeURIComponent(CONFIG.pin), 5); }
     if (tg) QR.pintar($("qrT"), tg, 5);
   } catch (e) {}
+}
+
+// =====================================================================
+//  Deberes y trabajos de clase
+//  { id, t, quien: índice de familia (Carlota=2, Héctor=3…), f: entrega, tipo, nota, hecho: 0/1, hechoF }
+// =====================================================================
+var TIPOS_D = [["deberes", "Deberes", "📚", "deberes"], ["trabajo", "Trabajo de clase", "✂️", "trabajo"],
+               ["examen", "Examen", "📝", "examen"], ["llevar", "Llevar al cole", "🎒", "cole"]];
+function datoTipoD(k) { for (var i = 0; i < TIPOS_D.length; i++) if (TIPOS_D[i][0] === k) return TIPOS_D[i]; return TIPOS_D[0]; }
+function iconoD(k, cls) { var s = datoTipoD(k)[3]; return '<svg class="' + (cls == null ? "ic" : cls) + '"><use href="#i-' + s + '" xlink:href="#i-' + s + '"/></svg>'; }
+function niniosIdx() { var r = [], i; for (i = 2; i < CONFIG.familia.length; i++) r.push(i); return r; }
+function nombreFam(i) { return CONFIG.familia[i] ? CONFIG.familia[i].n : ""; }
+function puntoFam(i) { return CONFIG.familia[i] ? '<span class="punto" style="background:' + CONFIG.familia[i].c + '"></span>' : ""; }
+function buscarDeber(id) { for (var i = 0; i < S.deberes.length; i++) if (S.deberes[i].id === id) return S.deberes[i]; return null; }
+function deberesPendientes(hasta) {
+  var l = [], i;
+  for (i = 0; i < S.deberes.length; i++) if (!S.deberes[i].hecho && (!hasta || S.deberes[i].f <= hasta)) l.push(S.deberes[i]);
+  l.sort(function (a, b) { return a.f < b.f ? -1 : a.f > b.f ? 1 : 0; });
+  return l;
+}
+function deberesDe(f) { var l = [], i; for (i = 0; i < S.deberes.length; i++) if (S.deberes[i].f === f) l.push(S.deberes[i]); return l; }
+function lineaDeber(d) { return datoTipoD(d.tipo)[2] + " " + d.t + " · " + nombreFam(d.quien) + (d.f < hoy() ? " (¡atrasado!)" : ""); }
+var dFiltro = -1;
+function pintarDeberes() {
+  var h = "", i, d, n, g, grupo = "", l = deberesPendientes(), hh = hoy(), fin = 6 - (new Date().getDay() + 6) % 7, ni = niniosIdx();
+  // filtro por niño
+  var chips = '<span class="' + (dFiltro < 0 ? "on" : "") + '" onclick="dFiltrar(-1)">Todos</span>';
+  for (i = 0; i < ni.length; i++) chips += '<span class="' + (dFiltro === ni[i] ? "on" : "") + '" onclick="dFiltrar(' + ni[i] + ')">' + puntoFam(ni[i]) + esc(nombreFam(ni[i])) + "</span>";
+  $("debFiltro").innerHTML = chips;
+  for (i = 0; i < l.length; i++) {
+    d = l[i]; if (dFiltro >= 0 && d.quien !== dFiltro) continue;
+    n = diasEntre(hh, d.f);
+    g = n < 0 ? "Atrasados" : n === 0 ? "Para hoy" : n === 1 ? "Para mañana" : n <= fin ? "Esta semana" : "Más adelante";
+    if (g !== grupo) { h += '<div class="grupo"' + (n < 0 ? ' style="color:var(--rojo)"' : "") + ">" + g + "</div>"; grupo = g; }
+    h += filaDeber(d);
+  }
+  $("deberes").innerHTML = h || '<div class="vacio"><img src="nena.webp" alt="">No hay deberes pendientes. ¡Nena dice que a jugar! 🐾</div>';
+  // hechos recientes
+  var hechos = [];
+  for (i = S.deberes.length - 1; i >= 0 && hechos.length < 12; i--) if (S.deberes[i].hecho && (dFiltro < 0 || S.deberes[i].quien === dFiltro)) hechos.push(S.deberes[i]);
+  h = "";
+  for (i = 0; i < hechos.length; i++)
+    h += '<div class="deb hecho">' + '<span class="chk2 on" onclick="desmarcarDeber(' + hechos[i].id + ')">✓</span>' + iconoD(hechos[i].tipo, "ic mini") +
+      '<div class="tx"><div class="ti">' + esc(hechos[i].t) + '</div><div class="su">' + puntoFam(hechos[i].quien) + esc(nombreFam(hechos[i].quien)) +
+      " · hecho " + esc(cuando(hechos[i].hechoF || hh)) + "</div></div></div>";
+  $("deberesHechos").innerHTML = h || '<div class="vacio">Aquí saldrán los que vayáis terminando.</div>';
+}
+function filaDeber(d) {
+  var n = diasEntre(hoy(), d.f);
+  return '<div class="deb' + (n < 0 ? " tarde" : "") + '"><span class="chk2" onclick="marcarDeber(' + d.id + ')"></span>' + iconoD(d.tipo) +
+    '<div class="tx" onclick="editarDeber(' + d.id + ')"><div class="ti">' + esc(d.t) + '</div><div class="su">' + puntoFam(d.quien) + esc(nombreFam(d.quien)) +
+    " · " + datoTipoD(d.tipo)[1] + " · para el " + fechaBonita(d.f) + (d.nota ? " · " + esc(d.nota) : "") + "</div></div>" +
+    '<span class="cu' + (n <= 1 ? " ya" : "") + '">' + (n < 0 ? "atrasado" : cuandoTxt(d.f)) + "</span></div>";
+}
+function dFiltrar(i) { dFiltro = i; pintarDeberes(); }
+function marcarDeber(id, origen) {
+  var d = buscarDeber(id); if (!d || d.hecho) return false;
+  d.hecho = 1; d.hechoF = hoy();
+  cambio("✔ Hecho: " + datoTipoD(d.tipo)[2] + " " + d.t + " · " + nombreFam(d.quien) + (origen ? " (" + origen + ")" : "") + " · ¡Bien! 🐾");
+  return true;
+}
+function desmarcarDeber(id) { var d = buscarDeber(id); if (!d) return; d.hecho = 0; d.hechoF = ""; cambio("↺ Pendiente otra vez: " + d.t); }
+var debTmp = null;
+function nuevoDeber(f) {
+  var ni = niniosIdx();
+  debTmp = { id: 0, t: "", quien: dFiltro >= 0 ? dFiltro : ni[0], f: f || iso(sumaDias(new Date(), 1)), tipo: "deberes", nota: "", hecho: 0 };
+  formDeber(); setTimeout(function () { var i = $("fdT"); if (i) i.focus(); }, 80);
+}
+function editarDeber(id) { var d = buscarDeber(id); if (!d) return; debTmp = JSON.parse(JSON.stringify(d)); formDeber(); }
+function fdLeer() { if (!$("fdT")) return; debTmp.t = trim($("fdT").value); debTmp.f = $("fdF").value || debTmp.f; debTmp.nota = $("fdN").value; }
+function formDeber() {
+  var d = debTmp, h = '<div class="fe"><div style="font-size:25px;color:var(--cafe);display:flex;align-items:center">' + iconoD(d.tipo) +
+    '<span style="margin-left:10px">' + (d.id ? "Editar" : "Nuevos deberes") + "</span></div>", i, ni = niniosIdx();
+  h += '<label>Qué hay que hacer</label><input type="text" id="fdT" value="' + esc(d.t) + '" placeholder="Ej.: Ficha de mates, cartulina del sistema solar, llevar flauta…" autocomplete="off">';
+  h += '<label>Tipo</label><div class="cats">';
+  for (i = 0; i < TIPOS_D.length; i++)
+    h += '<div class="cat' + (d.tipo === TIPOS_D[i][0] ? " on" : "") + '" onclick="fdTipo(\'' + TIPOS_D[i][0] + '\')">' + iconoD(TIPOS_D[i][0], "") + TIPOS_D[i][1] + "</div>";
+  h += '</div><label>Para quién</label><div class="pers">';
+  for (i = 0; i < ni.length; i++)
+    h += '<span class="' + (d.quien === ni[i] ? "on" : "") + '" onclick="fdQuien(' + ni[i] + ')">' + puntoFam(ni[i]) + esc(nombreFam(ni[i])) + "</span>";
+  h += '</div><div class="fila"><div><label>Para cuándo</label><input type="date" id="fdF" value="' + esc(d.f) + '"></div>' +
+    '<div class="seg"><span onclick="fdDia(1)">Mañana</span><span onclick="fdDia(2)">Pasado</span><span onclick="fdLunes()">El lunes</span></div></div>';
+  h += '<label>Nota</label><textarea id="fdN" placeholder="Página, material, quién ayuda…">' + esc(d.nota || "") + "</textarea>";
+  h += '<div class="nota">Nena avisará por Telegram la tarde anterior (y por la mañana si aún no está hecho).</div>';
+  h += '</div><div class="acc">' + (d.id ? '<span class="peligro" onclick="borrarDeber()">🗑 Borrar</span>' : "") +
+    '<span onclick="cerrar()">Cancelar</span><span class="si" onclick="guardarDeber()">Guardar</span></div>';
+  $("caja").className = "ancha"; $("caja").innerHTML = h; alAceptar = null; $("velo").style.display = "block";
+}
+function fdTipo(k) { fdLeer(); debTmp.tipo = k; formDeber(); }
+function fdQuien(i) { fdLeer(); debTmp.quien = i; formDeber(); }
+function fdDia(n) { fdLeer(); debTmp.f = iso(sumaDias(new Date(), n)); formDeber(); }
+function fdLunes() { fdLeer(); var d = new Date(); debTmp.f = iso(sumaDias(d, 7 - (d.getDay() + 6) % 7)); formDeber(); }
+function guardarDeber() {
+  fdLeer(); var d = debTmp, i;
+  if (!d.t) { $("fdT").style.borderColor = "#c2452d"; $("fdT").focus(); return; }
+  d.t = d.t.charAt(0).toUpperCase() + d.t.substr(1);
+  var nuevo = !d.id;
+  if (nuevo) { d.id = S.sig++; S.deberes.push(d); } else for (i = 0; i < S.deberes.length; i++) if (S.deberes[i].id === d.id) S.deberes[i] = d;
+  cerrar();
+  cambio((nuevo ? "📚 Nuevo: " : "✏ Cambiado: ") + datoTipoD(d.tipo)[2] + " " + d.t + " · " + nombreFam(d.quien) + " · para el " + fechaBonita(d.f));
+}
+function borrarDeber() {
+  var d = debTmp;
+  confirmar("¿Borrar?<br><br><b>" + esc(d.t) + "</b>", function () {
+    for (var i = 0; i < S.deberes.length; i++) if (S.deberes[i].id === d.id) { S.deberes.splice(i, 1); break; }
+    cambio("🗑 Quitado: " + d.t);
+  });
+}
+function podarDeberes() {
+  var lim = iso(sumaDias(new Date(), -60)), i;
+  for (i = S.deberes.length - 1; i >= 0; i--) if (S.deberes[i].hecho && (S.deberes[i].hechoF || S.deberes[i].f) < lim) S.deberes.splice(i, 1);
+}
+function accionesDeber(l) {
+  var r = [], i;
+  for (i = 0; i < l.length && r.length < 6; i++)
+    r.push({ action: "http", label: "✔ " + (l[i].t.length > 22 ? l[i].t.substr(0, 21) + "…" : l[i].t) + " (" + nombreFam(l[i].quien) + ")",
+             url: CONFIG.ntfy + "/" + S.temaEntrada, method: "POST", body: "deber#" + l[i].id, clear: false });
+  return r;
+}
+
+// =====================================================================
+//  Compra inteligente: secciones del súper y "¿queda…?" según lo que compráis
+// =====================================================================
+var SECCIONES = [
+  ["bebe", "Bebé", "🍼", /pa[ñn]al|toallita|potito|papilla|leche de f[oó]rmula|leche de continuaci|biber|chupete|culete|beb[eé]/],
+  ["nena", "Nena", "🐾", /nena|pienso|perr[oa]|premios para|huesos para/],
+  ["higiene", "Higiene", "🧴", /papel higi|champ|gel\b|gel de|pasta de dientes|dent[ií]fric|cepillo de dientes|desodorante|compresa|tamp[oó]n|cuchilla|crema|colonia|algod[oó]n|jab[oó]n|bastoncillo|clinex|kleenex|pa[ñn]uelos/],
+  ["limpieza", "Limpieza", "🧽", /lavavajillas|detergente|suavizante|lej[ií]a|friegasuelos|bayeta|estropajo|papel de cocina|servilleta|bolsas de basura|limpia|fregona|ambientador|quitagrasa|pastillas/],
+  ["embutido", "Embutido y queso", "🧀", /embutido|jam[oó]n|chorizo|salchich[oó]n|fuet|pavo en lonchas|lonchas|queso|mortadela|lomo embuchado|salami/],
+  ["lacteos", "Lácteos y huevos", "🥛", /leche|yogur|huevo|mantequilla|nata\b|natillas|flan|batido|k[eé]fir|cuajada/],
+  ["pan", "Pan y desayuno", "🥖", /\bpan\b|pan de|barra|bollo|magdalena|galleta|cereales|tostada|picos|croissant|bizcocho/],
+  ["congelados", "Congelados", "❄️", /congelad|helado|pizza|croqueta|varitas|nuggets/],
+  ["bebidas", "Bebidas", "🧃", /agua|zumo|refresco|cerveza|vino|coca|fanta|bebida|t[oó]nica/],
+  ["despensa", "Despensa", "🥫", /arroz|pasta|macarr|espagueti|fideo|legumbre|lenteja|garbanzo|alubia|harina|az[uú]car|\bsal\b|aceite|vinagre|tomate frito|at[uú]n|conserva|caf[eé]|cola ?cao|cacao|infusi|\bt[eé]\b|chocolate|miel|mermelada|especia|or[eé]gano|caldo|sopa/],
+  ["carne", "Carne y pescado", "🥩", /carne|pollo|ternera|cerdo|lomo|filete|hamburgues|salchicha|pescado|merluza|salm[oó]n|gamba|langostino|pavo|chuleta|picad|costilla|bacalao|sepia|calamar/],
+  ["fruta", "Fruta y verdura", "🥦", /fruta|manzana|pl[aá]tano|naranja|mandarina|pera\b|peras|uva|fresa|kiwi|lim[oó]n|aguacate|tomate|lechuga|cebolla|patata|zanahoria|pimiento|calabac|pepino|\bajo|verdura|br[oó]coli|espinaca|champi|jud[ií]a|mel[oó]n|sand[ií]a|ensalada|puerro|melocot/]
+];
+var OTROS = ["otros", "Otros", "🛒"];
+function seccionDe(n) { var t = String(n).toLowerCase(), i; for (i = 0; i < SECCIONES.length; i++) if (SECCIONES[i][3].test(t)) return SECCIONES[i]; return OTROS; }
+// Cuánto suele durar cada cosa en una casa de 4 (2 adultos, una niña y un bebé), en días.
+// Es solo el punto de partida: en cuanto compran un par de veces, manda su propio ritmo.
+var DURA = [[/leche de f|leche de continu/, 6], [/leche/, 10], [/huevo/, 10], [/\bpan\b|barra/, 2], [/embutido|jam[oó]n|pavo|lonchas|chorizo|fuet/, 6],
+            [/queso/, 8], [/fruta|manzana|pl[aá]tano|naranja|mandarina/, 5], [/yogur/, 7], [/pa[ñn]al/, 7], [/toallita/, 10], [/pienso/, 30],
+            [/caf[eé]/, 20], [/papel higi/, 14], [/papel de cocina/, 14], [/agua/, 7], [/zumo/, 7], [/cereales/, 14], [/galleta/, 10], [/aceite/, 30],
+            [/lavavajillas|detergente/, 25], [/tomate/, 6], [/patata/, 10], [/cebolla/, 12]];
+function duracionBase(n) { var t = String(n).toLowerCase(), i; for (i = 0; i < DURA.length; i++) if (DURA[i][0].test(t)) return DURA[i][1]; return 0; }
+function apuntarCompra(txt) {
+  var k = "c:" + txt.toLowerCase(), r = S.comprado[k], h = hoy();
+  if (!r) r = S.comprado[k] = { n: txt, c: 0 };
+  r.c++;
+  if (!r.fechas) r.fechas = [];
+  if (r.fechas[r.fechas.length - 1] !== h) r.fechas.push(h);
+  if (r.fechas.length > 12) r.fechas.splice(0, r.fechas.length - 12);
+  delete r.posp;
+}
+// Días que suele durar: media de los últimos intervalos entre compras (o la estimación inicial)
+function duracionDe(r) {
+  var f = r.fechas || [], sum = 0, n = 0, i;
+  for (i = Math.max(1, f.length - 5); i < f.length; i++) { sum += diasEntre(f[i - 1], f[i]); n++; }
+  var base = n ? sum / n : duracionBase(r.n);
+  return base ? base * (r.ajuste || 1) : 0;
+}
+function porRevisar() {
+  var l = [], k, r, dur, desde, h = hoy();
+  for (k in S.comprado) {
+    if (!S.comprado.hasOwnProperty(k)) continue;
+    r = S.comprado[k];
+    if (!r.fechas || !r.fechas.length || existe(S.compra, r.n) || (r.posp && r.posp > h)) continue;
+    dur = duracionDe(r); if (!dur) continue;
+    desde = diasEntre(r.fechas[r.fechas.length - 1], h);
+    if (desde >= dur * 0.85) l.push({ n: r.n, k: k, desde: desde, ratio: desde / dur });
+  }
+  l.sort(function (a, b) { return b.ratio - a.ratio; });
+  return l.slice(0, 6);
+}
+function quedaTodavia(k) {
+  var r = S.comprado[k]; if (!r) return;
+  var dur = duracionDe(r) || 7;
+  r.ajuste = Math.min(3, (r.ajuste || 1) * 1.15);
+  r.posp = iso(sumaDias(new Date(), Math.max(1, Math.round(dur * 0.3))));
+  guardar(); pintar();
+}
+function anadirRevisar(k) { var r = S.comprado[k]; if (r) anadirCompra(r.n, ""); }
+var buscaCompra = "";
+function pintarCompraLista() {
+  // la lista, agrupada por secciones del súper
+  var grupos = {}, orden = [], i, s, h = "";
+  for (i = 0; i < S.compra.length; i++) {
+    s = seccionDe(S.compra[i].txt);
+    if (!grupos[s[0]]) { grupos[s[0]] = { s: s, l: [] }; orden.push(s[0]); }
+    grupos[s[0]].l.push(S.compra[i]);
+  }
+  var pos = {}; for (i = 0; i < SECCIONES.length; i++) pos[SECCIONES[i][0]] = i; pos.otros = 99;
+  var recorrido = ["fruta", "carne", "embutido", "lacteos", "pan", "despensa", "bebidas", "congelados", "bebe", "higiene", "limpieza", "nena", "otros"];
+  orden.sort(function (a, b) { return recorrido.indexOf(a) - recorrido.indexOf(b); });
+  for (i = 0; i < orden.length; i++) {
+    var g = grupos[orden[i]];
+    h += '<div class="grupo">' + g.s[2] + " " + g.s[1] + "</div>";
+    for (var j = 0; j < g.l.length; j++)
+      h += '<div class="item" onclick="tocar(\'compra\',' + g.l[j].id + ')"><span class="chk"></span>' + esc(g.l[j].txt) + "</div>";
+  }
+  $("compra").innerHTML = h || '<div class="vacio">La lista está vacía</div>';
+}
+function pintarCompraRapida() {
+  var rv = porRevisar(), h = "", i, l = [], k, r, q = buscaCompra.toLowerCase();
+  if (rv.length) {
+    h += '<div class="revisa"><h4>🔎 Revisa si queda…</h4>';
+    for (i = 0; i < rv.length; i++)
+      h += '<div class="rv"><span class="nm">' + seccionDe(rv[i].n)[2] + " " + esc(rv[i].n) + '<span class="v">comprado hace ' + rv[i].desde + (rv[i].desde === 1 ? " día" : " días") + "</span></span>" +
+        '<span class="b si" onclick="anadirRevisar(\'' + esc(rv[i].k).replace(/'/g, "\\'") + '\')">Añadir</span>' +
+        '<span class="b" onclick="quedaTodavia(\'' + esc(rv[i].k).replace(/'/g, "\\'") + '\')">Aún queda</span></div>';
+    h += "</div>";
+  }
+  // compradas antes (buscador) + lo de siempre
+  for (k in S.comprado) if (S.comprado.hasOwnProperty(k)) { r = S.comprado[k]; if (!existe(S.compra, r.n) && (!q || r.n.toLowerCase().indexOf(q) >= 0)) l.push(r); }
+  l.sort(function (a, b) { return b.c - a.c; });
+  var chips = "", vistos = {};
+  for (i = 0; i < l.length && i < 40; i++) { vistos[l[i].n.toLowerCase()] = 1; chips += '<span class="chip" onclick="anadirCompra(this.textContent, \'\')">' + esc(l[i].n) + "</span>"; }
+  for (i = 0; i < CONFIG.compraRapida.length; i++) {
+    var n = CONFIG.compraRapida[i];
+    if (vistos[n.toLowerCase()] || existe(S.compra, n) || (q && n.toLowerCase().indexOf(q) < 0)) continue;
+    chips += '<span class="chip" onclick="anadirCompra(this.textContent, \'\')">' + esc(n) + "</span>";
+  }
+  h += '<div class="grupo">Compradas antes y lo de siempre</div>' +
+    '<input type="text" id="buscaCompra" class="busca" placeholder="🔍 Buscar…" value="' + esc(buscaCompra) + '" oninput="buscarCompra(this)">' +
+    '<div class="chips" id="chipsCompra" style="margin-top:4px">' + (chips || '<div class="vacio">Nada con ese nombre</div>') + "</div>";
+  var foco = document.activeElement && document.activeElement.id === "buscaCompra";
+  $("compraRapida").innerHTML = h;
+  if (foco) { var b = $("buscaCompra"); b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
+}
+function buscarCompra(el) { buscaCompra = el.value; pintarCompraRapida(); }
+function resumenCompraSecciones() {
+  var grupos = {}, orden = [], i, s, t = [];
+  for (i = 0; i < S.compra.length; i++) {
+    s = seccionDe(S.compra[i].txt);
+    if (!grupos[s[0]]) { grupos[s[0]] = { s: s, l: [] }; orden.push(s[0]); }
+    grupos[s[0]].l.push(S.compra[i].txt);
+  }
+  for (i = 0; i < orden.length; i++) t.push(grupos[orden[i]].s[2] + " " + grupos[orden[i]].s[1] + ": " + grupos[orden[i]].l.join(", "));
+  return t.join("\n");
+}
+
+// =====================================================================
+//  Iconos del tiempo (dibujados para la app)
+// =====================================================================
+function simboloTiempo(c) {
+  if (c === 0) return "w-sol";
+  if (c === 1 || c === 2) return "w-solnube";
+  if (c === 3) return "w-nube";
+  if (c === 45 || c === 48) return "w-niebla";
+  if (c >= 51 && c <= 57) return "w-llovizna";
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return "w-lluvia";
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "w-nieve";
+  if (c >= 95) return "w-tormenta";
+  return "w-nube";
+}
+function iconoTiempo(c, cls) { var s = simboloTiempo(c); return '<svg class="' + (cls || "wt") + '"><use href="#' + s + '" xlink:href="#' + s + '"/></svg>'; }
+
+// =====================================================================
+//  Del Calendario del iPhone a la tablet (Atajos al llegar a la wifi de casa)
+//  Cada evento: { t: título, inicio: "AAAA-MM-DD HH:MM" o "AAAA-MM-DD", todo: "Sí"/"No"/true/false }
+// =====================================================================
+function importarIphone(b, origen) {
+  var lista = b && b.eventos ? b.eventos : [b], nuevos = 0, i, e, m, t, f, h, todo, clave, j, ya;
+  for (i = 0; i < lista.length; i++) {
+    e = lista[i] || {}; t = trim(String(e.t || e.titulo || ""));
+    m = /(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(String(e.inicio || e.f || ""));
+    if (!t || !m) continue;
+    f = m[1] + "-" + m[2] + "-" + m[3];
+    todo = e.todo === true || /^(s[ií]|true|1|yes)$/i.test(String(e.todo || ""));
+    h = !todo && m[4] ? dos(+m[4]) + ":" + m[5] : "";
+    clave = "ip:" + t.toLowerCase() + "|" + f + "|" + h;
+    ya = false;
+    for (j = 0; j < S.eventos.length; j++) if (S.eventos[j].clave === clave) { ya = true; break; }
+    if (ya || f < iso(sumaDias(new Date(), -1))) continue;
+    var cat = adivinaCat(t) || "otro";
+    S.eventos.push({ id: S.sig++, t: t.charAt(0).toUpperCase() + t.substr(1), f: f, h: h, cat: cat, quien: [], rep: "", nota: "",
+                     aviso: 1, origen: "iphone", clave: clave });
+    nuevos++;
+    S.cambios.push("📅 Desde el iPhone: " + emojiCat(cat) + " " + t + " · " + fechaBonita(f) + (h ? " " + h : "") + (origen ? " (" + origen + ")" : ""));
+  }
+  if (nuevos) { S.ultimoCambio = ahora(); guardar(); pintar(); }
+  return nuevos;
 }
 
 // =====================================================================

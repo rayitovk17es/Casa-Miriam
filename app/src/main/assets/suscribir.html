@@ -14,7 +14,11 @@
   p { color:#6f5139; font-size:17px; line-height:1.45; margin:8px 0; }
   a.bt { display:block; margin:22px auto 14px auto; max-width:360px; padding:18px; border-radius:16px; background:#7c4225; color:#fff;
     font-size:20px; font-weight:600; text-decoration:none; box-shadow:0 6px 16px rgba(124,66,37,.3); }
-  ol { text-align:left; max-width:420px; margin:14px auto; padding-left:22px; color:#4a2512; font-size:16px; line-height:1.5; }
+  ol { text-align:left; max-width:440px; margin:14px auto; padding-left:22px; color:#4a2512; font-size:16px; line-height:1.5; }
+  ol li { margin-bottom:8px; }
+  h2 { color:#7c4225; font-size:21px; margin:34px 0 6px 0; }
+  code { background:#fffaf3; padding:2px 6px; border-radius:6px; font-size:15px; word-break:break-all; }
+  .caja { background:#fffaf3; border-radius:16px; padding:6px 14px 4px 14px; max-width:460px; margin:10px auto; text-align:left; }
   .nota { font-size:14px; color:#8f6a4c; }
 </style>
 </head>
@@ -28,10 +32,27 @@
     <li>En la siguiente pantalla pulsa <b>Añadir</b> (arriba a la derecha). Si quieres, ponle un color.</li>
   </ol>
   <p class="nota">El iPhone lo actualiza solo cuando está en la wifi de casa. Fuera de casa se ve lo último que haya descargado.</p>
+
+  <h2>Y al revés: del iPhone a la tablet</h2>
+  <p>Lo que apuntéis fuera de casa en un calendario del iPhone llamado <b>Casa</b> pasa solo a la tablet al llegar a la wifi de casa. Se prepara una vez en cada iPhone:</p>
+  <div class="caja"><ol>
+    <li><b>Calendario</b> → Calendarios → <b>Añadir calendario</b> → llámalo <b>Casa</b>. (Si lo compartís entre los dos, basta con hacerlo en un iPhone.)</li>
+    <li>Abre <b>Atajos</b> → <b>+</b> → nuevo atajo llamado <b>Enviar a la tablet</b>, con estas acciones:
+      <ol type="a">
+        <li><b>Buscar eventos del calendario</b>: añade el filtro <i>Calendario es Casa</i> y el filtro <i>Fecha de inicio está en los próximos 365 días</i>.</li>
+        <li><b>Repetir con cada</b> elemento de los eventos.</li>
+        <li>Dentro: <b>Formatear fecha</b> → <i>Fecha de inicio</i> del elemento, formato <i>Personalizado</i>: <code>yyyy-MM-dd HH:mm</code></li>
+        <li>Dentro: <b>Obtener contenido de URL</b> → URL <code id="urlImp"></code>, método <b>POST</b>, encabezado <code>X-Pin</code> = <code id="pinImp"></code>, cuerpo <b>JSON</b> con: <code>t</code> = Título del elemento, <code>inicio</code> = Fecha formateada, <code>todo</code> = Todo el día del elemento.</li>
+      </ol></li>
+    <li>En <b>Atajos → Automatización → +</b> → <b>Wi-Fi</b> → elige la wifi de casa → <b>Al conectarse</b> → <b>Ejecutar inmediatamente</b> → atajo <b>Enviar a la tablet</b>.</li>
+  </ol></div>
+  <p class="nota">La tablet no duplica nada: lo que ya tenía no lo vuelve a apuntar, y lo que viene del iPhone no se devuelve al calendario suscrito. Si cambias un evento en el iPhone, en la tablet aparecerá como uno nuevo; borra el viejo desde la tablet.</p>
 <script>
   var k = (location.search.match(/[?&]k=([^&]+)/) || [])[1] || "";
   var url = "webcal://" + location.host + "/calendario.ics?k=" + k;
   document.getElementById("bt").href = url;
+  document.getElementById("urlImp").textContent = "http://" + location.host + "/api/importar";
+  document.getElementById("pinImp").textContent = decodeURIComponent(k);
 </script>
 </body>
 </html>
