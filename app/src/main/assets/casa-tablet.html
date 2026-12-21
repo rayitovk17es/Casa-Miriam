@@ -53,8 +53,8 @@ var CONFIG = {
   ],
   compraRapida: ["Leche", "Pan", "Huevos", "Fruta", "Embutido", "Yogures", "Pañales", "Toallitas", "Café", "Papel higiénico", "Pienso de Nena"],
 
-  // Telegram: token del bot (lo crea Edu con @BotFather; si está vacío se puede poner en Ajustes)
-  tgToken: "",
+  // Telegram: token del bot @CasaNena_bot (va dentro de la app; repositorio privado)
+  tgToken: "9129836528:AAHDkRTG03uUiOAJ9S729S5yIhBruFTTRG4",
   // PIN del panel del móvil y del calendario del iPhone (10-01: el cumple de Carlota)
   pin: "1001",
 
@@ -236,12 +236,12 @@ var CONFIG = {
   #sNena img { height:250px; animation:respira 4.5s ease-in-out infinite; transform-origin:50% 90%; }
   #sResumen, #sTiempo, #sEvento { font-size:19px; color:#6f5139; } #sTiempo { margin-bottom:4px; }
   #sEvento { margin-top:6px; color:var(--cafe); }
-  #sFondo { display:none; position:absolute; right:-4%; bottom:-6%; height:108%; opacity:.30; filter:brightness(.55) sepia(.5);
-    animation:duerme 7s ease-in-out infinite; transform-origin:60% 100%; }
+  #sFondo { display:none; position:absolute; right:3%; bottom:6%; width:56%; max-height:88%; object-fit:contain; opacity:.62;
+    filter:brightness(.62) sepia(.25); animation:duerme 6s ease-in-out infinite; transform-origin:50% 90%; }
   .corazon { position:absolute; left:66%; top:6%; font-size:26px; opacity:0; animation:corazon 9s ease-out infinite; }
   .corazon.c2 { left:22%; top:12%; animation-delay:4.5s; font-size:20px; }
   .zz { display:none; position:absolute; font-size:42px; color:#c9a77f; opacity:0; font-weight:bold; animation:zzz 6s ease-out infinite; }
-  .zz.z1 { left:64%; top:16%; } .zz.z2 { left:67%; top:12%; animation-delay:2s; font-size:32px; } .zz.z3 { left:70%; top:8%; animation-delay:4s; font-size:24px; }
+  .zz.z1 { left:56%; top:22%; } .zz.z2 { left:59%; top:17%; animation-delay:2s; font-size:32px; } .zz.z3 { left:62%; top:12%; animation-delay:4s; font-size:24px; }
   .luna { display:none; position:absolute; left:7%; top:9%; width:70px; height:70px; border-radius:35px; box-shadow:-14px 10px 0 0 #e9cf9f; opacity:.55; }
   @keyframes respira { 0%,100% { transform:translateY(0) rotate(-2.5deg); } 50% { transform:translateY(-12px) rotate(2.5deg); } }
   @keyframes duerme { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.012,1.02); } }
@@ -250,8 +250,13 @@ var CONFIG = {
   /* De noche: fondo con Nena durmiendo, todo tenue */
   #salva.noche { background:#1a100a; background-image:radial-gradient(circle at 30% 30%, #2a1a10 0%, #140c07 70%); }
   #salva.noche #sFondo, #salva.noche .zz, #salva.noche .luna { display:block; }
-  #salva.noche #salvaCont { left:32% !important; top:50% !important; }
+  #salva.noche #salvaCont { left:24% !important; top:50% !important; width:440px; margin-left:-220px; }
   #salva.noche #sHora { color:#7a5d42; font-size:104px; }
+  @media (max-width:1100px) {
+    #salva.noche #salvaCont { left:27% !important; width:340px; margin-left:-170px; }
+    #salva.noche #sHora { font-size:78px; }
+    .luna { left:4%; top:5%; width:52px; height:52px; box-shadow:-10px 8px 0 0 #e9cf9f; }
+  }
   #salva.noche #sFecha { color:#5e4733; }
   #salva.noche #sEvento { color:#8a6a4c; }
   #salva.noche #sNena, #salva.noche #sTiempo, #salva.noche #sResumen, #salva.noche .corazon { display:none; }
@@ -521,7 +526,7 @@ var CONFIG = {
 
 <div id="pie"></div>
 <div id="salva" onclick="cerrarSalva()">
-  <img id="sFondo" src="nena.webp" alt="">
+  <img id="sFondo" src="nena-duerme.webp" alt="">
   <div class="luna"></div>
   <span class="zz z1">z</span><span class="zz z2">z</span><span class="zz z3">z</span>
   <div id="salvaCont">
