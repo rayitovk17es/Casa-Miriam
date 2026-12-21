@@ -1,0 +1,35 @@
+# Casa · panel familiar (Miriam, Oscar, Carlota, Héctor y Nena)
+
+App Android para una tablet de pared (PEAQ MIA TAB 11, Android 15). Es un WebView a pantalla
+completa que carga `app/src/main/assets/casa-tablet.html`. Todo vive en la tablet, sin servidor.
+
+## Descargar la APK
+Siempre la última (con la sesión de GitHub iniciada en el navegador):
+https://github.com/rayitovk17es/Casa-Miriam/releases/latest/download/casa.apk
+
+Todas las versiones van firmadas con la misma clave (`app/casa.keystore`), así que se instalan
+encima de la anterior sin perder nada. Es una app distinta de la de casa de Edu y Lara (`es.casa.panel`):
+pueden convivir en el mismo dispositivo.
+
+## Qué tiene
+- **Inicio**: hora y tiempo · próximos eventos en el centro · hoy en casa (tareas, compra, cómo vamos) · Nena.
+- **Calendario**: mes en grande, se cambia de mes con las flechas o deslizando; al tocar un día se ven sus
+  eventos o se añade uno (tipo con icono propio, para quién, hora, repetir cada semana/año, nota, aviso).
+- **Tareas de casa** (reparto Miriam/Oscar), **Compra** y **Cómo vamos**.
+- **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
+  19:00 de los eventos de mañana.
+- **Móviles** (botón de la barra): QR de la web para el iPhone (PIN `1001`), QR para suscribir el
+  calendario en el Calendario del iPhone y QR del grupo de Telegram.
+- **Noche** de 21:00 a 7:00: fondo con Nena durmiendo y brillo bajo.
+- Copia de seguridad diaria en `Descargas/casa-nena-copia.json` (Ajustes → Copia de seguridad).
+
+## Puesta en marcha en la tablet
+1. Instalar la APK (permitir "instalar apps desconocidas" para el navegador o Archivos).
+2. Abrir Casa. Para que arranque sola: Ajustes de Android → Aplicaciones → Aplicaciones predeterminadas →
+   **Aplicación de inicio → Casa**. (También al pulsar el botón de inicio y elegir "Casa · Siempre".)
+3. Ajustes de Android → Batería → Casa → **Sin restricciones**.
+4. En la app, Ajustes: ubicación del tiempo y, si no viene de serie, el token del bot de Telegram.
+5. Botón **Móviles**: escanear los QR.
+
+## Compilar
+GitHub Actions (`.github/workflows/compilar-apk.yml`) compila en cada cambio y publica la APK en Releases.

@@ -1,0 +1,396 @@
+package es.casa.miriam;
+
+import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
+import android.Manifest;
+import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.MediaStore;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.view.Gravity;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Panel de casa a pantalla completa.
+ * Muestra assets/casa-tablet.html en un WebView, sin barras del sistema,
+ * con la pantalla siempre encendida y sin poder salir con "Atrás".
+ */
+public class MainActivity extends Activity {
+
+    private static final String PANEL = "file:///android_asset/casa-tablet.html";
+    private WebView web;
+    private ServidorCasa servidor;
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        try {
+            arrancar();
+        } catch (Throwable t) {
+            mostrarError(t);
+        }
+    }
+
+    private void arrancar() {
+        Window w = getWindow();
+        w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+        } else {
+            w.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        }
+
+        web = new WebView(this);
+        web.setBackgroundColor(0xFF111418);
+        setContentView(web);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);              // localStorage: aquí se guardan las listas
+        s.setAllowFileAccess(true);
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true); // el panel local habla con ntfy y Open-Meteo
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setTextZoom(100);                        // ignora el tamaño de letra del sistema
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+
+        web.addJavascriptInterface(new Puente(), "Tablet");
+        web.setWebViewClient(new ClienteWeb());
+        web.loadUrl(PANEL);
+
+        ocultarBarras();
+        pedirPermisoCopia();
+
+        // Panel para los móviles en la wifi de casa (http://IP-de-la-tablet:8080)
+        servidor = new ServidorCasa(getAssets(), new ServidorCasa.Api() {
+            @Override
+            public String llamar(String ruta, String pin, String cuerpo) {
+                return llamarPanel(ruta, pin, cuerpo);
+            }
+        });
+        servidor.iniciar();
+    }
+
+    /** Pasa una petición del móvil al panel (JavaScript) y espera su respuesta (JSON). */
+    private String llamarPanel(String ruta, String pin, String cuerpo) {
+        final String js = "(typeof casaApi === 'function') ? casaApi(" + JSONObject.quote(ruta) + ","
+                + JSONObject.quote(pin) + "," + JSONObject.quote(cuerpo) + ") : null";
+        final String[] res = new String[1];
+        final CountDownLatch listo = new CountDownLatch(1);
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web == null) {
+                    listo.countDown();
+                    return;
+                }
+                web.evaluateJavascript(js, new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String v) {
+                        res[0] = v;
+                        listo.countDown();
+                    }
+                });
+            }
+        });
+        try {
+            if (!listo.await(8, TimeUnit.SECONDS)) return null;
+        } catch (InterruptedException e) {
+            return null;
+        }
+        return res[0];
+    }
+
+    /** La copia de seguridad va a Descargas: en Android 6-9 hace falta el permiso de almacenamiento. */
+    private void pedirPermisoCopia() {
+        if (Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT <= 28
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                    Manifest.permission.READ_EXTERNAL_STORAGE}, 1);
+        }
+    }
+
+    private static final String NOMBRE_COPIA = "casa-nena-copia.json";
+    private static final int PEDIR_COPIA = 77;
+
+    private static File archivoCopia() {
+        File d = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        return new File(d, NOMBRE_COPIA);
+    }
+
+    /** Android 10 o superior: la copia de Descargas se gestiona con MediaStore (sin permisos). */
+    @TargetApi(29)
+    private Uri uriCopia(boolean crear) {
+        ContentResolver cr = getContentResolver();
+        Uri col = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        Cursor c = cr.query(col, new String[]{MediaStore.Downloads._ID},
+                MediaStore.Downloads.DISPLAY_NAME + "=?", new String[]{NOMBRE_COPIA}, null);
+        if (c != null) {
+            try {
+                if (c.moveToFirst()) return Uri.withAppendedPath(col, String.valueOf(c.getLong(0)));
+            } finally {
+                c.close();
+            }
+        }
+        if (!crear) return null;
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Downloads.DISPLAY_NAME, NOMBRE_COPIA);
+        v.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+        v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/");
+        return cr.insert(col, v);
+    }
+
+    private static String leerTodo(InputStream in) throws java.io.IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try {
+            byte[] b = new byte[8192];
+            int n;
+            while ((n = in.read(b)) > 0) out.write(b, 0, n);
+        } finally {
+            in.close();
+        }
+        return out.toString("UTF-8");
+    }
+
+    /** El usuario ha elegido un archivo de copia (p. ej. tras reinstalar): se le pasa al panel. */
+    @Override
+    protected void onActivityResult(int peticion, int resultado, Intent datos) {
+        super.onActivityResult(peticion, resultado, datos);
+        if (peticion != PEDIR_COPIA || resultado != RESULT_OK || datos == null || datos.getData() == null || web == null) return;
+        try {
+            String texto = leerTodo(getContentResolver().openInputStream(datos.getData()));
+            web.evaluateJavascript("copiaElegida(" + JSONObject.quote(texto) + ")", null);
+        } catch (Throwable t) {
+            web.evaluateJavascript("pie('No se pudo leer ese archivo', true)", null);
+        }
+    }
+
+    /** Si algo falla al abrir, muestra el error en pantalla en vez de cerrarse. */
+    private void mostrarError(Throwable t) {
+        StringWriter sw = new StringWriter();
+        t.printStackTrace(new PrintWriter(sw));
+        TextView tv = new TextView(this);
+        tv.setText("CASA no pudo arrancar:\n\n" + t + "\n\n" + sw.toString());
+        tv.setTextColor(Color.WHITE);
+        tv.setTextSize(13);
+        tv.setPadding(28, 40, 28, 40);
+        tv.setTextIsSelectable(true);
+        tv.setGravity(Gravity.TOP);
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(0xFF7A1F1F);
+        sv.addView(tv);
+        try {
+            setContentView(sv);
+        } catch (Throwable ignore) {
+        }
+    }
+
+    /** Lo que el panel (JavaScript) puede pedirle a la tablet. */
+    private class Puente {
+        /** Brillo de la pantalla de 0.0 a 1.0; un valor negativo devuelve el del sistema. */
+        @JavascriptInterface
+        public void setBrillo(final float valor) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    WindowManager.LayoutParams lp = getWindow().getAttributes();
+                    lp.screenBrightness = valor < 0
+                            ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                            : Math.max(0.01f, Math.min(1f, valor));
+                    getWindow().setAttributes(lp);
+                }
+            });
+        }
+
+        /** Guarda la copia de seguridad (JSON) en Descargas/casa-nena-copia.json. */
+        @JavascriptInterface
+        public boolean guardarCopia(String json) {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    Uri u = uriCopia(true);
+                    if (u == null) return false;
+                    OutputStream o = getContentResolver().openOutputStream(u, "wt");
+                    if (o == null) return false;
+                    try {
+                        o.write(json.getBytes("UTF-8"));
+                    } finally {
+                        o.close();
+                    }
+                    return true;
+                }
+                File f = archivoCopia();
+                File dir = f.getParentFile();
+                if (dir != null) dir.mkdirs();
+                File tmp = new File(dir, NOMBRE_COPIA + ".tmp");
+                FileOutputStream o = new FileOutputStream(tmp);
+                try {
+                    o.write(json.getBytes("UTF-8"));
+                } finally {
+                    o.close();
+                }
+                if (f.exists() && !f.delete()) return false;
+                return tmp.renameTo(f);
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        /** Lee la copia de seguridad; cadena vacía si no hay o no se puede leer. */
+        @JavascriptInterface
+        public String leerCopia() {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    Uri u = uriCopia(false);
+                    return u == null ? "" : leerTodo(getContentResolver().openInputStream(u));
+                }
+                File f = archivoCopia();
+                if (!f.exists()) return "";
+                return leerTodo(new FileInputStream(f));
+            } catch (Throwable t) {
+                return "";
+            }
+        }
+
+        /** Abre el selector de archivos para elegir una copia (sirve tras reinstalar). */
+        @JavascriptInterface
+        public void elegirCopia() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    try {
+                        startActivityForResult(i, PEDIR_COPIA);
+                    } catch (Throwable ignore) {
+                    }
+                }
+            });
+        }
+
+        /** Dirección del panel para móviles en la wifi de casa ("" si no hay red). */
+        @JavascriptInterface
+        public String servidor() {
+            return ServidorCasa.direccion();
+        }
+
+        @JavascriptInterface
+        public void recargar() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    web.reload();
+                }
+            });
+        }
+    }
+
+    private class ClienteWeb extends WebViewClient {
+        // Cualquier enlace se queda dentro del panel
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            return false;
+        }
+
+        @SuppressWarnings("deprecation")
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            return false;
+        }
+
+        // Si el motor web se cae (poca memoria), se vuelve a abrir el panel
+        @TargetApi(26)
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            recreate();
+            return true;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void ocultarBarras() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) ocultarBarras();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
+        ocultarBarras();
+    }
+
+    // "Atrás" no cierra el panel
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        if (web != null && web.canGoBack()) web.goBack();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (servidor != null) servidor.parar();
+        if (web != null) {
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
+    }
+}

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Panel de casa para el móvil. Lo sirve la app de la tablet en la wifi de casa (http://IP:8080).
+     Todos los datos viven en la tablet: esta página solo los muestra y le pide cambios. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Casa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f1e3cf">
+<link rel="apple-touch-icon" href="/icono.png">
+<link rel="manifest" href="/manifest.json">
+<title>Casa</title>
+<style>
+  :root { --cafe:#a86b3c; --cafeO:#8a5a2e; --texto:#4a3524; --suave:#a98c6c; --fondo:#f1e3cf; --tarjeta:#fff; --crema:#faf3e9;
+          --p0:#a86b3c; --p1:#009a8e; --rojo:#c2573a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--fondo); color:var(--texto);
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, sans-serif; -webkit-text-size-adjust:100%; }
+  body { padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)) 0; min-height:100vh; }
+  button, input { font:inherit; color:inherit; }
+  header { padding:14px 18px 6px 18px; display:flex; align-items:center; gap:12px; }
+  header .tit { flex:1; }
+  header h1 { margin:0; font-size:28px; font-weight:700; color:var(--cafeO); letter-spacing:-.5px; }
+  header .fecha { font-size:15px; color:var(--suave); margin-top:2px; }
+  .yo { border:none; background:var(--tarjeta); border-radius:20px; padding:8px 12px; font-size:15px; font-weight:600;
+    box-shadow:0 2px 8px rgba(124,86,48,.12); display:flex; align-items:center; gap:6px; }
+  .punto { display:inline-block; width:10px; height:10px; border-radius:5px; }
+  .tiempo { margin:6px 18px 4px 18px; font-size:16px; color:#6b5440; }
+  .lluvia { margin:8px 18px 0 18px; font-size:15px; color:#2f6f8f; background:#eaf3f7; border-radius:12px; padding:10px 12px; }
+  .vista { display:none; padding:6px 14px 20px 14px; } .vista.on { display:block; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.6px; color:var(--cafe); margin:18px 6px 8px 6px; font-weight:700; }
+  h2 .n { color:#c4a885; font-weight:500; }
+  .anadir { display:flex; gap:8px; margin:10px 0 4px 0; }
+  .anadir input { flex:1; min-width:0; width:100%; border:2px solid #e0d0b8; background:var(--tarjeta); border-radius:14px; padding:12px 14px; font-size:17px; outline:none; }
+  .anadir input:focus { border-color:var(--cafe); }
+  .anadir button { flex:0 0 auto; }
+  .anadir button, .btn { border:none; background:var(--cafe); color:#fff; border-radius:14px; padding:12px 16px; font-size:16px; font-weight:600; }
+  .item { display:flex; align-items:center; gap:12px; background:var(--tarjeta); border-radius:16px; padding:14px 14px; margin-bottom:8px;
+    box-shadow:0 2px 8px rgba(124,86,48,.08); font-size:17px; line-height:1.25; transition:opacity .25s, transform .25s; }
+  .item:active { transform:scale(.985); }
+  .item .chk { flex:0 0 26px; height:26px; border:2px solid #cdb299; border-radius:14px; }
+  .item .txt { flex:1; min-width:0; }
+  .item .sub { display:block; font-size:13px; color:var(--suave); margin-top:3px; }
+  .item.tarde { background:#fbe7de; } .item.tarde .chk { border-color:var(--rojo); }
+  .item.tarde .sub b { color:var(--rojo); font-weight:600; }
+  .item.fuera { opacity:0; transform:translateX(30px); }
+  .chipQ { display:inline-flex; align-items:center; gap:4px; }
+  .vacio { text-align:center; color:var(--suave); padding:22px 10px; font-size:16px; }
+  .vacio img { width:110px; display:block; margin:0 auto 8px auto; }
+  .chips { margin:6px -3px 4px -3px; }
+  .chip { display:inline-block; border:none; margin:3px; padding:8px 13px; border-radius:18px; background:#f1e6d6; color:#5a4531; font-size:15px; }
+  .chip:active { background:var(--cafe); color:#fff; }
+  .secundario { display:block; width:100%; margin-top:12px; background:transparent; color:var(--cafe); border:2px dashed #d8c3a8; border-radius:14px; padding:12px; font-size:16px; }
+  /* Resumen */
+  .tar { background:var(--tarjeta); border-radius:18px; padding:14px 16px; margin-bottom:10px; box-shadow:0 2px 8px rgba(124,86,48,.08); }
+  .tar h3 { margin:0 0 8px 0; font-size:13px; text-transform:uppercase; letter-spacing:.5px; color:var(--cafe); }
+  .lola { display:flex; align-items:center; gap:12px; } .lola img { width:64px; } .lola div { font-size:16px; line-height:1.35; }
+  .cifras { display:flex; justify-content:space-between; font-size:15px; }
+  .cifras b { display:block; font-size:28px; font-weight:500; }
+  .reparto { display:flex; height:14px; margin:8px 0 4px 0; gap:2px; }
+  .reparto div { height:14px; } .reparto div:first-child { border-radius:4px 0 0 4px; } .reparto div:last-child { border-radius:0 4px 4px 0; }
+  .reparto div:only-child { border-radius:4px; }
+  .nota { font-size:13px; color:var(--suave); }
+  .dos { display:flex; gap:10px; } .dos .tar { flex:1; }
+  .grande { font-size:34px; font-weight:500; }
+  .filas div { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid #f3eadf; font-size:15px; }
+  .filas div:first-child { border-top:none; } .filas .c { color:var(--suave); white-space:nowrap; }
+  /* Barra de pestañas */
+  nav { position:fixed; left:0; right:0; bottom:0; background:rgba(255,253,250,.94); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    border-top:1px solid #eadccb; display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom)) 6px; z-index:10; }
+  nav button { flex:1; border:none; background:none; padding:6px 0; font-size:11px; color:var(--suave); display:flex; flex-direction:column; align-items:center; gap:2px; }
+  nav button .i { font-size:22px; line-height:26px; filter:grayscale(1); opacity:.6; }
+  nav button.on { color:var(--cafe); font-weight:600; } nav button.on .i { filter:none; opacity:1; }
+  nav .badge { font-size:11px; }
+  /* Hoja de opciones */
+  #velo { position:fixed; inset:0; background:rgba(40,25,10,.38); opacity:0; pointer-events:none; transition:opacity .2s; z-index:20; }
+  #velo.on { opacity:1; pointer-events:auto; }
+  #hoja { position:fixed; left:0; right:0; bottom:0; background:#fffdfa; border-radius:22px 22px 0 0; padding:10px 16px calc(16px + env(safe-area-inset-bottom)) 16px;
+    transform:translateY(105%); transition:transform .25s ease, visibility 0s .25s; visibility:hidden; z-index:21; }
+  #hoja.on { transform:none; visibility:visible; transition:transform .25s ease; }
+  #hoja .asa { width:40px; height:5px; border-radius:3px; background:#e0d0b8; margin:0 auto 12px auto; }
+  #hoja .titH { font-size:19px; font-weight:600; margin:0 4px 12px 4px; }
+  #hoja .op { display:block; width:100%; text-align:left; border:none; background:var(--crema); border-radius:14px; padding:15px 16px; margin-bottom:8px; font-size:17px; }
+  #hoja .op.prin { background:var(--cafe); color:#fff; font-weight:600; }
+  #hoja .fila { display:flex; gap:8px; } #hoja .fila .op { text-align:center; font-size:15px; padding:13px 6px; }
+  #hoja .cancel { background:none; color:var(--suave); text-align:center; }
+  /* Entrada */
+  #entrada { display:none; padding:40px 24px; text-align:center; }
+  #entrada img { width:150px; }
+  #entrada h1 { color:var(--cafeO); margin:10px 0 4px 0; }
+  #entrada p { color:#7a6148; margin:6px 0 18px 0; }
+  #pin { width:200px; text-align:center; font-size:30px; letter-spacing:10px; border:2px solid #e0d0b8; border-radius:14px; padding:12px; background:#fff; outline:none; }
+  .quien { display:flex; gap:10px; justify-content:center; margin:18px 0; }
+  .quien button { border:2px solid #e0d0b8; background:#fff; border-radius:14px; padding:14px 22px; font-size:18px; font-weight:600; }
+  .quien button.on { border-color:var(--cafe); background:var(--cafe); color:#fff; }
+  .error { color:var(--rojo); min-height:22px; margin-top:8px; font-size:15px; }
+  #aviso { display:none; margin:8px 14px 0 14px; background:#fbe7de; color:#8a3b25; border-radius:12px; padding:10px 12px; font-size:14px; }
+  #toast { position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:#4a3524; color:#fff;
+    padding:10px 16px; border-radius:20px; font-size:15px; opacity:0; transition:all .25s; pointer-events:none; z-index:30; white-space:nowrap; max-width:90%; overflow:hidden; text-overflow:ellipsis; }
+  #toast.on { opacity:1; transform:translateX(-50%); }
+</style>
+</head>
+<body>
+
+<div id="entrada">
+  <img src="/nena.webp" alt="">
+  <h1>Casa</h1>
+  <p>Escribe el PIN que sale en la tablet<br>(⚙ Configuración → Panel en el móvil)</p>
+  <input id="pin" type="tel" inputmode="numeric" maxlength="8" autocomplete="off">
+  <div class="quien" id="elegirYo"></div>
+  <button class="btn" style="padding:14px 40px;font-size:18px" onclick="entrar()">Entrar</button>
+  <div class="error" id="errorEntrada"></div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <div class="tit"><h1>Casa</h1><div class="fecha" id="fecha"></div></div>
+    <button class="yo" id="botonYo" onclick="cambiarYo()"></button>
+  </header>
+  <div class="tiempo" id="tiempo"></div>
+  <div id="lluvia"></div>
+  <div id="aviso"></div>
+
+  <section class="vista on" id="vEventos">
+    <div class="anadir"><input id="nuevoEv" placeholder="Nuevo evento (ej.: Cumple de Lucía)" enterkeyhint="next"></div>
+    <div class="anadir"><input id="nuevoEvF" type="date" style="flex:1.3"><input id="nuevoEvH" type="time" style="flex:1"><button onclick="anadirEvento()">Añadir</button></div>
+    <h2>Próximos eventos <span class="n" id="nE"></span></h2>
+    <div id="eventos"></div>
+  </section>
+
+  <section class="vista" id="vTareas">
+    <div class="anadir"><input id="nuevaTarea" placeholder="Nueva tarea para hoy" enterkeyhint="done"><button onclick="anadirTarea()">Añadir</button></div>
+    <h2>Tareas de hoy <span class="n" id="nT"></span></h2>
+    <div id="tareas"></div>
+    <div id="manana"></div>
+  </section>
+
+  <section class="vista" id="vCompra">
+    <div class="anadir"><input id="nuevaCompra" placeholder="¿Qué hay que comprar?" enterkeyhint="done"><button onclick="anadirCompra()">Añadir</button></div>
+    <div class="chips" id="chips"></div>
+    <h2>Lista de la compra <span class="n" id="nC"></span></h2>
+    <div id="compra"></div>
+    <button class="secundario" onclick="accion({ tipo: 'enviarLista' }, 'Lista enviada a los móviles')">📨 Mandar la lista a los móviles</button>
+  </section>
+
+  <section class="vista" id="vResumen"></section>
+</div>
+
+<nav id="nav" style="display:none">
+  <button class="on" data-v="vEventos" onclick="ver(this)"><span class="i">📅</span>Eventos</button>
+  <button data-v="vTareas" onclick="ver(this)"><span class="i">🧹</span>Tareas <span class="badge" id="bT"></span></button>
+  <button data-v="vCompra" onclick="ver(this)"><span class="i">🛒</span>Compra <span class="badge" id="bC"></span></button>
+  <button data-v="vResumen" onclick="ver(this)"><span class="i">📊</span>Cómo vamos</button>
+</nav>
+
+<div id="velo" onclick="cerrarHoja()"></div>
+<div id="hoja"><div class="asa"></div><div id="hojaIn"></div></div>
+<div id="toast"></div>
+
+<script>
+var COLOR = ["#c8553d", "#00897b"];
+var pin = localStorage.getItem("casa_pin") || "", yo = localStorage.getItem("casa_yo");
+yo = yo === null ? -1 : +yo;
+var E = null, elegido = yo, cargando = false;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function toast(t) { var e = $("toast"); e.textContent = t; e.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ""; }, 1800); }
+function nombre(q) { return E ? (q === 0 || q === 1 ? E.personas[q] : q === 2 ? "Los dos" : "") : ""; }
+function punto(q) { return q === 0 || q === 1 ? '<span class="punto" style="background:' + COLOR[q] + '"></span>' : ""; }
+
+// ---------- Conexión con la tablet ----------
+function api(metodo, ruta, cuerpo) {
+  return fetch(ruta, { method: metodo, headers: { "X-Pin": pin, "Content-Type": "application/json" }, cache: "no-store",
+                       body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+    .then(function (r) { if (r.status === 503) throw new Error("tablet"); return r.json(); })
+    .then(function (d) {
+      if (d.error === "pin") { salir("PIN incorrecto"); throw new Error("pin"); }
+      if (d.error === "bloqueado") { salir("Demasiados intentos. Espera un minuto."); throw new Error("pin"); }
+      if (d.error) throw new Error(d.error);
+      $("aviso").style.display = "none";
+      E = d; pintar(); return d;
+    })
+    .catch(function (e) {
+      if (e.message !== "pin") {
+        $("aviso").style.display = "block";
+        $("aviso").textContent = e.message === "tablet" ? "La tablet está arrancando. Reintento en unos segundos…"
+                                                        : "No llego a la tablet. ¿Estás en la wifi de casa?";
+      }
+      throw e;
+    });
+}
+function cargar() {
+  if (cargando || !pin) return;
+  cargando = true;
+  api("GET", "/api/estado").then(function () { cargando = false; }, function () { cargando = false; });
+}
+function accion(a, mensaje) {
+  a.yo = yo;
+  return api("POST", "/api/accion", a).then(function () { if (mensaje) toast(mensaje); });
+}
+
+// ---------- Entrada (PIN y quién eres) ----------
+function pintarElegir(personas) {
+  var p = personas || ["Persona 1", "Persona 2"], h = "", i;
+  for (i = 0; i < 2; i++) h += '<button class="' + (elegido === i ? "on" : "") + '" onclick="elegir(' + i + ')">' + punto(i) + " " + esc(p[i]) + "</button>";
+  $("elegirYo").innerHTML = '<div style="width:100%;color:#7a6148;margin-bottom:6px">¿Quién eres?</div>' + h;
+  $("elegirYo").style.flexWrap = "wrap";
+}
+function elegir(i) { elegido = i; pintarElegir(E && E.personas); }
+function entrar() {
+  pin = $("pin").value.replace(/\D/g, "");
+  if (!pin) { $("errorEntrada").textContent = "Escribe el PIN"; return; }
+  $("errorEntrada").textContent = "";
+  api("GET", "/api/estado").then(function (d) {
+    if (elegido < 0) { pintarElegir(d.personas); $("errorEntrada").textContent = "Elige quién eres"; return; }
+    yo = elegido;
+    localStorage.setItem("casa_pin", pin); localStorage.setItem("casa_yo", String(yo));
+    mostrarApp();
+  }, function (e) { if (e.message !== "pin") $("errorEntrada").textContent = "No llego a la tablet. ¿Estás en la wifi de casa?"; });
+}
+function salir(msg) {
+  pin = ""; localStorage.removeItem("casa_pin");
+  $("app").style.display = "none"; $("nav").style.display = "none"; $("entrada").style.display = "block";
+  $("errorEntrada").textContent = msg || ""; pintarElegir(E && E.personas);
+}
+function mostrarApp() {
+  $("entrada").style.display = "none"; $("app").style.display = "block"; $("nav").style.display = "flex";
+  pintar();
+}
+function cambiarYo() {
+  if (!E) return;
+  abrirHoja("¿Quién eres en este móvil?",
+    '<button class="op' + (yo === 0 ? " prin" : "") + '" onclick="ponerYo(0)">' + punto(0) + " " + esc(E.personas[0]) + "</button>" +
+    '<button class="op' + (yo === 1 ? " prin" : "") + '" onclick="ponerYo(1)">' + punto(1) + " " + esc(E.personas[1]) + "</button>" +
+    '<button class="op cancel" onclick="salir()">Cerrar sesión (pedirá el PIN)</button>');
+}
+function ponerYo(i) { yo = i; localStorage.setItem("casa_yo", String(i)); cerrarHoja(); pintar(); }
+
+// ---------- Pintar ----------
+function ver(b) {
+  var bs = document.querySelectorAll("nav button"), i;
+  for (i = 0; i < bs.length; i++) { bs[i].className = bs[i] === b ? "on" : ""; $(bs[i].getAttribute("data-v")).className = "vista" + (bs[i] === b ? " on" : ""); }
+  window.scrollTo(0, 0);
+}
+function pintarEventos() {
+  var h = "", i, ev, grupo = "", g;
+  var lista = E.eventos || [];
+  for (i = 0; i < lista.length; i++) {
+    ev = lista[i];
+    g = ev.cuando === "hoy" ? "Hoy" : ev.cuando === "mañana" ? "Mañana" : "Próximamente";
+    if (g !== grupo) { h += "<h2>" + g + "</h2>"; grupo = g; }
+    h += '<div class="item' + (ev.cuando === "hoy" ? " tarde" : "") + '" style="cursor:default"><span style="font-size:26px">' + ev.emoji + '</span><span class="txt">' + esc(ev.t) +
+      '<span class="sub">' + esc(ev.fecha) + (ev.h ? " · " + esc(ev.h) : "") + " · " + esc(ev.quien) + "</span></span>" +
+      '<span class="sub" style="white-space:nowrap">' + esc(ev.cuando) + "</span></div>";
+  }
+  $("eventos").innerHTML = h || '<div class="vacio"><img src="/nena.webp" alt="">No hay nada apuntado.<br>¡Añadid el primer plan!</div>';
+  $("nE").textContent = lista.length ? "· " + lista.length : "";
+}
+function anadirEvento() {
+  var t = $("nuevoEv").value.trim(), f = $("nuevoEvF").value, h = $("nuevoEvH").value;
+  if (!t) { $("nuevoEv").focus(); return; }
+  if (!f) { $("nuevoEvF").focus(); toast("Elige el día"); return; }
+  $("nuevoEv").value = ""; $("nuevoEvH").value = "";
+  accion({ tipo: "evento", txt: t, f: f, h: h }, "📅 Apuntado");
+}
+function pintar() {
+  if (!E) return;
+  pintarEventos();
+  $("fecha").textContent = E.fecha;
+  $("botonYo").innerHTML = yo >= 0 ? punto(yo) + " " + esc(E.personas[yo]) : "¿Quién eres?";
+  $("tiempo").textContent = E.tiempo;
+  $("lluvia").innerHTML = E.lluvia ? '<div class="lluvia">' + esc(E.lluvia) + "</div>" : "";
+  // Tareas
+  var h = "", i, t;
+  for (i = 0; i < E.tareas.length; i++) {
+    t = E.tareas[i];
+    h += '<div class="item' + (t.tarde ? " tarde" : "") + '" onclick="opcionesTarea(' + t.id + ')"><span class="chk"></span><span class="txt">' + esc(t.txt) +
+      ((t.quien || t.tarde) ? '<span class="sub"><span class="chipQ">' + punto(t.q) + esc(t.quien) + "</span>" + (t.tarde ? (t.quien ? " · " : "") + "<b>atrasada</b>" : "") + "</span>" : "") +
+      "</span></div>";
+  }
+  $("tareas").innerHTML = h || '<div class="vacio"><img src="/nena.webp" alt="">Nada pendiente hoy 🎉<br>Nena está orgullosa</div>';
+  $("nT").textContent = E.tareas.length ? "· " + E.tareas.length : "";
+  $("bT").textContent = E.tareas.length ? "(" + E.tareas.length + ")" : "";
+  h = "";
+  for (i = 0; i < E.manana.length; i++) h += '<div class="item" style="opacity:.7"><span class="txt">' + esc(E.manana[i].txt) +
+    (E.manana[i].quien ? '<span class="sub">' + esc(E.manana[i].quien) + "</span>" : "") + "</span></div>";
+  $("manana").innerHTML = h ? "<h2>Pasadas a mañana</h2>" + h : "";
+  // Compra
+  h = "";
+  for (i = 0; i < E.compra.length; i++)
+    h += '<div class="item" id="c' + E.compra[i].id + '" onclick="comprado(' + E.compra[i].id + ')"><span class="chk"></span><span class="txt">' + esc(E.compra[i].txt) + "</span></div>";
+  $("compra").innerHTML = h || '<div class="vacio">La lista está vacía</div>';
+  $("nC").textContent = E.compra.length ? "· " + E.compra.length : "";
+  $("bC").textContent = E.compra.length ? "(" + E.compra.length + ")" : "";
+  h = "";
+  for (i = 0; i < E.sugerencias.length; i++) h += '<button class="chip" onclick="sugerencia(this)">' + esc(E.sugerencias[i]) + "</button>";
+  $("chips").innerHTML = h;
+  pintarResumen();
+}
+function reparto(p) {
+  var t = p[0] + p[1];
+  if (!t) return '<div class="reparto"><div style="flex:1;background:#f1e3cf"></div></div>';
+  var h = '<div class="reparto">';
+  if (p[0]) h += '<div style="flex:' + p[0] + ';background:' + COLOR[0] + '"></div>';
+  if (p[1]) h += '<div style="flex:' + p[1] + ';background:' + COLOR[1] + '"></div>';
+  return h + "</div>";
+}
+function tarjetaReparto(titulo, p) {
+  var t = p[0] + p[1];
+  return '<div class="tar"><h3>' + esc(titulo) + '</h3><div class="cifras"><div>' + punto(0) + " " + esc(E.personas[0]) + "<b>" + p[0] + "</b></div>" +
+    '<div style="text-align:right">' + punto(1) + " " + esc(E.personas[1]) + "<b>" + p[1] + "</b></div></div>" + reparto(p) +
+    '<div class="nota">' + (t ? Math.round(p[0] * 100 / t) + "% · " + Math.round(p[1] * 100 / t) + "%" : "Aún no hay tareas marcadas") + "</div></div>";
+}
+function pintarResumen() {
+  var R = E.resumen, h = "", i, c;
+  h += '<div class="tar lola"><img src="/nena.webp" alt=""><div>' + esc(R.frase) + "</div></div>";
+  h += tarjetaReparto("Esta semana", R.semana);
+  h += tarjetaReparto(R.mesNombre.charAt(0).toUpperCase() + R.mesNombre.slice(1), R.mes);
+  h += '<div class="dos"><div class="tar"><h3>A tiempo · 30 días</h3><div class="grande">' + (R.aTiempo == null ? "—" : R.aTiempo + "%") +
+       '</div><div class="nota">' + R.total30 + " tareas hechas</div></div>" +
+       '<div class="tar"><h3>Racha</h3><div class="grande">' + R.racha + '</div><div class="nota">' + (R.racha === 1 ? "día" : "días") + " sin atrasos</div></div></div>";
+  h += '<div class="tar"><h3>Cuidados de Lola</h3><div class="filas">';
+  for (i = 0; i < E.cuidados.length; i++) {
+    c = E.cuidados[i];
+    h += "<div><span>" + esc(c.nombre) + '</span><span class="c"' + (c.faltan !== null && c.faltan <= 0 ? ' style="color:#c2573a"' : "") + ">" +
+      (c.faltan === null ? "sin fecha" : c.faltan < 0 ? "hace " + (-c.faltan) + " días" : c.faltan === 0 ? "hoy" : c.faltan === 1 ? "mañana" : "en " + c.faltan + " días · " + esc(c.fecha)) + "</span></div>";
+  }
+  h += (E.cuidados.length ? "" : '<div><span class="c">Añádelos en la tablet</span></div>') + "</div></div>";
+  h += '<div class="tar"><h3>Últimas tareas hechas</h3><div class="filas">';
+  for (i = 0; i < R.ultimas.length; i++)
+    h += "<div><span>" + punto(R.ultimas[i].q) + " " + esc(R.ultimas[i].t) + '</span><span class="c">' + esc(nombre(R.ultimas[i].q) || "—") + " · " + esc(R.ultimas[i].cuando) + "</span></div>";
+  h += (R.ultimas.length ? "" : '<div><span class="c">Todavía ninguna</span></div>') + "</div></div>";
+  $("vResumen").innerHTML = h;
+}
+
+// ---------- Acciones ----------
+function buscar(id) { for (var i = 0; i < E.tareas.length; i++) if (E.tareas[i].id === id) return E.tareas[i]; return null; }
+function opcionesTarea(id) {
+  var t = buscar(id); if (!t) return;
+  var otro = yo === 0 ? 1 : 0;
+  abrirHoja(esc(t.txt),
+    (yo >= 0 ? '<button class="op prin" onclick="hecha(' + id + ',' + yo + ')">✔ La he hecho yo</button>' : "") +
+    '<button class="op" onclick="hecha(' + id + ',' + otro + ')">' + punto(otro) + " ✔ La ha hecho " + esc(E.personas[otro]) + "</button>" +
+    '<button class="op" onclick="hecha(' + id + ',2)">✔ La hemos hecho los dos</button>' +
+    '<div class="fila"><button class="op" onclick="hacer({tipo:\'aplazar\',id:' + id + '},\'Pasada a mañana\')">⏭ Mañana</button>' +
+    '<button class="op" onclick="reasignar(' + id + ')">✏ Persona</button>' +
+    '<button class="op" onclick="quitar(' + id + ')">🗑 Quitar</button></div>' +
+    '<button class="op cancel" onclick="cerrarHoja()">Cancelar</button>');
+}
+function hecha(id, q) { cerrarHoja(); accion({ tipo: "hecha", id: id, q: q }, "✔ Hecha"); }
+function hacer(a, msg) { cerrarHoja(); accion(a, msg); }
+function reasignar(id) {
+  var t = buscar(id);
+  abrirHoja("¿A quién le toca?<br><span style=\"font-weight:400;font-size:15px;color:#a98c6c\">" + esc(t.txt) + "</span>",
+    '<button class="op" onclick="hacer({tipo:\'asignar\',id:' + id + ',quien:\'p1\'},\'Cambiada\')">' + punto(0) + " " + esc(E.personas[0]) + "</button>" +
+    '<button class="op" onclick="hacer({tipo:\'asignar\',id:' + id + ',quien:\'p2\'},\'Cambiada\')">' + punto(1) + " " + esc(E.personas[1]) + "</button>" +
+    '<button class="op" onclick="hacer({tipo:\'asignar\',id:' + id + ',quien:\'ambos\'},\'Cambiada\')">Los dos</button>' +
+    '<button class="op cancel" onclick="cerrarHoja()">Cancelar</button>');
+}
+function quitar(id) {
+  var t = buscar(id);
+  abrirHoja("¿Quitar sin hacer?<br><span style=\"font-weight:400;font-size:15px;color:#a98c6c\">" + esc(t.txt) + " · no cuenta en el resumen</span>",
+    '<button class="op prin" style="background:#c2573a" onclick="hacer({tipo:\'descartar\',id:' + id + '},\'Quitada\')">🗑 Quitar</button>' +
+    '<button class="op cancel" onclick="cerrarHoja()">Cancelar</button>');
+}
+function anadirTarea() {
+  var v = $("nuevaTarea").value.trim(); if (!v) return;
+  $("nuevaTarea").value = ""; $("nuevaTarea").blur();
+  accion({ tipo: "tarea", txt: v }, "Tarea añadida");
+}
+function anadirCompra() {
+  var v = $("nuevaCompra").value.trim(); if (!v) return;
+  $("nuevaCompra").value = "";
+  accion({ tipo: "compra", txt: v }, "Añadido a la compra");
+}
+function sugerencia(b) { b.disabled = true; b.style.opacity = .4; accion({ tipo: "compra", txt: b.textContent }, "🛒 " + b.textContent); }
+function comprado(id) {
+  var el = $("c" + id); if (el) el.className = "item fuera";
+  setTimeout(function () { accion({ tipo: "comprado", id: id }); }, 220);
+}
+(function () { var d = new Date(); $("nuevoEvF").value = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); })();
+$("nuevaTarea").addEventListener("keydown", function (e) { if (e.key === "Enter") anadirTarea(); });
+$("nuevaCompra").addEventListener("keydown", function (e) { if (e.key === "Enter") anadirCompra(); });
+
+function abrirHoja(titulo, html) { $("hojaIn").innerHTML = '<div class="titH">' + titulo + "</div>" + html; $("velo").className = "on"; $("hoja").className = "on"; }
+function cerrarHoja() { $("velo").className = ""; $("hoja").className = ""; }
+
+// ---------- Arranque ----------
+if (pin && yo >= 0) { mostrarApp(); cargar(); }
+else { $("entrada").style.display = "block"; pintarElegir(); if (pin) $("pin").value = pin; }
+setInterval(function () { if (!document.hidden && $("app").style.display !== "none") cargar(); }, 10000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) cargar(); });
+</script>
+</body>
+</html>

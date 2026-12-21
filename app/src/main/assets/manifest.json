@@ -1,0 +1,9 @@
+{
+  "name": "Casa",
+  "short_name": "Casa",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f1e3cf",
+  "theme_color": "#f1e3cf",
+  "icons": [{ "src": "/icono.png", "sizes": "180x180", "type": "image/png" }]
+}

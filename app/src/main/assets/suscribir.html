@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Página para añadir el calendario de la tablet al Calendario del iPhone (suscripción webcal) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1e3cf">
+<title>Calendario de Casa</title>
+<style>
+  body { margin:0; padding:calc(24px + env(safe-area-inset-top)) 22px 32px 22px; background:#f1e3cf; color:#4a2512; text-align:center;
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, sans-serif; }
+  img { width:150px; }
+  h1 { color:#7c4225; margin:8px 0 6px 0; font-size:28px; }
+  p { color:#6f5139; font-size:17px; line-height:1.45; margin:8px 0; }
+  a.bt { display:block; margin:22px auto 14px auto; max-width:360px; padding:18px; border-radius:16px; background:#7c4225; color:#fff;
+    font-size:20px; font-weight:600; text-decoration:none; box-shadow:0 6px 16px rgba(124,66,37,.3); }
+  ol { text-align:left; max-width:420px; margin:14px auto; padding-left:22px; color:#4a2512; font-size:16px; line-height:1.5; }
+  .nota { font-size:14px; color:#8f6a4c; }
+</style>
+</head>
+<body>
+  <img src="/nena.webp" alt="Nena">
+  <h1>Calendario de Casa</h1>
+  <p>Los cumpleaños, planes, médicos y cosas del cole que apuntéis en la tablet aparecerán en el Calendario del iPhone.</p>
+  <a class="bt" id="bt" href="#">📅 Añadir al Calendario</a>
+  <ol>
+    <li>Pulsa el botón y luego <b>Suscribirse</b>.</li>
+    <li>En la siguiente pantalla pulsa <b>Añadir</b> (arriba a la derecha). Si quieres, ponle un color.</li>
+  </ol>
+  <p class="nota">El iPhone lo actualiza solo cuando está en la wifi de casa. Fuera de casa se ve lo último que haya descargado.</p>
+<script>
+  var k = (location.search.match(/[?&]k=([^&]+)/) || [])[1] || "";
+  var url = "webcal://" + location.host + "/calendario.ics?k=" + k;
+  document.getElementById("bt").href = url;
+</script>
+</body>
+</html>

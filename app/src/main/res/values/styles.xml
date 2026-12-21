@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema del sistema sin barra de título ni barra de estado: no necesita librerías -->
+    <style name="TemaPanel" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/fondo_app</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>
