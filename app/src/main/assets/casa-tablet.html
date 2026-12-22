@@ -349,6 +349,83 @@ var CONFIG = {
   .escarcha { position:absolute; left:0; right:0; bottom:0; height:16%; background:linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.85)); }
   .vaho { position:absolute; width:120px; height:60px; border-radius:50%; background:radial-gradient(rgba(255,255,255,.9), rgba(255,255,255,0) 70%); opacity:0; animation:vaho 6s ease-out infinite; }
   @keyframes vaho { 0%,55% { opacity:0; transform:scale(.4); } 70% { opacity:.8; } 100% { opacity:0; transform:translate(60px,-40px) scale(1.5); } }
+  /* ---------- Nenapuntos ---------- */
+  #v-puntos { overflow-y:auto; } #v-puntos.on { display:block; }
+  #npIn { max-width:1240px; margin:0 auto; padding:4px 6px 40px 6px; }
+  #rail .nav img.navImg { width:34px; height:34px; display:block; margin:0 auto 2px auto; }
+  .npTop { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-bottom:12px; }
+  .npNinos span, .npTabs span, .npFamTabs span { display:inline-block; padding:12px 22px; border-radius:24px; background:#f3e6d4; font-size:20px; margin-right:6px; cursor:pointer; }
+  .npNinos span.on, .npTabs span.on, .npFamTabs span.on { background:var(--cafe); color:#fff; }
+  .npTabs { flex-basis:100%; } .npTabs span.fam { float:right; background:none; border:2px solid #e3ccae; color:var(--suave); font-size:17px; padding:10px 16px; }
+  .npTabs span.fam.on { background:var(--choco); color:#fff; border-color:var(--choco); }
+  .npSaldo { display:flex; align-items:center; gap:14px; background:var(--tarjeta); border-radius:24px; padding:10px 24px 10px 12px; box-shadow:0 3px 12px rgba(90,46,23,.08); }
+  .npSaldo img { width:86px; height:86px; }
+  .npSaldo b { font-size:52px; font-weight:600; color:var(--cafe); line-height:1; display:block; }
+  .npSaldo span { font-size:18px; color:var(--suave); } .npSaldo small { display:block; font-size:14px; color:var(--caramelo); margin-top:3px; }
+  .npHola { flex:1; font-size:24px; color:var(--choco); min-width:260px; }
+  .npFecha { font-size:20px; color:var(--suave); margin:4px 4px 12px 4px; } .npFecha span { color:var(--caramelo); }
+  .npGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; }
+  .npMis { background:var(--tarjeta); border-radius:24px; padding:16px; text-align:center; box-shadow:0 3px 12px rgba(90,46,23,.07); border:3px solid transparent; }
+  .npMis img { width:86px; height:86px; object-fit:contain; }
+  .npMis .npT { font-size:22px; line-height:1.25; margin:8px 0 12px 0; min-height:56px; color:var(--choco); }
+  .npP { display:inline-block; margin-left:8px; background:#f8e6bd; color:#7a5410; border-radius:12px; padding:2px 10px; font-size:18px; font-weight:600; }
+  .npHecho { border:none; background:var(--cafe); color:#fff; font-size:26px; font-weight:600; border-radius:20px; padding:14px 0; width:100%; font-family:inherit; }
+  .npHecho:active { transform:scale(.97); }
+  .npMis.hecha { border-color:#f0d9bb; } .npMis.aprobada { border-color:#9fd3c7; background:#f3fbf8; } .npMis.sorpresa { border-color:#f3b6c8; background:#fff4f7; }
+  .npEst { font-size:20px; padding:14px 0; border-radius:20px; } .npEst.ok { color:#00695c; background:#dff2ec; } .npEst.esp { color:#8a5a12; background:#fbefd2; }
+  .npEst.cor { color:#a33a5c; background:#fde3ea; }
+  .npRev { font-size:15px; color:var(--caramelo); margin-top:8px; }
+  .npSemana { display:grid; grid-template-columns:repeat(7, 1fr); gap:10px; margin-bottom:16px; }
+  .npDia { background:var(--tarjeta); border-radius:18px; padding:12px 4px; text-align:center; min-height:120px; }
+  .npDia.hoy { box-shadow:inset 0 0 0 3px var(--caramelo); } .npDia.fut { opacity:.5; }
+  .npDia .dn { font-size:16px; color:var(--suave); } .npDia img { width:54px; height:54px; display:block; margin:6px auto 0 auto; } .npDia b { font-size:22px; color:var(--cafe); }
+  .npDia .nada { font-size:30px; color:#e3ccae; margin-top:14px; }
+  .npSuper { display:flex; align-items:center; gap:22px; background:linear-gradient(120deg, #fff1e4, #fde1d6); border-radius:26px; padding:18px 24px; }
+  .npSuper.ok { background:linear-gradient(120deg, #fff4cf, #ffd9c2); }
+  .npSuper img { width:190px; } .npSuper > div { flex:1; } .npSuper h3 { margin:0 0 6px 0; color:var(--cafe); font-size:28px; font-weight:600; } .npSuper p { font-size:19px; margin:4px 0; }
+  .npBarra { height:16px; background:#f0dfc8; border-radius:9px; overflow:hidden; margin:10px 0 4px 0; } .npBarra i { display:block; height:100%; background:linear-gradient(90deg, #f2b632, #c8553d); border-radius:9px; }
+  .npNum { color:var(--suave); font-size:16px !important; }
+  .npTienda { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; }
+  .npPremio { background:var(--tarjeta); border-radius:24px; padding:16px; text-align:center; box-shadow:0 3px 12px rgba(90,46,23,.07); }
+  .npPremio .e { font-size:58px; line-height:1.1; } .npPremio .nm { font-size:20px; min-height:52px; margin:6px 0; }
+  .npPremio .pr { font-size:24px; font-weight:600; color:var(--cafe); display:flex; align-items:center; justify-content:center; gap:6px; } .npPremio .pr img { width:34px; }
+  .npPremio.lejos .e { opacity:.6; }
+  .npPedir { border:none; background:#c8553d; color:#fff; font-size:21px; border-radius:18px; padding:12px 0; width:100%; margin-top:10px; font-family:inherit; }
+  .npFalta { font-size:16px; color:var(--suave); margin-top:4px; }
+  .npEspera { background:#fbefd2; border-radius:18px; padding:12px 16px; margin-bottom:14px; font-size:18px; line-height:1.6; }
+  .npHist { background:var(--tarjeta); border-radius:22px; padding:6px 18px 14px 18px; }
+  .npMov { display:flex; justify-content:space-between; font-size:19px; padding:9px 0; border-top:1px solid #f3e7d8; }
+  .npMov b.npMas { color:#00796b; } .npMov b.npMenos { color:#a0442c; }
+  .npFila i.e { font-style:normal; font-size:30px; }
+  .npFamTabs { margin-bottom:12px; } .npFamTabs span { font-size:17px; padding:9px 16px; }
+  .npNota { font-size:16px; color:var(--suave); margin:4px 4px 10px 4px; }
+  .npFila { display:flex; align-items:center; gap:12px; background:var(--tarjeta); border-radius:16px; padding:10px 14px; margin-bottom:8px; font-size:19px; }
+  .npFila img { width:44px; height:44px; } .npFila > span { flex:1; } .npFila small { color:var(--suave); font-size:15px; }
+  .npFila button { border:none; border-radius:14px; padding:10px 14px; font-size:16px; background:#efe1cf; font-family:inherit; }
+  .npFila button.si { background:var(--cafe); color:#fff; }
+  .npH3 { color:var(--cafe); font-weight:600; font-size:20px; margin:18px 4px 4px 4px; }
+  .npTabla { background:var(--tarjeta); border-radius:18px; padding:4px 14px; }
+  .npTar { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #f3e7d8; font-size:17px; }
+  .npTar.off { opacity:.45; } .npTar .nm { flex:1; } .npTar small { display:block; font-size:13px; color:var(--tenue); }
+  .npTar .pts { display:inline-flex; align-items:center; gap:8px; min-width:120px; justify-content:center; font-weight:600; }
+  .npTar .pts i, .npTar i.tg { font-style:normal; display:inline-block; min-width:34px; text-align:center; padding:6px 8px; border-radius:12px; background:#f3e6d4; cursor:pointer; }
+  .npTar i.tg.on { background:var(--caramelo); color:#fff; } .npTar i.tg.w { min-width:64px; }
+  #npCel { position:fixed; inset:0; z-index:90; display:none; pointer-events:none; }
+  #npCel.on { display:block; }
+  #npCel .caja { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(255,250,243,.97); border-radius:36px; padding:26px 46px; text-align:center;
+    box-shadow:0 20px 60px rgba(60,30,10,.3); animation:npPop .5s cubic-bezier(.3,1.6,.5,1); }
+  #npCel .caja img { width:180px; display:block; margin:0 auto 6px auto; animation:npSalta 1s ease-in-out infinite; }
+  #npCel .caja b { display:block; font-size:38px; color:var(--cafe); } #npCel .caja span { font-size:20px; color:var(--suave); }
+  #npCel .cf i { position:absolute; top:-20px; width:12px; height:18px; border-radius:3px; animation:npConfeti linear forwards; }
+  @keyframes npPop { from { transform:translate(-50%,-50%) scale(.4); opacity:0; } to { transform:translate(-50%,-50%) scale(1); opacity:1; } }
+  @keyframes npSalta { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-16px); } }
+  @keyframes npConfeti { to { transform:translateY(105vh) rotate(540deg); } }
+  #npToast { position:fixed; left:50%; bottom:40px; transform:translateX(-50%); background:var(--choco); color:#fff; padding:14px 22px; border-radius:24px; font-size:19px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:95; }
+  #npToast.on { opacity:1; }
+  #sPuntos { display:none; font-size:20px; color:var(--cafe); margin-top:8px; align-items:center; justify-content:center; gap:8px; }
+  #sPuntos img { width:38px; height:38px; }
+  #salva.sdia #sPuntos { display:flex; }
+  @media (min-width:1600px) { #salva.sdia #sPuntos { font-size:26px; } #sPuntos img { width:48px; height:48px; } }
   /* De noche: fondo con Nena durmiendo, todo tenue */
   #salva.noche { background:#1a100a; background-image:radial-gradient(circle at 30% 30%, #2a1a10 0%, #140c07 70%); }
   #salva.noche #sFondo, #salva.noche .zz, #salva.noche .luna { display:block; }
@@ -578,6 +655,7 @@ var CONFIG = {
   <div class="nav" id="nav-deberes" onclick="ver('deberes')"><svg><use href="#n-deberes" xlink:href="#n-deberes"/></svg>Deberes <span id="bdD"></span></div>
   <div class="nav" id="nav-tareas" onclick="ver('tareas')"><svg><use href="#n-tareas" xlink:href="#n-tareas"/></svg>Tareas <span id="bdT"></span></div>
   <div class="nav" id="nav-compra" onclick="ver('compra')"><svg><use href="#n-compra" xlink:href="#n-compra"/></svg>Compra <span id="bdC"></span></div>
+  <div class="nav" id="nav-puntos" onclick="ver('puntos')"><img class="navImg" src="nena_moneda.png" alt="">Nenapuntos</div>
   <div class="nav" id="nav-resumen" onclick="ver('resumen')"><svg><use href="#n-resumen" xlink:href="#n-resumen"/></svg>Cómo vamos</div>
   <div class="hueco"></div>
   <div class="nav" onclick="abrirConectar()"><svg><use href="#n-movil" xlink:href="#n-movil"/></svg>Móviles</div>
@@ -683,9 +761,11 @@ var CONFIG = {
 
   <!-- CÓMO VAMOS -->
   <section class="vista" id="v-resumen"><div id="dashIn"></div></section>
+  <section class="vista" id="v-puntos"><div id="npIn"></div></section>
 </div>
 
 <div id="pie"></div>
+<div id="npCel" onclick="this.className=''"></div><div id="npToast"></div>
 <div id="salva" onclick="cerrarSalva()">
   <div id="sCielo"></div>
   <img id="sClima" src="nena-nublado.webp" alt="">
@@ -695,7 +775,7 @@ var CONFIG = {
   <div id="salvaCont">
     <div id="sHora">--:--</div><div id="sFecha"></div>
     <div id="sNena"><img src="nena.webp" alt="Nena"><span class="corazon">❤️</span><span class="corazon c2">🐾</span></div>
-    <div id="sTiempo"></div><div id="sFrase"></div><div id="sResumen"></div><div id="sEvento"></div>
+    <div id="sTiempo"></div><div id="sFrase"></div><div id="sResumen"></div><div id="sEvento"></div><div id="sPuntos"></div>
   </div>
 </div>
 <div id="velo"><div id="caja"></div></div>
@@ -759,6 +839,7 @@ function cargarEstado() {
   if (!S.config.tgPersonas) S.config.tgPersonas = {};
   if (!S.tgUsuarios) S.tgUsuarios = {};
   if (!S.deberes) S.deberes = [];
+  npIni();
   if (!S.eventos) {                  // primera vez: cumpleaños de la familia
     S.eventos = [];
     for (var ei = 0; ei < CONFIG.eventosIniciales.length; ei++) {
@@ -1054,6 +1135,531 @@ function despertar() { ultimoToque = ahora(); if (!modoSalva) despierto = ahora(
 // Al tocar el salvapantallas solo se quita (el toque no llega al panel de debajo)
 function cerrarSalva() { ultimoToque = ahora(); despierto = ahora() + 60000; reloj(); }
 
+
+// =====================================================================
+//  NENAPUNTOS — "Sistema de Nenapuntos" (especificación de la familia)
+//  Una sola moneda. Las misiones salen solas cada día según el tipo de día (cole, finde o vacaciones),
+//  ella marca «¡Hecho!», lo sencillo se aprueba solo y lo demás lo aprueba un adulto por Telegram.
+//  Nunca se restan puntos por no hacer algo; los puntos no caducan.
+//  Datos (S.np):
+//   tareas   [{ id, n, cat, pts, frec, plan:"cfv", auto, grupo, rutina, sorpresa, activo }]
+//   misiones [{ id, tid, nino, f, n, cat, pts(snapshot), auto, estado:"pendiente|hecha|aprobada", hechaT, aprobT, revisar, sorpresa }]
+//   movs     [{ id, ref(única), nino, tipo:"mision|premio|bonus|sorpresa|ajuste", delta, t, txt }]
+//   premios  [{ id, n, e, coste, disp, activo }]
+//   pedidos  [{ id, rid, nino, n, e, coste(snapshot), estado:"pedido|aprobado|entregado|rechazado", t, aprobT, entT }]
+//   meta { obj, bonus }   semanas { "nino|lunes": t }   gen { "nino|fecha": 1 }   celebrar [..]
+// =====================================================================
+var NP_CATS = { casa: ["Casa", "nena_estrella.png"], auto: ["Autonomía", "nena_estrella.png"], cole: ["Cole", "nena_estrella.png"],
+                nena: ["Cuidar de Nena", "nena_huella.png"], conv: ["Convivencia", "nena_corazon.png"] };
+var NP_FRECS = { diaria: "Diaria", vispera: "Víspera de cole", deberes: "Si hay deberes", cuando: "Cuando toque", adulto: "Con un adulto",
+                 supervision: "Con supervisión", ocasional: "Ocasional", opcional: "Opcional", repetible: "Cada vez" };
+// nombre, categoría, puntos, frecuencia, plan (c = día de cole, f = finde/festivo, v = vacaciones), auto (se aprueba sola), grupo de rutina, rutina completa
+var NP_TAREAS0 = [
+  ["Hacer la cama", "casa", 1, "diaria", "cfv", 1, "manana"],
+  ["Recoger su habitación", "casa", 2, "diaria", "fv", 0],
+  ["Guardar los juguetes", "casa", 1, "diaria", "", 1],
+  ["Poner la ropa sucia en el cesto", "casa", 1, "diaria", "", 1, "noche"],
+  ["Poner la mesa", "casa", 1, "cuando", "", 0],
+  ["Recoger la mesa", "casa", 1, "cuando", "", 0],
+  ["Doblar y guardar su pijama", "casa", 1, "diaria", "", 1, "manana"],
+  ["Ayudar a preparar la cena", "casa", 2, "adulto", "f", 0],
+  ["Ordenar su armario con ayuda", "casa", 3, "ocasional", "", 0],
+  ["Lavarse los dientes por la mañana", "auto", 1, "diaria", "", 1, "manana"],
+  ["Lavarse los dientes antes de dormir", "auto", 1, "diaria", "cfv", 1, "noche"],
+  ["Vestirse sola", "auto", 1, "diaria", "", 1, "manana"],
+  ["Preparar la ropa del día siguiente", "auto", 1, "diaria", "", 1, "noche"],
+  ["Peinarse sola", "auto", 1, "diaria", "", 1, "manana"],
+  ["Ponerse el pijama", "auto", 1, "diaria", "", 1, "noche"],
+  ["Rutina de mañana sin recordatorios", "auto", 3, "diaria", "", 0, "manana", 1],
+  ["Rutina de noche sin recordatorios", "auto", 3, "diaria", "", 0, "noche", 1],
+  ["Hacer los deberes", "cole", 2, "deberes", "cfv", 0],
+  ["Preparar la mochila para mañana", "cole", 2, "vispera", "c", 0],
+  ["Leer 15 minutos", "cole", 2, "diaria", "cfv", 0],
+  ["Practicar sumas y restas", "cole", 2, "diaria", "v", 0],
+  ["Practicar las tablas de multiplicar", "cole", 2, "diaria", "", 0],
+  ["Practicar vocabulario en inglés", "cole", 2, "diaria", "", 0],
+  ["Escribir unas frases sobre su día", "cole", 2, "opcional", "", 0],
+  ["Ordenar su material escolar", "cole", 1, "ocasional", "", 0],
+  ["Terminar un libro", "cole", 5, "repetible", "", 0],
+  ["Esforzarse en algo que le cuesta", "cole", 3, "ocasional", "", 0],
+  ["Comprobar que Nena tiene agua", "nena", 1, "diaria", "cfv", 1],
+  ["Ayudar a darle de comer a Nena", "nena", 2, "adulto", "", 0],
+  ["Recoger los juguetes de Nena", "nena", 1, "cuando", "", 1],
+  ["Acompañar a Nena en su paseo", "nena", 2, "adulto", "f", 0],
+  ["Ayudar a cepillar a Nena", "nena", 2, "supervision", "", 0],
+  ["Enseñarle un truco a Nena", "nena", 3, "ocasional", "", 0],
+  // Convivencia: no son misiones que ella marque; son Nenacorazones sorpresa que da un adulto cuando lo ve
+  ["Ayudar a alguien de la familia", "conv", 2, "ocasional", "", 0, "", 0, 1],
+  ["Compartir sin que se lo pidan", "conv", 2, "ocasional", "", 0, "", 0, 1],
+  ["Pedir perdón cuando se equivoca", "conv", 2, "ocasional", "", 0, "", 0, 1],
+  ["Resolver un desacuerdo hablando", "conv", 3, "ocasional", "", 0, "", 0, 1],
+  ["Intentar algo nuevo que le da miedo", "conv", 3, "ocasional", "", 0, "", 0, 1],
+  ["Hacer algo bonito por otra persona", "conv", 3, "ocasional", "", 0, "", 0, 1],
+  ["Seguir intentándolo cuando algo no sale", "conv", 3, "ocasional", "", 0, "", 0, 1]
+];
+// Precios del PDF multiplicados por 3 (decidido en familia), editables
+var NP_PREMIOS0 = [["Elegir la película familiar", "🎬", 45], ["Elegir la cena del viernes", "🍕", 60], ["Hacer una manualidad especial", "✂️", 75],
+  ["Preparar galletas en familia", "🍪", 90], ["Elegir una excursión", "🥾", 150], ["Elegir un libro nuevo", "📚", 180], ["Ir al cine", "🍿", 300],
+  ["Elegir un juguete (con presupuesto)", "🧸", 450]];
+var NP_MAX_DIA = 7;
+
+function npIni() {
+  if (S.np) return;
+  var np = { sig: 1, ninos: [], tareas: [], misiones: [], movs: [], premios: [], pedidos: [], meta: { obj: 25, bonus: 15 },
+             semanas: {}, gen: {}, celebrar: [], hora: "20:30", resumenDia: "" }, i, x;
+  var c = -1; for (i = 0; i < CONFIG.familia.length; i++) if (CONFIG.familia[i].n === "Carlota") c = i;
+  np.ninos = [c >= 0 ? c : niniosIdx()[0]];
+  for (i = 0; i < NP_TAREAS0.length; i++) {
+    x = NP_TAREAS0[i];
+    np.tareas.push({ id: np.sig++, n: x[0], cat: x[1], pts: x[2], frec: x[3], plan: x[4], auto: x[5] ? 1 : 0, grupo: x[6] || "", rutina: x[7] ? 1 : 0, sorpresa: x[8] ? 1 : 0, activo: 1 });
+  }
+  for (i = 0; i < NP_PREMIOS0.length; i++) np.premios.push({ id: np.sig++, n: NP_PREMIOS0[i][0], e: NP_PREMIOS0[i][1], coste: NP_PREMIOS0[i][2], disp: 1, activo: 1 });
+  S.np = np;
+}
+function npTarea(id) { for (var i = 0; i < S.np.tareas.length; i++) if (S.np.tareas[i].id === id) return S.np.tareas[i]; return null; }
+function npMision(id) { for (var i = 0; i < S.np.misiones.length; i++) if (S.np.misiones[i].id === id) return S.np.misiones[i]; return null; }
+function npPremio(id) { for (var i = 0; i < S.np.premios.length; i++) if (S.np.premios[i].id === id) return S.np.premios[i]; return null; }
+function npPedido(id) { for (var i = 0; i < S.np.pedidos.length; i++) if (S.np.pedidos[i].id === id) return S.np.pedidos[i]; return null; }
+function npImg(cat) { return (NP_CATS[cat] || NP_CATS.casa)[1]; }
+
+// ---------- Tipo de día: "c" cole, "f" finde o festivo, "v" vacaciones ----------
+function npTipoDia(f) {
+  var d = fechaDe(f), w = d.getDay(), md = f.substr(5), CT = calTodo(), i, o, fest = false;
+  if (md >= "06-22" && md < "09-08") return "v";                       // verano
+  for (i = 0; i < CT.length; i++) {
+    o = CT[i];
+    if (o.tipo === "e" && f >= o.f && f <= (o.hasta || o.f)) { if (o.hasta && o.hasta !== o.f) return "v"; fest = true; }
+    if (o.tipo === "l" && f === o.f) fest = true;
+  }
+  return w === 0 || w === 6 || fest ? "f" : "c";
+}
+function npHayDeberes(nino, f) {   // deberes pendientes para los próximos 3 días, o hechos hoy
+  var lim = iso(sumaDias(fechaDe(f), 3)), i, d;
+  for (i = 0; i < S.deberes.length; i++) {
+    d = S.deberes[i]; if (d.quien !== nino) continue;
+    if ((!d.hecho && d.f <= lim) || (d.hecho && d.hechoF === f)) return true;
+  }
+  return false;
+}
+function npDeberesPend(nino, f) {
+  var lim = iso(sumaDias(fechaDe(f), 3)), n = 0, i;
+  for (i = 0; i < S.deberes.length; i++) if (S.deberes[i].quien === nino && !S.deberes[i].hecho && S.deberes[i].f <= lim) n++;
+  return n;
+}
+function npCondicion(t, nino, f) {
+  if (t.frec === "vispera") return npTipoDia(iso(sumaDias(fechaDe(f), 1))) === "c";
+  if (t.frec === "deberes") return npHayDeberes(nino, f);
+  return true;
+}
+// Misiones de un día (las de hoy se crean solas la primera vez)
+function npMisionesDe(nino, f) {
+  var l = [], i;
+  for (i = 0; i < S.np.misiones.length; i++) if (S.np.misiones[i].nino === nino && S.np.misiones[i].f === f) l.push(S.np.misiones[i]);
+  return l;
+}
+function npGenerar(nino, f) {
+  var k = nino + "|" + f; if (S.np.gen[k]) return;
+  S.np.gen[k] = 1;
+  var tipo = npTipoDia(f), cand = [], grupos = {}, i, t;
+  for (i = 0; i < S.np.tareas.length; i++) {
+    t = S.np.tareas[i];
+    if (!t.activo || t.sorpresa || t.plan.indexOf(tipo) < 0 || !npCondicion(t, nino, f)) continue;
+    cand.push(t); if (t.rutina && t.grupo) grupos[t.grupo] = 1;
+  }
+  // Rutina agrupada: si está la rutina completa de mañana/noche, no se ponen sus subtareas ese día
+  cand = cand.filter(function (x) { return x.rutina || !x.grupo || !grupos[x.grupo]; });
+  for (i = 0; i < cand.length && i < NP_MAX_DIA; i++) npAnadirMision(nino, f, cand[i], true);
+  guardar();
+}
+function npAnadirMision(nino, f, t, silencio) {
+  var ya = npMisionesDe(nino, f), i;
+  if (t.frec !== "repetible") for (i = 0; i < ya.length; i++) if (ya[i].tid === t.id && !ya[i].sorpresa) return null;   // una por tarea y día
+  var m = { id: S.np.sig++, tid: t.id, nino: nino, f: f, n: t.n, cat: t.cat, pts: t.pts, auto: t.auto, frec: t.frec, estado: "pendiente", hechaT: 0, aprobT: 0, revisar: 0 };
+  S.np.misiones.push(m);
+  if (!silencio) { guardar(); npRepintar(); }
+  return m;
+}
+function npGenerarHoy() { npIni(); for (var i = 0; i < S.np.ninos.length; i++) npGenerar(S.np.ninos[i], hoy()); }
+
+// ---------- Movimientos y saldo ----------
+function npMov(ref, nino, tipo, delta, txt) {
+  for (var i = 0; i < S.np.movs.length; i++) if (S.np.movs[i].ref === ref) return false;   // un solo abono por referencia
+  S.np.movs.push({ id: S.np.sig++, ref: ref, nino: nino, tipo: tipo, delta: delta, t: ahora(), txt: txt });
+  return true;
+}
+function npSaldo(nino) { var s = 0; for (var i = 0; i < S.np.movs.length; i++) if (S.np.movs[i].nino === nino) s += S.np.movs[i].delta; return s; }
+function npReservado(nino) { var s = 0; for (var i = 0; i < S.np.pedidos.length; i++) { var p = S.np.pedidos[i]; if (p.nino === nino && p.estado === "pedido") s += p.coste; } return s; }
+function npDisponible(nino) { return npSaldo(nino) - npReservado(nino); }
+
+// ---------- Ciclo de una misión ----------
+function npHecho(mid, origen) {
+  var m = npMision(mid); if (!m || m.estado !== "pendiente") return false;
+  m.estado = "hecha"; m.hechaT = ahora(); m.revisar = 0;
+  if (m.auto) npAprobar(mid, "");
+  else {
+    encolar("⭐ " + nombreFam(m.nino) + " ha hecho una misión", m.n + " (+" + m.pts + ")" + (origen ? "\n" + origen : ""), ["star"],
+      [{ label: "✅ Aprobar +" + m.pts, body: "npok#" + m.id }, { label: "↩ Mejor revisarlo juntos", body: "npno#" + m.id }]);
+    npCelebrar({ tipo: "hecha", nino: m.nino, txt: "¡Bien! Ahora lo confirma un adulto", img: npImg(m.cat) });
+  }
+  guardar(); npRepintar();
+  return true;
+}
+function npAprobar(mid, quien) {
+  var m = npMision(mid); if (!m || m.estado === "aprobada") return false;
+  m.estado = "aprobada"; m.aprobT = ahora(); m.revisar = 0;
+  if (npMov("m:" + m.id, m.nino, "mision", m.pts, m.n)) npCelebrar({ tipo: "puntos", nino: m.nino, pts: m.pts, txt: m.n, img: "nena_moneda.png" });
+  npSuperNena(m.nino);
+  guardar(); npRepintar();
+  return true;
+}
+function npDevolver(mid) {   // vuelve a pendiente, sin restar nada
+  var m = npMision(mid); if (!m || m.estado !== "hecha") return false;
+  m.estado = "pendiente"; m.hechaT = 0; m.revisar = 1;
+  guardar(); npRepintar();
+  return true;
+}
+function npQuitarMision(mid) {
+  for (var i = 0; i < S.np.misiones.length; i++) if (S.np.misiones[i].id === mid && S.np.misiones[i].estado !== "aprobada") { S.np.misiones.splice(i, 1); guardar(); npRepintar(); return true; }
+  return false;
+}
+function npAprobarDia(nino, f) {
+  var l = npMisionesDe(nino, f), n = 0, i;
+  for (i = 0; i < l.length; i++) if (l[i].estado === "hecha") { npAprobar(l[i].id, ""); n++; }
+  return n;
+}
+// Los deberes de la pestaña Deberes cuentan para la misión "Hacer los deberes"
+function npDeberHecho(nino) {
+  if (!S.np || S.np.ninos.indexOf(nino) < 0) return;
+  var l = npMisionesDe(nino, hoy()), i;
+  if (npDeberesPend(nino, hoy())) return;
+  for (i = 0; i < l.length; i++) if (l[i].frec === "deberes" && l[i].estado === "pendiente") npHecho(l[i].id, "Deberes marcados en la tablet");
+}
+// Nenacorazón sorpresa: lo da un adulto cuando lo ve
+function npCorazon(nino, tid, quien) {
+  var t = npTarea(tid); if (!t) return false;
+  var m = { id: S.np.sig++, tid: t.id, nino: nino, f: hoy(), n: t.n, cat: "conv", pts: t.pts, auto: 1, frec: "sorpresa", estado: "aprobada",
+            hechaT: ahora(), aprobT: ahora(), revisar: 0, sorpresa: 1, de: quien || "" };
+  S.np.misiones.push(m);
+  npMov("s:" + m.id, nino, "sorpresa", t.pts, "Nenacorazón: " + t.n);
+  npCelebrar({ tipo: "corazon", nino: nino, pts: t.pts, txt: t.n, img: "nena_corazon.png", de: quien || "" });
+  npSuperNena(nino);
+  guardar(); npRepintar();
+  return true;
+}
+function npAjuste(nino, delta, motivo) {
+  delta = Math.round(+delta); if (!delta) return false;
+  if (delta < 0 && npDisponible(nino) + delta < 0) return false;
+  var id = S.np.sig++;
+  npMov("a:" + id, nino, "ajuste", delta, "Ajuste: " + (motivo || "corrección"));
+  guardar(); npRepintar();
+  return true;
+}
+
+// ---------- Premios ----------
+function npPedir(nino, rid) {
+  var r = npPremio(rid); if (!r || !r.activo || !r.disp) return false;
+  if (npDisponible(nino) < r.coste) return false;                       // nunca saldo disponible negativo
+  var p = { id: S.np.sig++, rid: r.id, nino: nino, n: r.n, e: r.e, coste: r.coste, estado: "pedido", t: ahora(), aprobT: 0, entT: 0 };
+  S.np.pedidos.push(p);
+  encolar("🪙 " + nombreFam(nino) + " quiere canjear un premio", r.e + " " + r.n + " · " + r.coste + " Nenapuntos\nLe quedarían " + (npDisponible(nino)) + ".", ["coin"],
+    [{ label: "✅ Sí, concedido", body: "npsi#" + p.id }, { label: "Ahora no", body: "npnp#" + p.id }]);
+  guardar(); npRepintar();
+  return p;
+}
+function npPedidoOk(pid) {
+  var p = npPedido(pid); if (!p || p.estado !== "pedido") return false;
+  p.estado = "aprobado"; p.aprobT = ahora();
+  npMov("r:" + p.id, p.nino, "premio", -p.coste, "Premio: " + p.n);   // la reserva pasa a débito, una sola vez
+  npCelebrar({ tipo: "premio", nino: p.nino, txt: p.e + " " + p.n, img: "nena_moneda.png" });
+  guardar(); npRepintar();
+  return true;
+}
+function npPedidoNo(pid) { var p = npPedido(pid); if (!p || p.estado !== "pedido") return false; p.estado = "rechazado"; guardar(); npRepintar(); return true; }
+function npEntregado(pid) { var p = npPedido(pid); if (!p || p.estado !== "aprobado") return false; p.estado = "entregado"; p.entT = ahora(); guardar(); npRepintar(); return true; }
+
+// ---------- SuperNena: objetivo semanal ----------
+function npLunes(f) { var d = fechaDe(f); return iso(sumaDias(d, -((d.getDay() + 6) % 7))); }
+function npSemana(nino, lunes) {
+  var fin = iso(sumaDias(fechaDe(lunes), 6)), n = 0, pts = 0, i, m;
+  for (i = 0; i < S.np.misiones.length; i++) {
+    m = S.np.misiones[i];
+    if (m.nino === nino && m.estado === "aprobada" && m.f >= lunes && m.f <= fin) { n++; pts += m.pts; }
+  }
+  return { n: n, pts: pts, ok: !!S.np.semanas[nino + "|" + lunes] };
+}
+function npSuperNena(nino) {
+  var l = npLunes(hoy()), k = nino + "|" + l, s = npSemana(nino, l);
+  if (S.np.semanas[k] || s.n < S.np.meta.obj) return;
+  S.np.semanas[k] = ahora();
+  npMov("b:" + k, nino, "bonus", S.np.meta.bonus, "SuperNena de la semana");
+  npCelebrar({ tipo: "super", nino: nino, pts: S.np.meta.bonus, txt: "¡SuperNena de la semana!", img: "super_nena.png" });
+  encolar("🦸 ¡" + nombreFam(nino) + " ha conseguido la SuperNena!", s.n + " misiones esta semana · +" + S.np.meta.bonus + " Nenapuntos de regalo", ["star"]);
+}
+
+// ---------- Resumen de la noche en Telegram ----------
+function npResumenNoche() {
+  if (!S.np || !S.np.hora) return;
+  var d = new Date(), hm = dos(d.getHours()) + ":" + dos(d.getMinutes()), f = hoy(), i, n, l, a, h, pts, txt, acc;
+  if (hm < S.np.hora || S.np.resumenDia === f) return;
+  S.np.resumenDia = f;
+  for (i = 0; i < S.np.ninos.length; i++) {
+    n = S.np.ninos[i]; l = npMisionesDe(n, f).filter(function (m) { return !m.sorpresa; });
+    if (!l.length) continue;
+    a = l.filter(function (m) { return m.estado === "aprobada"; }).length; h = l.filter(function (m) { return m.estado === "hecha"; });
+    pts = 0; S.np.movs.forEach(function (x) { if (x.nino === n && x.delta > 0 && x.tipo !== "ajuste" && iso(new Date(x.t)) === f) pts += x.delta; });
+    txt = "Misiones: " + (a + h.length) + " de " + l.length + " · +" + pts + " Nenapuntos hoy · saldo " + npSaldo(n) +
+      (h.length ? "\nPor confirmar: " + h.map(function (m) { return m.n; }).join(", ") : "");
+    acc = [];
+    if (h.length) acc.push({ label: "✅ Aprobar todo lo de hoy (" + h.length + ")", body: "npall#" + n + "#" + f });
+    acc.push({ label: "💗 Dar un Nenacorazón", body: "npcor#" + n });
+    encolar("🌙 El día de " + nombreFam(n), txt, ["star"], acc);
+  }
+  guardar();
+}
+// Botones de Telegram de Nenapuntos (los llama tgProcesar)
+function npTg(data, cq, quien) {
+  var r, ok = false, txtFin = "", teclado = [], aviso = "";
+  if ((r = /^npok#(\d+)$/.exec(data))) { ok = npAprobar(+r[1], quien); txtFin = ok ? "✅ Aprobado por " + quien : "Ya estaba aprobado"; }
+  else if ((r = /^npno#(\d+)$/.exec(data))) { ok = npDevolver(+r[1]); txtFin = ok ? "↩ " + quien + ": mejor revisarlo juntos" : "Ya no estaba pendiente"; }
+  else if ((r = /^npall#(\d+)#([\d-]+)$/.exec(data))) { var nn = npAprobarDia(+r[1], r[2]); ok = nn > 0; txtFin = ok ? "✅ " + quien + " ha aprobado " + nn : "No quedaba nada por aprobar"; teclado = [[{ text: "💗 Dar un Nenacorazón", callback_data: "npcor#" + r[1] }]]; }
+  else if ((r = /^npsi#(\d+)$/.exec(data))) { ok = npPedidoOk(+r[1]); txtFin = ok ? "✅ Concedido por " + quien : "Ya estaba resuelto"; if (ok) teclado = [[{ text: "🎁 Ya lo hemos disfrutado", callback_data: "npent#" + r[1] }]]; }
+  else if ((r = /^npnp#(\d+)$/.exec(data))) { ok = npPedidoNo(+r[1]); txtFin = ok ? "Ahora no (" + quien + "). Los puntos vuelven a estar disponibles" : "Ya estaba resuelto"; }
+  else if ((r = /^npent#(\d+)$/.exec(data))) { ok = npEntregado(+r[1]); txtFin = "🎁 Disfrutado"; }
+  else if ((r = /^npcor#(\d+)$/.exec(data))) {
+    var kb = [];
+    S.np.tareas.forEach(function (t) { if (t.sorpresa && t.activo) kb.push([{ text: "💗 " + t.n + " +" + t.pts, callback_data: "npcs#" + r[1] + "#" + t.id }]); });
+    tgLlamar("sendMessage", { chat_id: S.tgChat.id, text: "💗 ¿Por qué le damos un Nenacorazón a " + escH(nombreFam(+r[1])) + "?", parse_mode: "HTML", reply_markup: { inline_keyboard: kb } });
+    tgLlamar("answerCallbackQuery", { callback_query_id: cq.id });
+    return;
+  }
+  else if ((r = /^npcs#(\d+)#(\d+)$/.exec(data))) { var t2 = npTarea(+r[2]); ok = npCorazon(+r[1], +r[2], quien); txtFin = "💗 " + quien + " le ha dado un Nenacorazón: " + (t2 ? t2.n : ""); }
+  aviso = ok ? "Hecho" : txtFin;
+  tgLlamar("answerCallbackQuery", { callback_query_id: cq.id, text: aviso });
+  if (txtFin) tgLlamar("editMessageText", { chat_id: S.tgChat.id, message_id: cq.message.message_id,
+    text: escH(cq.message.text || "") + "\n<i>" + escH(txtFin) + "</i>", parse_mode: "HTML", reply_markup: { inline_keyboard: teclado } });
+}
+
+// ---------- Celebraciones en la tablet ----------
+function npCelebrar(c) { c.t = ahora(); S.np.celebrar.push(c); if (S.np.celebrar.length > 10) S.np.celebrar.shift(); }
+
+// ---------- Pantalla de Nenapuntos (tablet) ----------
+var npSub = "hoy", npNino = -1, npUltimo = "", npVistoCel = Date.now();
+function npNinoAct() { if (S.np.ninos.indexOf(npNino) < 0) npNino = S.np.ninos[0]; return npNino; }
+function npRepintar() { if (typeof vistaActual !== "undefined" && vistaActual === "puntos") npPintar(); npMostrarCelebracion(); }
+function npSaludo(n) {
+  var h = new Date().getHours(), nom = nombreFam(n);
+  var l = h < 12 ? ["¡Buenos días, " + nom + "! 🐾", "¡Arriba, " + nom + "! Nena ya está despierta"] :
+          h < 20 ? ["¡Hola, " + nom + "! ¿Vamos a por las misiones?", "Nena está muy contenta de verte"] :
+                   ["¡Buenas noches, " + nom + "! Mira todo lo que has hecho", "Nena dice: ¡qué buen día!"];
+  return l[new Date().getDate() % l.length];
+}
+function npPintar() {
+  npGenerarHoy();
+  var n = npNinoAct(), h = "", i;
+  h += '<div class="npTop">';
+  if (S.np.ninos.length > 1) {
+    h += '<div class="npNinos">';
+    for (i = 0; i < S.np.ninos.length; i++) h += '<span class="' + (S.np.ninos[i] === n ? "on" : "") + '" onclick="npNino=' + S.np.ninos[i] + ';npPintar()">' + esc(nombreFam(S.np.ninos[i])) + "</span>";
+    h += "</div>";
+  }
+  var sal = npSaldo(n), res = npReservado(n);
+  h += '<div class="npSaldo"><img src="nena_moneda.png" alt=""><div><b>' + sal + '</b><span>Nenapuntos</span>' +
+       (res ? '<small>' + res + ' guardados para un premio · ' + (sal - res) + ' para gastar</small>' : "") + "</div></div>";
+  h += '<div class="npHola">' + esc(npSaludo(n)) + "</div>";
+  h += '<div class="npTabs">' + [["hoy", "Hoy"], ["logros", "Logros"], ["tienda", "Tienda"], ["historial", "Historial"], ["familia", "Familia"]].map(function (t) {
+    return '<span class="' + (npSub === t[0] ? "on" : "") + (t[0] === "familia" ? " fam" : "") + '" onclick="npSub=\'' + t[0] + '\';npPintar()">' + t[1] + "</span>"; }).join("") + "</div></div>";
+  h += '<div class="npCuerpo">' + (npSub === "hoy" ? npHoyHtml(n) : npSub === "logros" ? npLogrosHtml(n) : npSub === "tienda" ? npTiendaHtml(n) :
+        npSub === "historial" ? npHistHtml(n) : npFamiliaHtml(n)) + "</div>";
+  if (h === npUltimo) return;
+  npUltimo = h;
+  var el = $("npIn"), y = el.parentNode.scrollTop;
+  el.innerHTML = h; el.parentNode.scrollTop = y;
+}
+function npHoyHtml(n) {
+  var l = npMisionesDe(n, hoy()), h = '<div class="npFecha">' + DIAS[new Date().getDay()] + ", " + new Date().getDate() + " de " + MESES[new Date().getMonth()] +
+    ' · <span>' + { c: "día de cole", f: "día de descanso", v: "vacaciones" }[npTipoDia(hoy())] + "</span></div>", i, m, est;
+  if (!l.length) return h + '<div class="vacio"><img src="nena.webp" alt="">Hoy no hay misiones. ¡Día libre con Nena! 🐾</div>';
+  h += '<div class="npGrid">';
+  for (i = 0; i < l.length; i++) {
+    m = l[i];
+    est = m.sorpresa ? '<div class="npEst cor">💗 ¡Nenacorazón!' + (m.de ? " De " + esc(m.de) : "") + "</div>" :
+          m.estado === "aprobada" ? '<div class="npEst ok">✓ ¡Conseguido! +' + m.pts + "</div>" :
+          m.estado === "hecha" ? '<div class="npEst esp">⏳ Pendiente de confirmar</div>' :
+          '<button class="npHecho" onclick="npHecho(' + m.id + ')">¡Hecho!</button>' + (m.revisar ? '<div class="npRev">Nena dice: echadle otro vistazo juntos 🐾</div>' : "");
+    h += '<div class="npMis ' + (m.sorpresa ? "sorpresa" : m.estado) + '"><img src="' + npImg(m.cat) + '" alt=""><div class="npT">' + esc(m.n) +
+         '<span class="npP">+' + m.pts + "</span></div>" + est + "</div>";
+  }
+  return h + "</div>";
+}
+function npLogrosHtml(n) {
+  var l = npLunes(hoy()), s = npSemana(n, l), h = '<div class="npSemana">', i, f, d, c, mm;
+  for (i = 0; i < 7; i++) {
+    f = iso(sumaDias(fechaDe(l), i)); d = fechaDe(f); c = 0;
+    mm = npMisionesDe(n, f); mm.forEach(function (m) { if (m.estado === "aprobada") c++; });
+    h += '<div class="npDia' + (f === hoy() ? " hoy" : "") + (f > hoy() ? " fut" : "") + '"><div class="dn">' + DIAS_C[d.getDay()] + " " + d.getDate() + '</div>' +
+         (c ? '<img src="nena_estrella.png" alt=""><b>' + c + "</b>" : '<div class="nada">' + (f > hoy() ? "" : "·") + "</div>") + "</div>";
+  }
+  h += "</div>";
+  var obj = S.np.meta.obj, pc = Math.min(100, Math.round(s.n * 100 / obj));
+  h += '<div class="npSuper' + (s.ok ? " ok" : "") + '"><img src="super_nena.png" alt=""><div><h3>' + (s.ok ? "¡SuperNena conseguida! 🎉" : "Reto SuperNena de la semana") + "</h3>" +
+       "<p>" + (s.ok ? "Has ganado +" + S.np.meta.bonus + " Nenapuntos de regalo. ¡Nena está orgullosísima!" : "Consigue " + obj + " misiones esta semana y Nena te regala +" + S.np.meta.bonus + " Nenapuntos.") + "</p>" +
+       '<div class="npBarra"><i style="width:' + pc + '%"></i></div><p class="npNum">' + s.n + " de " + obj + " misiones · " + s.pts + " Nenapuntos esta semana</p></div></div>";
+  return h;
+}
+function npTiendaHtml(n) {
+  var disp = npDisponible(n), h = "", i, r, falta, esp = S.np.pedidos.filter(function (p) { return p.nino === n && (p.estado === "pedido" || p.estado === "aprobado"); });
+  if (esp.length) {
+    h += '<div class="npEspera">';
+    esp.forEach(function (p) { h += "<div>" + p.e + " <b>" + esc(p.n) + "</b> · " + (p.estado === "pedido" ? "esperando a que " + esc(cfg().personas.join(" u ")) + " lo confirmen ⏳" : "¡concedido! 🎉 pendiente de disfrutar") + "</div>"; });
+    h += "</div>";
+  }
+  h += '<div class="npTienda">';
+  for (i = 0; i < S.np.premios.length; i++) {
+    r = S.np.premios[i]; if (!r.activo) continue;
+    falta = r.coste - disp;
+    h += '<div class="npPremio' + (falta > 0 ? " lejos" : "") + '"><div class="e">' + r.e + '</div><div class="nm">' + esc(r.n) + '</div><div class="pr"><img src="nena_moneda.png" alt="">' + r.coste + "</div>" +
+      (!r.disp ? '<div class="npFalta">Ahora no está disponible</div>' :
+       falta > 0 ? '<div class="npBarra"><i style="width:' + Math.max(4, Math.round(disp * 100 / r.coste)) + '%"></i></div><div class="npFalta">Te faltan ' + falta + " Nenapuntos</div>" :
+       '<button class="npPedir" onclick="npPedirTablet(' + n + "," + r.id + ')">Pedir premio</button>') + "</div>";
+  }
+  return h + "</div>";
+}
+function npPedirTablet(n, rid) {
+  var r = npPremio(rid); if (!r) return;
+  confirmar("¿Pedir <b>" + esc(r.e + " " + r.n) + "</b> por " + r.coste + " Nenapuntos?<br><small>Se lo pregunto a " + esc(cfg().personas.join(" y ")) + " por Telegram.</small>", function () {
+    if (!npPedir(n, rid)) toastNp("Todavía faltan puntos para este premio. ¡Casi!");
+  });
+}
+function npHistHtml(n) {
+  var l = S.np.movs.filter(function (x) { return x.nino === n; }).slice().reverse(), h = '<div class="npHist">', dia = "";
+  if (!l.length) return '<div class="vacio"><img src="nena.webp" alt="">Aquí irán apareciendo todos tus Nenapuntos.</div>';
+  l.slice(0, 120).forEach(function (x) {
+    var d = iso(new Date(x.t));
+    if (d !== dia) { h += '<div class="grupo">' + esc(fechaBonita(d)) + "</div>"; dia = d; }
+    h += '<div class="npMov"><span>' + esc(x.txt) + '</span><b class="' + (x.delta > 0 ? "npMas" : "npMenos") + '">' + (x.delta > 0 ? "+" : "−") + Math.abs(x.delta) + "</b></div>";
+  });
+  return h + "</div>";
+}
+// Panel de la familia (sin PIN, como el resto de la tablet)
+var npFamSec = "pend";
+function npFamiliaHtml(n) {
+  var h = '<div class="npFamTabs">' + [["pend", "Por confirmar"], ["hoy", "Misiones de hoy"], ["tareas", "Tareas"], ["premios", "Premios"], ["mas", "Más"]].map(function (t) {
+    return '<span class="' + (npFamSec === t[0] ? "on" : "") + '" onclick="npFamSec=\'' + t[0] + '\';npPintar()">' + t[1] + "</span>"; }).join("") + "</div>", i;
+  if (npFamSec === "pend") {
+    var mp = S.np.misiones.filter(function (m) { return m.nino === n && m.estado === "hecha"; }), pp = S.np.pedidos.filter(function (p) { return p.nino === n && (p.estado === "pedido" || p.estado === "aprobado"); });
+    h += '<div class="npNota">Lo normal es aprobar desde Telegram; aquí está lo mismo por si acaso.</div>';
+    if (!mp.length && !pp.length) h += '<div class="vacio">Nada por confirmar 🐾</div>';
+    mp.forEach(function (m) { h += '<div class="npFila"><img src="' + npImg(m.cat) + '"><span>' + esc(m.n) + " <small>" + esc(fechaBonita(m.f)) + " · +" + m.pts + '</small></span><button class="si" onclick="npAprobar(' + m.id + ',\'tablet\')">✅ Aprobar</button><button onclick="npDevolver(' + m.id + ')">↩ Revisar</button></div>'; });
+    pp.forEach(function (p) { h += '<div class="npFila"><i class="e">' + p.e + "</i><span>" + esc(p.n) + " <small>" + p.coste + " Nenapuntos</small></span>" +
+      (p.estado === "pedido" ? '<button class="si" onclick="npPedidoOk(' + p.id + ')">✅ Conceder</button><button onclick="npPedidoNo(' + p.id + ')">Ahora no</button>' : '<button class="si" onclick="npEntregado(' + p.id + ')">🎁 Disfrutado</button>') + "</div>"; });
+    h += '<h3 class="npH3">💗 Dar un Nenacorazón sorpresa</h3><div class="chips">';
+    S.np.tareas.forEach(function (t) { if (t.sorpresa && t.activo) h += '<span class="chip" onclick="npCorazon(' + n + "," + t.id + ',\'\')">' + esc(t.n) + " +" + t.pts + "</span>"; });
+    h += "</div>";
+  } else if (npFamSec === "hoy") {
+    var l = npMisionesDe(n, hoy());
+    h += '<div class="npNota">Salen solas cada día según si hay cole, es finde o son vacaciones (máximo ' + NP_MAX_DIA + "). Aquí podéis quitar o añadir alguna solo para hoy.</div>";
+    l.forEach(function (m) { h += '<div class="npFila"><img src="' + npImg(m.cat) + '"><span>' + esc(m.n) + " <small>+" + m.pts + " · " + { pendiente: "por hacer", hecha: "por confirmar", aprobada: "conseguida" }[m.estado] + "</small></span>" +
+      (m.estado !== "aprobada" ? '<button onclick="npQuitarMision(' + m.id + ')">Quitar</button>' : "") + "</div>"; });
+    h += '<h3 class="npH3">Añadir para hoy</h3><div class="chips">';
+    S.np.tareas.forEach(function (t) { if (t.activo && !t.sorpresa) h += '<span class="chip" onclick="npAnadirMision(' + n + ",hoy(),npTarea(" + t.id + '))">' + esc(t.n) + " +" + t.pts + "</span>"; });
+    h += "</div>";
+  } else if (npFamSec === "tareas") {
+    h += '<div class="npNota">C = día de cole · F = finde y festivos · V = vacaciones (las marcadas salen solas esos días). «Sola» = se aprueba sin preguntar.</div><div class="npTabla">';
+    ["casa", "auto", "cole", "nena", "conv"].forEach(function (c) {
+      h += '<div class="grupo">' + NP_CATS[c][0] + (c === "conv" ? " · Nenacorazones sorpresa" : "") + "</div>";
+      S.np.tareas.forEach(function (t) {
+        if (t.cat !== c) return;
+        h += '<div class="npTar' + (t.activo ? "" : " off") + '"><span class="nm">' + esc(t.n) + "<small>" + esc(NP_FRECS[t.frec] || t.frec) + "</small></span>" +
+          '<span class="pts"><i onclick="npTarPts(' + t.id + ',-1)">−</i>' + t.pts + '<i onclick="npTarPts(' + t.id + ',1)">+</i></span>' +
+          (t.sorpresa ? "" : ["c", "f", "v"].map(function (k) { return '<i class="tg' + (t.plan.indexOf(k) >= 0 ? " on" : "") + '" onclick="npTarPlan(' + t.id + ",'" + k + "')\">" + k.toUpperCase() + "</i>"; }).join("") +
+            '<i class="tg w' + (t.auto ? " on" : "") + '" onclick="npTarAuto(' + t.id + ')">Sola</i>') +
+          '<i class="tg w' + (t.activo ? " on" : "") + '" onclick="npTarAct(' + t.id + ')">' + (t.activo ? "Activa" : "Apagada") + "</i></div>";
+      });
+    });
+    h += '</div><span class="boton" onclick="npNuevaTarea()">+ Nueva tarea</span>';
+  } else if (npFamSec === "premios") {
+    h += '<div class="npNota">Si cambiáis un precio, lo que ya se ha pedido mantiene el precio de entonces.</div><div class="npTabla">';
+    S.np.premios.forEach(function (r) {
+      h += '<div class="npTar' + (r.activo ? "" : " off") + '"><span class="nm">' + r.e + " " + esc(r.n) + "</span>" +
+        '<span class="pts"><i onclick="npPremioCoste(' + r.id + ',-5)">−</i>' + r.coste + '<i onclick="npPremioCoste(' + r.id + ',5)">+</i></span>' +
+        '<i class="tg w' + (r.disp ? " on" : "") + '" onclick="npPremioDisp(' + r.id + ')">' + (r.disp ? "Disponible" : "No ahora") + "</i>" +
+        '<i class="tg w' + (r.activo ? " on" : "") + '" onclick="npPremioAct(' + r.id + ')">' + (r.activo ? "En tienda" : "Quitado") + "</i></div>";
+    });
+    h += '</div><span class="boton" onclick="npNuevoPremio()">+ Nuevo premio</span>';
+  } else {
+    h += '<h3 class="npH3">🦸 Reto SuperNena</h3><div class="npTabla"><div class="npTar"><span class="nm">Misiones a la semana</span><span class="pts"><i onclick="npMeta(\'obj\',-1)">−</i>' + S.np.meta.obj +
+      '<i onclick="npMeta(\'obj\',1)">+</i></span></div><div class="npTar"><span class="nm">Nenapuntos de regalo</span><span class="pts"><i onclick="npMeta(\'bonus\',-1)">−</i>' + S.np.meta.bonus + '<i onclick="npMeta(\'bonus\',1)">+</i></span></div></div>';
+    h += '<h3 class="npH3">🌙 Resumen en Telegram</h3><div class="npTabla"><div class="npTar"><span class="nm">Hora del resumen con «Aprobar todo»</span><span class="pts"><i onclick="npHora(-30)">−</i>' + esc(S.np.hora) + '<i onclick="npHora(30)">+</i></span></div></div>';
+    h += '<h3 class="npH3">Quién usa Nenapuntos</h3><div class="chips">';
+    niniosIdx().forEach(function (k) { h += '<span class="chip' + (S.np.ninos.indexOf(k) >= 0 ? " on" : "") + '" onclick="npNinoToggle(' + k + ')">' + esc(nombreFam(k)) + "</span>"; });
+    h += '</div><h3 class="npH3">Corregir el saldo de ' + esc(nombreFam(n)) + '</h3><div class="npNota">Queda apuntado en el historial con el motivo. No es para castigar: solo para arreglar errores.</div>' +
+      '<span class="boton" onclick="npAjusteForm(' + n + ')">± Ajustar puntos</span>';
+  }
+  return h;
+}
+function npTarPts(id, d) { var t = npTarea(id); t.pts = Math.max(1, Math.min(20, t.pts + d)); guardar(); npPintar(); }
+function npTarPlan(id, k) { var t = npTarea(id); t.plan = t.plan.indexOf(k) >= 0 ? t.plan.replace(k, "") : t.plan + k; guardar(); npPintar(); }
+function npTarAuto(id) { var t = npTarea(id); t.auto = t.auto ? 0 : 1; guardar(); npPintar(); }
+function npTarAct(id) { var t = npTarea(id); t.activo = t.activo ? 0 : 1; guardar(); npPintar(); }
+function npPremioCoste(id, d) { var r = npPremio(id); r.coste = Math.max(5, r.coste + d); guardar(); npPintar(); }
+function npPremioDisp(id) { var r = npPremio(id); r.disp = r.disp ? 0 : 1; guardar(); npPintar(); }
+function npPremioAct(id) { var r = npPremio(id); r.activo = r.activo ? 0 : 1; guardar(); npPintar(); }
+function npMeta(k, d) { S.np.meta[k] = Math.max(1, S.np.meta[k] + d); guardar(); npPintar(); }
+function npHora(d) { var p = S.np.hora.split(":"), m = (+p[0] * 60 + +p[1] + d + 1440) % 1440; S.np.hora = dos(Math.floor(m / 60)) + ":" + dos(m % 60); guardar(); npPintar(); }
+function npNinoToggle(k) { var i = S.np.ninos.indexOf(k); if (i >= 0) { if (S.np.ninos.length > 1) S.np.ninos.splice(i, 1); } else S.np.ninos.push(k); guardar(); npPintar(); }
+function npNuevaTarea() {
+  pedirTexto("Nombre de la tarea nueva (por ejemplo «Regar las plantas»)", function (v) {
+    v = trim(v || ""); if (!v) return;
+    S.np.tareas.push({ id: S.np.sig++, n: v.charAt(0).toUpperCase() + v.substr(1), cat: "casa", pts: 1, frec: "diaria", plan: "", auto: 0, grupo: "", rutina: 0, sorpresa: 0, activo: 1 });
+    guardar(); npPintar();
+  });
+}
+function npNuevoPremio() {
+  pedirTexto("Nombre del premio nuevo (por ejemplo «Tarde de juegos de mesa»)", function (v) {
+    v = trim(v || ""); if (!v) return;
+    S.np.premios.push({ id: S.np.sig++, n: v.charAt(0).toUpperCase() + v.substr(1), e: "🎁", coste: 60, disp: 1, activo: 1 });
+    guardar(); npPintar();
+  });
+}
+function npAjusteForm(n) {
+  pedirTexto("¿Cuántos puntos? Escribe por ejemplo 5 o -3, y el motivo: «5 se olvidó apuntar la lectura»", function (v) {
+    var r = /^\s*([+-]?\d+)\s*(.*)$/.exec(v || ""); if (!r) return;
+    if (!npAjuste(n, +r[1], trim(r[2]))) toastNp("No se puede dejar el saldo en negativo");
+  });
+}
+// Mensajito suave abajo
+function toastNp(t) { var e = $("npToast"); e.innerHTML = esc(t); e.className = "on"; clearTimeout(toastNp.t); toastNp.t = setTimeout(function () { e.className = ""; }, 2600); }
+// Celebración: la moneda (o el corazón, o SuperNena) da un salto con confeti
+function npMostrarCelebracion() {
+  if (!S.np || modoSalva) return;
+  var l = S.np.celebrar.filter(function (c) { return c.t > npVistoCel; });
+  if (!l.length) return;
+  if (vistaActual !== "puntos" && l[l.length - 1].tipo !== "super" && l[l.length - 1].tipo !== "corazon") return;   // lo normal se celebra en su pestaña
+  var c = l[l.length - 1]; npVistoCel = c.t;
+  var cf = "", i, cols = ["#f2b632", "#c8553d", "#00897b", "#8048a0", "#e07aa0"];
+  for (i = 0; i < 26; i++) cf += '<i style="left:' + Math.round(Math.random() * 100) + "%;background:" + cols[i % 5] + ";animation-delay:" + (Math.random() * .5).toFixed(2) + "s;animation-duration:" + (1.4 + Math.random()).toFixed(2) + 's"></i>';
+  var t = c.tipo === "puntos" ? "+" + c.pts + " Nenapuntos" : c.tipo === "corazon" ? "¡Un Nenacorazón para " + nombreFam(c.nino) + "!" : c.tipo === "super" ? "¡SuperNena!" :
+          c.tipo === "premio" ? "¡Premio concedido!" : "¡Muy bien!";
+  var el = $("npCel");
+  el.innerHTML = '<div class="cf">' + cf + '</div><div class="caja"><img src="' + c.img + '" alt=""><b>' + esc(t) + "</b><span>" + esc(c.txt || "") + (c.de ? " · de " + esc(c.de) : "") + "</span></div>";
+  el.className = "on"; clearTimeout(npMostrarCelebracion.t);
+  npMostrarCelebracion.t = setTimeout(function () { el.className = ""; }, c.tipo === "super" || c.tipo === "corazon" ? 5000 : 2200);
+}
+
+function npParaMovil() {
+  if (!S.np) return null;
+  return {
+    ninos: S.np.ninos.map(function (k) {
+      var l = npMisionesDe(k, hoy()).filter(function (m) { return !m.sorpresa; });
+      return { i: k, n: nombreFam(k), saldo: npSaldo(k), disp: npDisponible(k), total: l.length,
+               hechas: l.filter(function (m) { return m.estado !== "pendiente"; }).length, sem: npSemana(k, npLunes(hoy())).n, obj: S.np.meta.obj };
+    }),
+    pend: S.np.misiones.filter(function (m) { return m.estado === "hecha"; }).map(function (m) { return { id: m.id, nino: m.nino, n: m.n, pts: m.pts, f: m.f }; }),
+    pedidos: S.np.pedidos.filter(function (p) { return p.estado === "pedido" || p.estado === "aprobado"; }).map(function (p) { return { id: p.id, nino: p.nino, n: p.n, e: p.e, coste: p.coste, estado: p.estado }; }),
+    conv: S.np.tareas.filter(function (t) { return t.sorpresa && t.activo; }).map(function (t) { return { id: t.id, n: t.n, pts: t.pts }; })
+  };
+}
+
 // ---------- Clima del salvapantallas de día ----------
 // lluvia (paraguas), frio (gorro), sol (gafas y toalla) o nublado (bufanda)
 function climaNena() {
@@ -1124,6 +1730,7 @@ function salvapantallas(modo) {
   var px = modo === "noche" ? eventosDe(iso(sumaDias(d, 1))) : null, prox = proximos(14);
   $("sEvento").innerHTML = px ? (px.length ? "Mañana: " + esc(px.map(function (e) { return emojiCat(e.cat) + " " + tituloEv(e, iso(sumaDias(d, 1))); }).join(" · ")) : "")
     : (prox.length ? "Próximo: " + emojiCat(prox[0].ev.cat) + " " + esc(tituloEv(prox[0].ev, prox[0].f)) + " · " + esc(cuandoTxt(prox[0].f)) : "");
+  $("sPuntos").innerHTML = S.np ? S.np.ninos.map(function (k) { return '<img src="nena_moneda.png" alt="">' + esc(nombreFam(k)) + ": " + npSaldo(k) + " Nenapuntos"; }).join(" &nbsp; ") : "";
   if (modo === "dia") {
     // Nena y la tarjeta cambian de lado cada 10 minutos y la tarjeta sube o baja un poco cada minuto (no se queda marcada la pantalla)
     var lado = Math.floor(ahora() / 600000) % 2;
@@ -1791,6 +2398,7 @@ function tgProcesar(u) {
     q = tgPersona(cq.from);
     quien = q === 0 || q === 1 ? P[q] : cq.from.first_name || "Telegram";
     var data = String(cq.data || ""), hecho = false, r;
+    if (/^np/.test(data)) { npTg(data, cq, quien); return; }
     if ((r = /^hecho#(\d+)$/.exec(data))) hecho = quitar("tareas", +r[1], quien + " por Telegram", q >= 0 ? q : null);
     else if ((r = /^compra#(\d+)$/.exec(data))) hecho = quitar("compra", +r[1], quien + " por Telegram");
     else if ((r = /^deber#(\d+)$/.exec(data))) hecho = marcarDeber(+r[1], quien + " por Telegram");
@@ -1845,6 +2453,13 @@ function casaApi(ruta, pin, cuerpo) {
           break;
         case "deber_deshacer": desmarcarDeber(id); break;
         case "queda": quedaTodavia(String(b.k || "")); break;
+        case "np":
+          var quienNp = yo >= 0 ? P[yo] : "móvil";
+          if (b.op === "ok") npAprobar(id, quienNp); else if (b.op === "no") npDevolver(id);
+          else if (b.op === "todo") npAprobarDia(+b.nino, String(b.f || hoy()));
+          else if (b.op === "si") npPedidoOk(id); else if (b.op === "np") npPedidoNo(id); else if (b.op === "ent") npEntregado(id);
+          else if (b.op === "cor") npCorazon(+b.nino, +b.tid, quienNp);
+          break;
         case "calOficial":
           if (b.cual === "e") S.config.calEscolar = !calOfOn("e"); else if (b.cual === "l") S.config.calLaboral = !calOfOn("l");
           guardar(); pintar(); break;
@@ -1904,6 +2519,7 @@ function estadoParaMovil() {
     cuidados: cui,
     ninios: niniosIdx().map(function (i) { return { i: i, n: nombreFam(i), c: CONFIG.familia[i].c }; }),
     familia: CONFIG.familia, cats: CATS,
+    np: npParaMovil(),
     calOf: calTodo(), calOfOn: { e: calOfOn("e"), l: calOfOn("l") }, tiposD: TIPOS_D.map(function (x) { return [x[0], x[1], x[2], x[3]]; }),
     evRaw: S.eventos.map(function (e) { return { id: e.id, t: e.t, f: e.f, h: e.h || "", cat: e.cat, quien: e.quien || [], rep: e.rep || "", nota: e.nota || "", aviso: e.aviso === 0 ? 0 : 1, nace: e.nace || 0 }; }),
     debRaw: S.deberes.map(function (x) { return { id: x.id, t: x.t, f: x.f, quien: x.quien, tipo: x.tipo, nota: x.nota || "", hecho: x.hecho ? 1 : 0, hechoF: x.hechoF || "" }; }),
@@ -2050,7 +2666,7 @@ function enviarCopia() {
 // =====================================================================
 var vistaActual = "inicio";
 function ver(v) {
-  var vs = ["inicio", "calendario", "deberes", "tareas", "compra", "resumen"], i;
+  var vs = ["inicio", "calendario", "deberes", "tareas", "compra", "resumen", "puntos"], i;
   for (i = 0; i < vs.length; i++) {
     $("v-" + vs[i]).className = "vista" + (vs[i] === v ? " on" : "");
     $("nav-" + vs[i]).className = "nav" + (vs[i] === v ? " on" : "");
@@ -2058,6 +2674,7 @@ function ver(v) {
   vistaActual = v;
   if (v === "calendario") pintarCalendario();
   if (v === "resumen") { pintarDash(); $("v-resumen").scrollTop = 0; }
+  if (v === "puntos") { npUltimo = ""; npPintar(); $("v-puntos").scrollTop = 0; npMostrarCelebracion(); }
   indicarMas();
 }
 
@@ -2689,6 +3306,7 @@ function dFiltrar(i) { dFiltro = i; pintarDeberes(); }
 function marcarDeber(id, origen) {
   var d = buscarDeber(id); if (!d || d.hecho) return false;
   d.hecho = 1; d.hechoF = hoy();
+  npDeberHecho(d.quien);
   cambio("✔ Hecho: " + datoTipoD(d.tipo)[2] + " " + d.t + " · " + nombreFam(d.quien) + (origen ? " (" + origen + ")" : "") + " · ¡Bien! 🐾");
   return true;
 }
@@ -2928,8 +3546,10 @@ function vuelta() {
   if (cfg().tgToken) tgEscuchar(); else leerEntrada();   // Telegram si está puesto; si no, ntfy
   jobEnvio();
   recordatorioNoche();
+  npGenerarHoy(); npResumenNoche();
   if (S.copiaDia !== hoy() && hayCopia()) guardarCopia(false);   // copia automática una vez al día
   pintar();
+  npRepintar();
 }
 var estrenada = !localStorage.getItem("casa_estado");   // primera vez (o tras reinstalar)
 cargarEstado();

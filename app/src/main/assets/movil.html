@@ -145,6 +145,11 @@
   .reparto { display:flex; height:12px; margin:8px 0 4px 0; gap:2px; }
   .reparto div:first-child { border-radius:4px 0 0 4px; } .reparto div:last-child { border-radius:0 4px 4px 0; } .reparto div:only-child { border-radius:4px; }
   .nota { font-size:13px; color:var(--suave); }
+  .np { background:linear-gradient(120deg,#fff4cf,#fde7d6); }
+  .np .cab { display:flex; align-items:center; gap:10px; } .np .cab img { width:46px; height:46px; }
+  .np .cab b { font-size:26px; color:var(--cafe); } .np .cab .tx { flex:1; font-size:14px; color:var(--suave); }
+  .np .bt { border:none; border-radius:11px; padding:8px 11px; font-size:14px; background:#efe1cf; margin-left:4px; }
+  .np .bt.si { background:var(--cafe); color:#fff; }
 </style>
 </head>
 <body>
@@ -347,6 +352,28 @@ function pintar() {
   badge("bD", dp); badge("bT", E.tareas.length); badge("bC", E.compra.length);
   pintarInicio(); pintarCal(); pintarDeberes(); pintarTareas(); pintarCompra();
 }
+function npHtml() {
+  var N = E.np; if (!N) return "";
+  var h = '<h2>Nenapuntos</h2><div class="tarj np">';
+  N.ninos.forEach(function (k) {
+    h += '<div class="cab"><img src="/nena_moneda.png" alt=""><div class="tx"><b>' + k.saldo + "</b> · " + esc(k.n) + "<br>Hoy " + k.hechas + " de " + k.total +
+      " misiones · SuperNena " + k.sem + "/" + k.obj + '</div><button class="bt" onclick="npCorMenu(' + k.i + ')">💗</button></div>';
+  });
+  N.pend.forEach(function (m) {
+    h += '<div class="fila"><div class="tx"><div class="ti">⭐ ' + esc(m.n) + '</div><div class="su">' + esc(nombre(m.nino)) + " · +" + m.pts + (m.f !== hoy() ? " · " + bonita(m.f) : "") + "</div></div>" +
+      '<button class="bt si" onclick="accion({tipo:\'np\',op:\'ok\',id:' + m.id + '},\'✅ Aprobada\')">Aprobar</button><button class="bt" onclick="accion({tipo:\'np\',op:\'no\',id:' + m.id + '},\'Vale, a revisarlo juntos\')">Revisar</button></div>';
+  });
+  N.pedidos.forEach(function (p) {
+    h += '<div class="fila"><div class="tx"><div class="ti">' + p.e + " " + esc(p.n) + '</div><div class="su">' + esc(nombre(p.nino)) + " · " + p.coste + " Nenapuntos · " + (p.estado === "pedido" ? "lo ha pedido" : "concedido") + "</div></div>" +
+      (p.estado === "pedido" ? '<button class="bt si" onclick="accion({tipo:\'np\',op:\'si\',id:' + p.id + '},\'🎉 Concedido\')">Conceder</button><button class="bt" onclick="accion({tipo:\'np\',op:\'np\',id:' + p.id + '},\'Ahora no\')">Ahora no</button>'
+       : '<button class="bt si" onclick="accion({tipo:\'np\',op:\'ent\',id:' + p.id + '},\'🎁 Disfrutado\')">Disfrutado</button>') + "</div>";
+  });
+  return h + "</div>";
+}
+function npCorMenu(k) {
+  abrirHoja("💗 Nenacorazón para " + esc(nombre(k)), E.np.conv.map(function (t) {
+    return '<button class="op" onclick="hacer({tipo:\'np\',op:\'cor\',nino:' + k + ',tid:' + t.id + '},\'💗 ¡Nenacorazón enviado!\')">' + esc(t.n) + " <span style=\"margin-left:auto;color:#aa643d\">+" + t.pts + "</span></button>"; }).join(""));
+}
 function pintarInicio() {
   var h = "", i, l = [], d = new Date(), f, evs, j;
   var os, hh0 = hoy();
@@ -355,6 +382,7 @@ function pintarInicio() {
     for (j = 0; j < os.length; j++) if (os[j].primero || f === hh0) l.push({ of: os[j], f: f });
     evs = eventosDe(f); for (j = 0; j < evs.length; j++) l.push({ ev: evs[j], f: f });
   }
+  h += npHtml();
   h += '<h2>Próximos eventos <span class="ir" onclick="ver(\'vCal\')">Calendario ›</span></h2><div class="tarj">';
   for (i = 0; i < l.length && i < 8; i++) h += l[i].of ? filaOf(l[i].of, l[i].f) : filaEv(l[i].ev, l[i].f);
   h += (l.length ? "" : '<div class="vacio"><img src="/nena.webp" alt="">Nada apuntado. ¡Toca + para añadir!</div>') + "</div>";
