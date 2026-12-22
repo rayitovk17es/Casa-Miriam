@@ -240,6 +240,23 @@ var CONFIG = {
   .dc .ce svg { width:17px; height:17px; flex:0 0 auto; margin-right:3px; }
   .dc .ce i { font-style:normal; overflow:hidden; text-overflow:ellipsis; }
   .dc .mm { font-size:12px; color:var(--tenue); margin-top:1px; }
+  /* Calendarios oficiales: festivos (laboral) y días sin cole (escolar) */
+  .dc { position:relative; }
+  .dc.sinCole { background:repeating-linear-gradient(135deg, #fbefd2 0 7px, #f8e6bd 7px 9px); }
+  .dc.fest .nu { color:#c2452d; font-weight:700; }
+  .dc.hoy.fest .nu { color:#fff; background:#c2452d; }
+  .dc .of { font-size:11.5px; line-height:1.2; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#8a5a12; }
+  .dc .of.l { color:#c2452d; }
+  .calOf { display:flex; gap:8px; margin:0 0 8px 0; flex-wrap:wrap; align-items:center; }
+  .calOf .tg { border:2px solid #e3ccae; background:#fdf6ec; border-radius:18px; padding:6px 14px; font-size:15px; color:var(--suave); cursor:pointer; }
+  .calOf .tg.on { border-color:var(--caramelo); background:#f8e6d2; color:var(--choco); }
+  .calOf .tg.on.e { background:repeating-linear-gradient(135deg, #fbefd2 0 7px, #f8e6bd 7px 9px); border-color:#d9a441; }
+  .calOf .tg.on.l { border-color:#c2452d; }
+  .calOf .tg b { font-weight:600; }
+  .ofic { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; margin-bottom:8px; font-size:17px; }
+  .ofic.e { background:repeating-linear-gradient(135deg, #fbefd2 0 7px, #f8e6bd 7px 9px); color:#6a4510; }
+  .ofic.l { background:#f8e0d8; color:#8a2f1d; }
+  .ofic .su { font-size:13px; opacity:.8; margin-top:1px; }
   #calDiaTit { font-size:22px; color:var(--cafe); margin-bottom:10px; }
   #calDiaLista { flex:1 1 auto; overflow-y:auto; min-height:0; }
   /* Formulario de evento */
@@ -555,6 +572,7 @@ var CONFIG = {
         <div class="bt" onclick="calMover(-1)">‹</div>
         <div class="bt" onclick="calMover(1)">›</div>
       </div>
+      <div class="calOf" id="calOf"></div>
       <div class="calSem"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
       <div id="calRejilla"></div>
     </div>
@@ -774,7 +792,7 @@ function generarDia() {
 function avisoManana() {
   var l = pendientesHoy(), P = cfg().personas, grupos = {}, orden = [], i, q, h = hoy(), txt = [];
   var evs = eventosDe(h);
-  if (!l.length && !evs.length && !S.tiempo) return;
+  if (!l.length && !evs.length && !S.tiempo && !oficialesDe(h).length) return;
   podarDeberes();
   for (i = 0; i < l.length; i++) {
     q = l[i].quien || "Sin asignar";
@@ -786,6 +804,7 @@ function avisoManana() {
     return peso(a) - peso(b);
   });
   if (S.tiempo) txt.push("Hoy va a hacer: " + S.tiempo + (S.lluvia ? "\n" + S.lluvia : ""), "");
+  var ofh = avisoOfTxt(h, "Hoy"); if (ofh) txt.push(ofh, "");
   if (evs.length) {
     txt.push("📅 Hoy:");
     for (i = 0; i < evs.length; i++) txt.push(lineaEvento(evs[i], h));
@@ -1128,6 +1147,11 @@ function pintarConfig() {
          '<div class="nota" style="margin:2px 0 0 0">' + (prox ? "Próxima: " + prox.getDate() + " de " + MESES[prox.getMonth()] + " de " + prox.getFullYear() : "Sin fecha: no avisará") + "</div></div>";
   }
   h += '<span class="cfgAdd" onclick="cfgCuiAdd()">+ Añadir cuidado</span></div>';
+  h += '<div class="cfgSec"><h3>Calendarios oficiales de A Coruña</h3>' +
+       '<span class="cfgAdd" style="' + (cfgTmp.calEscolar !== false ? "background:var(--cafe);color:#fff;border-style:solid" : "") + '" onclick="cfgTmp.calEscolar=(cfgTmp.calEscolar===false);pintarConfig()">🎒 Escolar (vacaciones y días sin cole)</span> ' +
+       '<span class="cfgAdd" style="' + (cfgTmp.calLaboral !== false ? "background:var(--cafe);color:#fff;border-style:solid" : "") + '" onclick="cfgTmp.calLaboral=(cfgTmp.calLaboral===false);pintarConfig()">🎉 Laboral (festivos)</span>' +
+       '<div class="nota">Salen en el calendario, en Próximos eventos, en los avisos de Telegram y en el calendario del iPhone. Fechas oficiales del ' + CAL_OF_HASTA +
+       '. Si el cole de Carlota tiene algún día libre propio, apuntadlo como evento.</div></div>';
   h += '<div class="cfgSec"><h3>Avisos y tiempo</h3>' +
        '<div class="fila2"><div><label>Crear las tareas a las (hora)</label>' +
        '<input type="text" value="' + esc(String(cfgTmp.horaTareas)) + '" oninput="cfgHora(this)" style="width:90px"></div>' +
@@ -1704,6 +1728,9 @@ function casaApi(ruta, pin, cuerpo) {
           break;
         case "deber_deshacer": desmarcarDeber(id); break;
         case "queda": quedaTodavia(String(b.k || "")); break;
+        case "calOficial":
+          if (b.cual === "e") S.config.calEscolar = !calOfOn("e"); else if (b.cual === "l") S.config.calLaboral = !calOfOn("l");
+          guardar(); pintar(); break;
       }
     }
     return estadoParaMovil();
@@ -1759,7 +1786,8 @@ function estadoParaMovil() {
                frase: fraseNena(sem).replace(/&amp;/g, "&"), ultimas: ult },
     cuidados: cui,
     ninios: niniosIdx().map(function (i) { return { i: i, n: nombreFam(i), c: CONFIG.familia[i].c }; }),
-    familia: CONFIG.familia, cats: CATS, tiposD: TIPOS_D.map(function (x) { return [x[0], x[1], x[2], x[3]]; }),
+    familia: CONFIG.familia, cats: CATS,
+    calOf: CAL_OF, calOfOn: { e: calOfOn("e"), l: calOfOn("l") }, tiposD: TIPOS_D.map(function (x) { return [x[0], x[1], x[2], x[3]]; }),
     evRaw: S.eventos.map(function (e) { return { id: e.id, t: e.t, f: e.f, h: e.h || "", cat: e.cat, quien: e.quien || [], rep: e.rep || "", nota: e.nota || "", aviso: e.aviso === 0 ? 0 : 1, nace: e.nace || 0 }; }),
     debRaw: S.deberes.map(function (x) { return { id: x.id, t: x.t, f: x.f, quien: x.quien, tipo: x.tipo, nota: x.nota || "", hecho: x.hecho ? 1 : 0, hechoF: x.hechoF || "" }; }),
     revisar: porRevisar().map(function (x) { return { n: x.n, k: x.k, desde: x.desde, emoji: seccionDe(x.n)[2] }; }),
@@ -2005,12 +2033,13 @@ function filaEvento(o) {
 //  Inicio
 // =====================================================================
 function pintarInicio() {
-  var l = proximos(60), h = "", grupo = "", g, i, n, d = new Date(), finSemana = 6 - (d.getDay() + 6) % 7;
+  var l = proximos(60).concat(proximosOf(60)), h = "", grupo = "", g, i, n, d = new Date(), finSemana = 6 - (d.getDay() + 6) % 7;
+  l.sort(function (a, b) { return a.f < b.f ? -1 : a.f > b.f ? 1 : (a.of ? -1 : 0) - (b.of ? -1 : 0); });
   for (i = 0; i < l.length && i < 30; i++) {
     n = diasEntre(hoy(), l[i].f);
     g = n === 0 ? "Hoy" : n === 1 ? "Mañana" : n <= finSemana ? "Esta semana" : n <= finSemana + 7 ? "La semana que viene" : "Más adelante";
     if (g !== grupo) { h += '<div class="grupo">' + g + "</div>"; grupo = g; }
-    h += filaEvento(l[i]);
+    h += l[i].of ? filaOficial(l[i].of, l[i].f) : filaEvento(l[i]);
   }
   $("proximos").innerHTML = h || '<div class="vacio"><img src="nena.webp" alt="">No hay nada apuntado en los próximos dos meses.<br>¡Añadid el primer plan y Nena os lo recordará!</div>';
   // Tareas de hoy
@@ -2059,7 +2088,7 @@ function calMover(n) {
 function calHoy() { calSel = hoy(); calAnio = null; calInit(); pintarCalendario(); }
 function calElegir(f) {
   var d = fechaDe(f);
-  if (f === calSel || (!eventosDe(f).length && !deberesDe(f).length)) { calSel = f; pintarCalendario(); nuevoEvento(f); return; }   // día vacío: a añadir directamente
+  if (f === calSel || (!eventosDe(f).length && !deberesDe(f).length && !oficialesDe(f).length)) { calSel = f; pintarCalendario(); nuevoEvento(f); return; }   // día vacío: a añadir directamente
   calSel = f;
   if (d.getMonth() !== calMes) { calMes = d.getMonth(); calAnio = d.getFullYear(); }
   pintarCalendario();
@@ -2074,8 +2103,13 @@ function pintarCalendario() {
     html += '<div class="calFila">';
     for (j = 0; j < 7; j++) {
       d = sumaDias(ini, k * 7 + j); f = iso(d); evs = eventosDe(f);
-      cls = "dc" + (d.getMonth() !== calMes ? " fuera" : "") + (j >= 5 ? " finde" : "") + (f === h ? " hoy" : "") + (f === calSel ? " sel" : "");
+      var fe = festivoDe(f), sc = sinCole(f), mk = oficialesDe(f).filter(function (x) { return x.tipo === "m"; })[0];
+      cls = "dc" + (d.getMonth() !== calMes ? " fuera" : "") + (j >= 5 ? " finde" : "") + (f === h ? " hoy" : "") + (f === calSel ? " sel" : "") +
+            (sc && j < 5 ? " sinCole" : "") + (fe ? " fest" : "");
       html += '<div class="' + cls + '" onclick="calElegir(\'' + f + '\')"><span class="nu">' + d.getDate() + "</span>";
+      if (fe) html += '<div class="of l">' + esc(fe.t) + "</div>";
+      else if (sc && j < 5 && (sc.primero || j === 0 || d.getDate() === 1)) html += '<div class="of">' + esc(sc.t.replace(/^Vacaciones de /, "")) + "</div>";
+      else if (mk) html += '<div class="of">🎒 ' + esc(mk.t) + "</div>";
       var dbs = deberesDe(f).filter(function (x) { return !x.hecho; }), tot = evs.length + dbs.length, pu = 0;
       for (i = 0; i < evs.length && pu < max; i++, pu++) html += '<div class="ce">' + icono(evs[i].cat, "") + "<i>" + esc(tituloCorto(evs[i])) + "</i></div>";
       for (i = 0; i < dbs.length && pu < max; i++, pu++) html += '<div class="ce">' + iconoD(dbs[i].tipo, "") + "<i>" + esc(dbs[i].t) + "</i></div>";
@@ -2088,10 +2122,106 @@ function pintarCalendario() {
   // Día elegido
   var dd = fechaDe(calSel), l = eventosDe(calSel), t = "";
   $("calDiaTit").innerHTML = DIAS[dd.getDay()] + ", " + dd.getDate() + " de " + MESES[dd.getMonth()];
+  var os = oficialesDe(calSel);
+  for (i = 0; i < os.length; i++) if (os[i].tipo !== "e" || dd.getDay() % 6) t += filaOficial(os[i]);
   for (i = 0; i < l.length; i++) t += filaEvento({ ev: l[i], f: calSel });
   var dd2 = deberesDe(calSel);
   if (dd2.length) { t += '<div class="grupo">Deberes para este día</div>'; for (i = 0; i < dd2.length; i++) t += dd2[i].hecho ? '<div class="deb hecho"><span class="chk2 on">✓</span><div class="tx"><div class="ti">' + esc(dd2[i].t) + "</div></div></div>" : filaDeber(dd2[i]); }
   $("calDiaLista").innerHTML = t || '<div class="vacio">Nada apuntado este día.</div>';
+  pintarCalOf();
+}
+
+// =====================================================================
+//  Calendarios oficiales de A Coruña: escolar (curso 2026/27, Xunta, Orde de 4 de xuño de 2026)
+//  y laboral (Decreto 68/2026 + festivos locales de A Coruña 2027: martes de Carnaval y San Juan).
+//  Se pueden activar uno, otro o los dos. Con una versión nueva de la app se añaden los siguientes cursos/años.
+// =====================================================================
+// tipo: e = escolar (no hay cole), l = laboral (festivo), m = marca del cole (vuelve / último día). k: clave corta para el aviso.
+var CAL_OF = [
+  { tipo: "m", f: "2026-09-09", t: "Empieza el cole" },
+  { tipo: "e", f: "2026-12-07", t: "Día do Ensino", s: "No hay cole" },
+  { tipo: "e", f: "2026-12-22", hasta: "2027-01-07", t: "Vacaciones de Navidad", s: "No hay cole" },
+  { tipo: "m", f: "2027-01-08", t: "Vuelta al cole", s: "Después de Navidad" },
+  { tipo: "e", f: "2027-02-08", hasta: "2027-02-10", t: "Vacaciones de Carnaval", s: "No hay cole (Entroido)" },
+  { tipo: "m", f: "2027-02-11", t: "Vuelta al cole", s: "Después de Carnaval" },
+  { tipo: "e", f: "2027-03-19", t: "San José", s: "No hay cole" },
+  { tipo: "e", f: "2027-03-22", hasta: "2027-03-29", t: "Vacaciones de Semana Santa", s: "No hay cole" },
+  { tipo: "m", f: "2027-03-30", t: "Vuelta al cole", s: "Después de Semana Santa" },
+  { tipo: "e", f: "2027-05-17", t: "Letras Galegas", s: "No hay cole" },
+  { tipo: "m", f: "2027-06-21", t: "Último día de cole", s: "¡Empiezan las vacaciones de verano!" },
+  { tipo: "l", f: "2026-12-25", t: "Navidad", s: "Festivo nacional" },
+  { tipo: "l", f: "2027-01-01", t: "Año Nuevo", s: "Festivo nacional" },
+  { tipo: "l", f: "2027-01-06", t: "Reyes", s: "Festivo nacional" },
+  { tipo: "l", f: "2027-02-09", t: "Martes de Carnaval", s: "Festivo local de A Coruña" },
+  { tipo: "l", f: "2027-03-19", t: "San José", s: "Festivo en Galicia" },
+  { tipo: "l", f: "2027-03-25", t: "Jueves Santo", s: "Festivo en Galicia" },
+  { tipo: "l", f: "2027-03-26", t: "Viernes Santo", s: "Festivo nacional" },
+  { tipo: "l", f: "2027-05-01", t: "Día del Trabajo", s: "Festivo nacional" },
+  { tipo: "l", f: "2027-05-17", t: "Letras Galegas", s: "Festivo en Galicia" },
+  { tipo: "l", f: "2027-06-24", t: "San Juan", s: "Festivo local de A Coruña" },
+  { tipo: "l", f: "2027-10-12", t: "Fiesta Nacional", s: "Festivo nacional" },
+  { tipo: "l", f: "2027-11-01", t: "Todos los Santos", s: "Festivo nacional" },
+  { tipo: "l", f: "2027-12-06", t: "Día de la Constitución", s: "Festivo nacional" },
+  { tipo: "l", f: "2027-12-08", t: "Inmaculada", s: "Festivo nacional" },
+  { tipo: "l", f: "2027-12-25", t: "Navidad", s: "Festivo nacional" }
+];
+var CAL_OF_HASTA = "curso 2026/27 y festivos hasta diciembre de 2027";
+function calOfOn(tipo) {   // "e" (incluye las marcas del cole) o "l"; si no se ha tocado nunca, los dos activos
+  var c = cfg(); return tipo === "l" ? c.calLaboral !== false : c.calEscolar !== false;
+}
+function calOfPoner(cual) {
+  if (cual === "e") S.config.calEscolar = !calOfOn("e"); else S.config.calLaboral = !calOfOn("l");
+  guardar(); pintar(); if (vistaActual !== "calendario") pintarCalendario();
+}
+// Lo oficial de un día (según lo que esté activado). Cada elemento: { tipo, t, s, primero, ultimo }
+function oficialesDe(f) {
+  var l = [], i, o;
+  for (i = 0; i < CAL_OF.length; i++) {
+    o = CAL_OF[i];
+    if (!calOfOn(o.tipo === "l" ? "l" : "e")) continue;
+    if (f === o.f || (o.hasta && f > o.f && f <= o.hasta))
+      l.push({ tipo: o.tipo, t: o.t, s: o.s || "", primero: f === o.f, ultimo: !o.hasta || f === o.hasta, desde: o.f, hasta: o.hasta || o.f });
+  }
+  return l;
+}
+function sinCole(f) { var l = oficialesDe(f), i; for (i = 0; i < l.length; i++) if (l[i].tipo === "e") return l[i]; return null; }
+function festivoDe(f) { var l = oficialesDe(f), i; for (i = 0; i < l.length; i++) if (l[i].tipo === "l") return l[i]; return null; }
+function emojiOf(o) { return o.tipo === "l" ? "🎉" : o.tipo === "m" ? "🎒" : /navidad/i.test(o.t) ? "🎄" : /carnaval/i.test(o.t) ? "🎭" : /semana santa/i.test(o.t) ? "🌷" : "🏠"; }
+function rangoTxt(o) {
+  if (o.desde === o.hasta) return "";
+  var a = fechaDe(o.desde), b = fechaDe(o.hasta);
+  return "Del " + a.getDate() + (a.getMonth() !== b.getMonth() ? " de " + MESES[a.getMonth()] : "") + " al " + b.getDate() + " de " + MESES[b.getMonth()];
+}
+function filaOficial(o, f) {
+  var n = diasEntre(hoy(), f), r = rangoTxt(o);
+  return '<div class="ofic ' + (o.tipo === "l" ? "l" : "e") + '"><span style="font-size:24px">' + emojiOf(o) + '</span><div style="flex:1;min-width:0"><div>' + esc(o.t) + "</div>" +
+    '<div class="su">' + esc((r ? r + " · " : "") + o.s) + "</div></div>" + (f ? '<span class="cu' + (n <= 1 ? " ya" : "") + '">' + cuandoTxt(f) + "</span>" : "") + "</div>";
+}
+// Para "Próximos eventos": el primer día de cada periodo (o hoy si ya estamos dentro) y los días sueltos
+function proximosOf(n) {
+  var l = [], d = new Date(), h = hoy(), i, j, f, os;
+  for (i = 0; i < n; i++) {
+    f = iso(sumaDias(d, i)); os = oficialesDe(f);
+    for (j = 0; j < os.length; j++) if (os[j].primero || f === h) l.push({ of: os[j], f: f });
+  }
+  return l;
+}
+function pintarCalOf() {
+  $("calOf").innerHTML =
+    '<span class="tg e' + (calOfOn("e") ? " on" : "") + '" onclick="calOfPoner(\'e\')">🎒 <b>Calendario escolar</b> · A Coruña</span>' +
+    '<span class="tg l' + (calOfOn("l") ? " on" : "") + '" onclick="calOfPoner(\'l\')">🎉 <b>Calendario laboral</b> · festivos</span>';
+}
+// Línea para los avisos de Telegram, o "" si ese día no tiene nada que contar
+function avisoOfTxt(f, cuando) {
+  var os = oficialesDe(f), t = [], i, o, fe = festivoDe(f), sc = sinCole(f);
+  if (fe) t.push("🎉 " + cuando + " es festivo: " + fe.t + (sc && sc.desde === sc.hasta ? " (no hay cole)" : ""));
+  for (i = 0; i < os.length; i++) {
+    o = os[i];
+    if (o.tipo === "m") t.push("🎒 " + cuando + ": " + o.t + (o.s ? " (" + o.s.charAt(0).toLowerCase() + o.s.substr(1) + ")" : ""));
+    else if (o.tipo === "e" && !(fe && o.desde === o.hasta) && (o.primero || cuando === "Hoy"))
+      t.push(emojiOf(o) + " " + cuando + " no hay cole: " + o.t + (o.desde !== o.hasta ? " (hasta el " + fechaDe(o.hasta).getDate() + " de " + MESES[fechaDe(o.hasta).getMonth()] + ")" : ""));
+  }
+  return t.join("\n");
 }
 // Deslizar el dedo para cambiar de mes
 (function () {
@@ -2209,8 +2339,9 @@ function avisoEventos() {
   S.avisoEv = hoy(); guardar();
   var man = iso(sumaDias(d, 1)), l = eventosDe(man), txt = [], i, cumple = false;
   l = l.filter(function (e) { return e.aviso !== 0; });
-  var dbs = deberesPendientes(man);
-  if (!l.length && !dbs.length) return;
+  var dbs = deberesPendientes(man), ofm = avisoOfTxt(man, "Mañana");
+  if (!l.length && !dbs.length && !ofm) return;
+  if (ofm) { txt.push(ofm); if (l.length) txt.push(""); }
   for (i = 0; i < l.length; i++) { txt.push(lineaEvento(l[i], man)); if (l[i].nota) txt.push("   📝 " + l[i].nota); if (l[i].cat === "cumple") cumple = true; }
   if (dbs.length) {
     if (l.length) txt.push("");
@@ -2218,7 +2349,7 @@ function avisoEventos() {
     for (i = 0; i < dbs.length; i++) txt.push("• " + lineaDeber(dbs[i]));
   }
   txt.push("", cumple ? "🎂 ¡Mañana hay cumple! Nena ya está nerviosa 🐾" : dbs.length ? "Nena vigila que la mochila quede lista 🎒🐾" : "Nena os lo recuerda para que no se escape nada 🐾");
-  encolar("📅 Mañana, " + fechaBonita(man) + (l.length ? " · " + l.length + (l.length === 1 ? " evento" : " eventos") : "") +
+  encolar("📅 Mañana, " + fechaBonita(man) + (ofm && !l.length && !dbs.length ? (festivoDe(man) ? " · festivo" : " · cole") : "") + (l.length ? " · " + l.length + (l.length === 1 ? " evento" : " eventos") : "") +
     (dbs.length ? " · " + dbs.length + " de deberes" : ""), txt.join("\n"), ["calendar"], accionesDeber(dbs));
 }
 
@@ -2231,6 +2362,12 @@ function icsTexto() {
   var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Casa Nena//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
            "X-WR-CALNAME:Casa 🐾", "X-WR-TIMEZONE:Europe/Madrid", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
   var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), i, e, fin, p;
+  for (i = 0; i < CAL_OF.length; i++) {
+    e = CAL_OF[i]; if (!calOfOn(e.tipo === "l" ? "l" : "e")) continue;
+    L.push("BEGIN:VEVENT", "UID:of" + e.tipo + e.f + "@casa-nena", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + icsFecha(e.f),
+           "DTEND;VALUE=DATE:" + icsFecha(iso(sumaDias(fechaDe(e.hasta || e.f), 1))),
+           "SUMMARY:" + icsEsc(emojiOf(e) + " " + e.t), "DESCRIPTION:" + icsEsc(e.s || ""), "TRANSP:TRANSPARENT", "END:VEVENT");
+  }
   for (i = 0; i < S.deberes.length; i++) {
     e = S.deberes[i]; if (e.hecho) continue;
     L.push("BEGIN:VEVENT", "UID:deb" + e.id + "@casa-nena", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + icsFecha(e.f),

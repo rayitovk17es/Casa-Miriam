@@ -25,6 +25,10 @@ pueden convivir en el mismo dispositivo.
   tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
 - **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
   19:00 de los eventos de mañana.
+- **Calendarios oficiales de A Coruña**: botones 🎒 Escolar y 🎉 Festivos encima del mes (también en Ajustes y en
+  el iPhone). Vacaciones y días sin cole del curso 2026/27 (Xunta) y festivos laborales de 2027 (Galicia + locales de
+  A Coruña). Salen en Próximos eventos, en los avisos de Telegram ("Mañana no hay cole", "Mañana vuelve el cole",
+  "Mañana es festivo") y en el calendario suscrito del iPhone.
 - **Web del iPhone** (Añadir a pantalla de inicio): lo mismo que la tablet — inicio, calendario del mes,
   deberes, tareas, compra por secciones con "Revisa si queda" y "Compradas antes", cómo vamos — y con el
   botón **+** se añaden y editan eventos (tipo, quién, hora, repetir, nota, aviso), deberes y tareas.

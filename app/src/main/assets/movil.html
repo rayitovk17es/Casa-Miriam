@@ -70,7 +70,7 @@
   .calCab { display:flex; align-items:center; gap:8px; margin:6px 4px 8px 4px; }
   .calCab .t { flex:1; font-size:22px; color:var(--cafe); }
   .calCab button { border:none; background:#efe1cf; border-radius:18px; min-width:38px; height:38px; font-size:20px; color:var(--cafe); padding:0 12px; }
-  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+  .cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
   .cal .cs { text-align:center; font-size:11px; color:var(--tenue); text-transform:uppercase; padding-bottom:2px; }
   .cal .d { background:var(--tarjeta); border-radius:10px; min-height:52px; padding:4px 2px 3px 2px; text-align:center; position:relative; }
   .cal .d.fuera2 { opacity:.4; } .cal .d.finde { background:#f9eee0; }
@@ -80,6 +80,19 @@
   .cal .d .ics { display:flex; flex-wrap:wrap; justify-content:center; gap:1px; margin-top:2px; }
   .cal .d .ics svg { width:15px; height:15px; }
   .cal .d .mas { font-size:10px; color:var(--tenue); }
+  .cal .d.sinCole { background:repeating-linear-gradient(135deg, #fbefd2 0 6px, #f8e6bd 6px 8px); }
+  .cal .d.fest .nu { color:#c2452d; font-weight:700; }
+  .cal .d.hoy.fest .nu { color:#fff; background:#c2452d; }
+  .cal .d .of { font-size:9px; line-height:1.1; color:#8a5a12; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cal .d .of.l { color:#c2452d; }
+  .calOf { display:flex; gap:6px; margin:0 2px 8px 2px; }
+  .calOf button { flex:1; border:2px solid #e3ccae; background:var(--tarjeta); border-radius:14px; padding:8px 6px; font-size:13.5px; color:var(--suave); }
+  .calOf button.on.e { background:repeating-linear-gradient(135deg, #fbefd2 0 6px, #f8e6bd 6px 8px); border-color:#d9a441; color:var(--choco); font-weight:600; }
+  .calOf button.on.l { background:#f8e0d8; border-color:#c2452d; color:#8a2f1d; font-weight:600; }
+  .ofic { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; margin:6px 0; font-size:16.5px; }
+  .ofic.e { background:repeating-linear-gradient(135deg, #fbefd2 0 6px, #f8e6bd 6px 8px); color:#6a4510; }
+  .ofic.l { background:#f8e0d8; color:#8a2f1d; }
+  .ofic .su { font-size:13px; opacity:.85; margin-top:1px; }
   /* Barra de pestañas */
   nav { position:fixed; left:0; right:0; bottom:0; background:rgba(255,250,243,.95); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
     border-top:1px solid #eadccb; display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom)) 4px; z-index:10; }
@@ -304,6 +317,25 @@ function filaDeber(d) {
     (d.hecho ? "" : '<span class="cu' + (n <= 1 ? " ya" : "") + '">' + (n < 0 ? "atrasado" : cuando(d.f)) + "</span>") + "</div>";
 }
 
+// ---------- Calendarios oficiales (escolar y laboral de A Coruña; los datos vienen de la tablet) ----------
+function ofOn(tipo) { return E.calOfOn ? E.calOfOn[tipo === "l" ? "l" : "e"] : false; }
+function oficialesDe(f) {
+  var l = [], i, o, L = E.calOf || [];
+  for (i = 0; i < L.length; i++) {
+    o = L[i]; if (!ofOn(o.tipo)) continue;
+    if (f === o.f || (o.hasta && f > o.f && f <= o.hasta)) l.push({ tipo: o.tipo, t: o.t, s: o.s || "", primero: f === o.f, desde: o.f, hasta: o.hasta || o.f });
+  }
+  return l;
+}
+function emojiOf(o) { return o.tipo === "l" ? "🎉" : o.tipo === "m" ? "🎒" : /navidad/i.test(o.t) ? "🎄" : /carnaval/i.test(o.t) ? "🎭" : /semana santa/i.test(o.t) ? "🌷" : "🏠"; }
+function filaOf(o, f) {
+  var a = fechaDe(o.desde), b = fechaDe(o.hasta), r = o.desde === o.hasta ? "" : "Del " + a.getDate() + (a.getMonth() !== b.getMonth() ? " de " + MESES[a.getMonth()] : "") + " al " + b.getDate() + " de " + MESES[b.getMonth()] + " · ";
+  var n = f ? entre(hoy(), f) : 0;
+  return '<div class="ofic ' + (o.tipo === "l" ? "l" : "e") + '"><span style="font-size:22px">' + emojiOf(o) + '</span><div style="flex:1;min-width:0"><div>' + esc(o.t) +
+    '</div><div class="su">' + esc(r + o.s) + "</div></div>" + (f ? '<span class="cu' + (n <= 1 ? " ya" : "") + '">' + cuando(f) + "</span>" : "") + "</div>";
+}
+function calOf(cual) { E.calOfOn[cual] = !E.calOfOn[cual]; pintar(); accion({ tipo: "calOficial", cual: cual }); }
+
 // ---------- Pintar ----------
 function pintar() {
   if (!E) return;
@@ -317,9 +349,14 @@ function pintar() {
 }
 function pintarInicio() {
   var h = "", i, l = [], d = new Date(), f, evs, j;
-  for (i = 0; i < 45 && l.length < 8; i++) { f = iso(suma(d, i)); evs = eventosDe(f); for (j = 0; j < evs.length; j++) l.push({ ev: evs[j], f: f }); }
+  var os, hh0 = hoy();
+  for (i = 0; i < 45 && l.length < 8; i++) {
+    f = iso(suma(d, i)); os = oficialesDe(f);
+    for (j = 0; j < os.length; j++) if (os[j].primero || f === hh0) l.push({ of: os[j], f: f });
+    evs = eventosDe(f); for (j = 0; j < evs.length; j++) l.push({ ev: evs[j], f: f });
+  }
   h += '<h2>Próximos eventos <span class="ir" onclick="ver(\'vCal\')">Calendario ›</span></h2><div class="tarj">';
-  for (i = 0; i < l.length && i < 8; i++) h += filaEv(l[i].ev, l[i].f);
+  for (i = 0; i < l.length && i < 8; i++) h += l[i].of ? filaOf(l[i].of, l[i].f) : filaEv(l[i].ev, l[i].f);
   h += (l.length ? "" : '<div class="vacio"><img src="/nena.webp" alt="">Nada apuntado. ¡Toca + para añadir!</div>') + "</div>";
   var man = iso(suma(d, 1)), dl = E.debRaw.filter(function (x) { return !x.hecho && x.f <= man; }).sort(function (a, b) { return a.f < b.f ? -1 : 1; });
   h += '<h2>Deberes para hoy y mañana <span class="ir" onclick="ver(\'vDeberes\')">Todos ›</span></h2><div class="tarj">' +
@@ -338,13 +375,19 @@ function pintarCal() {
   if (calA === null) { var n = new Date(); calA = n.getFullYear(); calM = n.getMonth(); calSel = hoy(); }
   var p1 = new Date(calA, calM, 1), hueco = (p1.getDay() + 6) % 7, ult = new Date(calA, calM + 1, 0).getDate(), filas = Math.ceil((hueco + ult) / 7);
   var ini = suma(p1, -hueco), h = '<div class="calCab"><div class="t">' + MESES[calM].charAt(0).toUpperCase() + MESES[calM].substr(1) + " " + calA + "</div>" +
-    '<button onclick="calHoy()" style="font-size:14px">Hoy</button><button onclick="calMover(-1)">‹</button><button onclick="calMover(1)">›</button></div><div class="cal">';
+    '<button onclick="calHoy()" style="font-size:14px">Hoy</button><button onclick="calMover(-1)">‹</button><button onclick="calMover(1)">›</button></div>' +
+    '<div class="calOf"><button class="e' + (ofOn("e") ? " on" : "") + '" onclick="calOf(\'e\')">🎒 Escolar</button><button class="l' + (ofOn("l") ? " on" : "") + '" onclick="calOf(\'l\')">🎉 Festivos</button></div><div class="cal">';
   ["L", "M", "X", "J", "V", "S", "D"].forEach(function (x) { h += '<div class="cs">' + x + "</div>"; });
   var k, d, f, evs, dbs, t, i, hh = hoy();
   for (k = 0; k < filas * 7; k++) {
     d = suma(ini, k); f = iso(d); evs = eventosDe(f); dbs = deberesDe(f).filter(function (x) { return !x.hecho; });
+    var os2 = oficialesDe(f), fe = null, sc = null, mk = null, z;
+    for (z = 0; z < os2.length; z++) { if (os2[z].tipo === "l") fe = os2[z]; else if (os2[z].tipo === "e") sc = os2[z]; else mk = os2[z]; }
+    if (k % 7 >= 5) sc = null;
     t = '<div class="d' + (d.getMonth() !== calM ? " fuera2" : "") + (k % 7 >= 5 ? " finde" : "") + (f === hh ? " hoy" : "") + (f === calSel ? " sel" : "") +
-      '" onclick="calElegir(\'' + f + '\')"><span class="nu">' + d.getDate() + '</span><div class="ics">';
+      (sc ? " sinCole" : "") + (fe ? " fest" : "") + '" onclick="calElegir(\'' + f + '\')"><span class="nu">' + d.getDate() + "</span>" +
+      (fe ? '<div class="of l">' + esc(fe.t) + "</div>" : sc && (sc.primero || k % 7 === 0) ? '<div class="of">' + esc(sc.t.replace(/^Vacaciones de /, "")) + "</div>" : mk ? '<div class="of">🎒 ' + esc(mk.t) + "</div>" : "") +
+      '<div class="ics">';
     for (i = 0; i < evs.length && i < 3; i++) t += icCat(evs[i].cat).replace('class="ic ', 'class="ic s ');
     for (i = 0; i < dbs.length && i + evs.length < 3; i++) t += icTipo(dbs[i].tipo, "s");
     t += "</div>" + (evs.length + dbs.length > 3 ? '<div class="mas">+' + (evs.length + dbs.length - 3) + "</div>" : "") + "</div>";
@@ -352,9 +395,10 @@ function pintarCal() {
   }
   h += "</div>";
   var ds = fechaDe(calSel), le = eventosDe(calSel), ld = deberesDe(calSel);
-  h += "<h2>" + DIAS[ds.getDay()] + ", " + ds.getDate() + " de " + MESES[ds.getMonth()] + "</h2><div class=\"tarj\">" +
+  var lo = oficialesDe(calSel).filter(function (o) { return o.tipo !== "e" || ds.getDay() % 6; });
+  h += "<h2>" + DIAS[ds.getDay()] + ", " + ds.getDate() + " de " + MESES[ds.getMonth()] + "</h2>" + lo.map(function (o) { return filaOf(o); }).join("") + "<div class=\"tarj\">" +
     le.map(function (e) { return filaEv(e, calSel); }).join("") + ld.map(filaDeber).join("") +
-    (le.length || ld.length ? "" : '<div class="vacio">Nada apuntado este día</div>') + "</div>" +
+    (le.length || ld.length ? "" : '<div class="vacio">' + (lo.length ? "Ningún plan apuntado" : "Nada apuntado este día") + "</div>") + "</div>" +
     '<button class="btn ancho" onclick="formEvento(0, calSel)">+ Añadir evento este día</button>';
   $("vCal").innerHTML = h;
 }
