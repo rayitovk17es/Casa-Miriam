@@ -1686,33 +1686,52 @@ function casaApi(ruta, pin, cuerpo) {
         case "aplazar": aplazarId(id, origen); break;
         case "asignar": asignarId(id, b.quien, origen); break;
         case "descartar": descartarId(id, origen); break;
-        case "tarea": anadirTarea(String(b.txt || ""), origen); break;
+        case "tarea":
+          anadirTarea(String(b.txt || ""), origen);
+          if (b.quien) { var ut = S.tareas[S.tareas.length - 1]; if (ut && ut.txt.toLowerCase() === trim(String(b.txt)).toLowerCase()) { asignarId(ut.id, b.quien, origen); } }
+          break;
         case "compra": anadirCompra(String(b.txt || ""), origen); break;
         case "comprado": quitar("compra", id, origen); break;
         case "enviarLista": enviarLista(); break;
         case "deber_hecho": marcarDeber(id, origen); break;
-        case "deber":
-          var dt0 = trim(String(b.txt || "")), df0 = String(b.f || ""), dq0 = +b.quien;
-          if (dt0 && /^\d{4}-\d{2}-\d{2}$/.test(df0) && CONFIG.familia[dq0]) {
-            S.deberes.push({ id: S.sig++, t: dt0.charAt(0).toUpperCase() + dt0.substr(1), quien: dq0, f: df0, tipo: b.tipo || "deberes", nota: "", hecho: 0 });
-            cambio("📚 Nuevo: " + dt0 + " · " + nombreFam(dq0) + " · para el " + fechaBonita(df0) + " (" + origen + ")");
-          }
+        case "deber": guardarDeberApi(b, origen); break;
+        case "evento": guardarEventoApi(b, origen); break;
+        case "evento_borrar":
+          for (var eb = 0; eb < S.eventos.length; eb++) if (S.eventos[eb].id === id) { var evb = S.eventos.splice(eb, 1)[0]; cambio("🗑 Evento quitado: " + evb.t + " (" + origen + ")"); break; }
           break;
-        case "evento":
-          var tt = trim(String(b.txt || "")), ff = String(b.f || ""), hh2 = String(b.h || "");
-          if (tt && /^\d{4}-\d{2}-\d{2}$/.test(ff)) {
-            tt = tt.charAt(0).toUpperCase() + tt.substr(1);
-            var cc = adivinaCat(tt) || "otro";
-            S.eventos.push({ id: S.sig++, t: tt, f: ff, h: /^\d{2}:\d{2}$/.test(hh2) ? hh2 : "", cat: cc, quien: [], rep: cc === "cumple" ? "anual" : "", nota: "", aviso: 1 });
-            cambio("📅 Nuevo: " + emojiCat(cc) + " " + tt + " · " + fechaBonita(ff) + (hh2 ? " " + hh2 : "") + " (" + origen + ")");
-          }
+        case "deber_borrar":
+          for (var db2 = 0; db2 < S.deberes.length; db2++) if (S.deberes[db2].id === id) { var dbb = S.deberes.splice(db2, 1)[0]; cambio("🗑 Quitado: " + dbb.t + " (" + origen + ")"); break; }
           break;
+        case "deber_deshacer": desmarcarDeber(id); break;
+        case "queda": quedaTodavia(String(b.k || "")); break;
       }
     }
     return estadoParaMovil();
   } catch (e) {
     return { error: "interno", detalle: String(e) };
   }
+}
+// Crear o editar un evento desde el móvil (mismos campos que en la tablet)
+function guardarEventoApi(b, origen) {
+  var t = trim(String(b.t || b.txt || "")), f = String(b.f || ""), h = String(b.h || ""), e, i, nuevo;
+  if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(f)) return;
+  var cat = b.cat && datoCat(b.cat)[0] === b.cat ? b.cat : (adivinaCat(t) || "otro");
+  var quien = []; if (b.quien && b.quien.length) for (i = 0; i < b.quien.length; i++) if (CONFIG.familia[+b.quien[i]]) quien.push(+b.quien[i]);
+  e = b.id ? buscarEvento(+b.id) : null; nuevo = !e;
+  if (nuevo) { e = { id: S.sig++ }; S.eventos.push(e); }
+  e.t = t.charAt(0).toUpperCase() + t.substr(1); e.f = f; e.h = /^\d{2}:\d{2}$/.test(h) ? h : ""; e.cat = cat; e.quien = quien;
+  e.rep = b.rep === "anual" || b.rep === "semanal" ? b.rep : (nuevo && cat === "cumple" && b.rep == null ? "anual" : ""); e.nota = String(b.nota || "");
+  e.aviso = b.aviso === 0 ? 0 : 1;
+  if (e.cat === "cumple" && b.nace) e.nace = +b.nace;
+  cambio((nuevo ? "📅 Nuevo: " : "✏ Cambiado: ") + emojiCat(e.cat) + " " + e.t + " · " + fechaBonita(e.f) + (e.h ? " " + e.h : "") + " (" + origen + ")");
+}
+function guardarDeberApi(b, origen) {
+  var t = trim(String(b.t || b.txt || "")), f = String(b.f || ""), q = +b.quien, d, nuevo;
+  if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(f) || !CONFIG.familia[q]) return;
+  d = b.id ? buscarDeber(+b.id) : null; nuevo = !d;
+  if (nuevo) { d = { id: S.sig++, hecho: 0 }; S.deberes.push(d); }
+  d.t = t.charAt(0).toUpperCase() + t.substr(1); d.f = f; d.quien = q; d.tipo = datoTipoD(b.tipoDeber || d.tipo || "deberes")[0]; d.nota = String(b.nota || "");
+  cambio((nuevo ? "📚 Nuevo: " : "✏ Cambiado: ") + datoTipoD(d.tipo)[2] + " " + d.t + " · " + nombreFam(q) + " · para el " + fechaBonita(f) + " (" + origen + ")");
 }
 function estadoParaMovil() {
   var h = hoy(), man = iso(sumaDias(new Date(), 1)), d = new Date(), tareas = [], manana = [], i, t;
@@ -1740,6 +1759,13 @@ function estadoParaMovil() {
                frase: fraseNena(sem).replace(/&amp;/g, "&"), ultimas: ult },
     cuidados: cui,
     ninios: niniosIdx().map(function (i) { return { i: i, n: nombreFam(i), c: CONFIG.familia[i].c }; }),
+    familia: CONFIG.familia, cats: CATS, tiposD: TIPOS_D.map(function (x) { return [x[0], x[1], x[2], x[3]]; }),
+    evRaw: S.eventos.map(function (e) { return { id: e.id, t: e.t, f: e.f, h: e.h || "", cat: e.cat, quien: e.quien || [], rep: e.rep || "", nota: e.nota || "", aviso: e.aviso === 0 ? 0 : 1, nace: e.nace || 0 }; }),
+    debRaw: S.deberes.map(function (x) { return { id: x.id, t: x.t, f: x.f, quien: x.quien, tipo: x.tipo, nota: x.nota || "", hecho: x.hecho ? 1 : 0, hechoF: x.hechoF || "" }; }),
+    revisar: porRevisar().map(function (x) { return { n: x.n, k: x.k, desde: x.desde, emoji: seccionDe(x.n)[2] }; }),
+    compradas: (function () { var l = [], k; for (k in S.comprado) if (S.comprado.hasOwnProperty(k)) l.push(S.comprado[k]); l.sort(function (a, b) { return b.c - a.c; });
+      return l.slice(0, 60).map(function (x) { return x.n; }).concat(CONFIG.compraRapida); })(),
+    compraSec: S.compra.map(function (c) { var sc = seccionDe(c.txt); return { id: c.id, txt: c.txt, sec: sc[0], secN: sc[1], emoji: sc[2] }; }),
     deberes: deberesPendientes().map(function (x) {
       return { id: x.id, t: x.t, emoji: datoTipoD(x.tipo)[2], quien: nombreFam(x.quien), c: CONFIG.familia[x.quien] ? CONFIG.familia[x.quien].c : "",
                fecha: fechaBonita(x.f), cuando: x.f < hoy() ? "atrasado" : cuandoTxt(x.f), tarde: x.f < hoy() ? 1 : 0 };

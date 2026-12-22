@@ -186,6 +186,10 @@ class ServidorCasa {
                     archivo = "nena.webp";
                     tipo = "image/webp";
                     break;
+                case "/iconos.svg":
+                    archivo = "iconos.svg";
+                    tipo = "image/svg+xml";
+                    break;
                 case "/suscribir":
                     archivo = "suscribir.html";
                     tipo = "text/html; charset=utf-8";

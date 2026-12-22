@@ -25,6 +25,9 @@ pueden convivir en el mismo dispositivo.
   tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
 - **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
   19:00 de los eventos de mañana.
+- **Web del iPhone** (Añadir a pantalla de inicio): lo mismo que la tablet — inicio, calendario del mes,
+  deberes, tareas, compra por secciones con "Revisa si queda" y "Compradas antes", cómo vamos — y con el
+  botón **+** se añaden y editan eventos (tipo, quién, hora, repetir, nota, aviso), deberes y tareas.
 - **Móviles** (botón de la barra): QR de la web para el iPhone (PIN `1001`), QR para suscribir el
   calendario en el Calendario del iPhone y QR del grupo de Telegram.
 - **Tiempo** del sitio donde está la tablet (ubicación por wifi/GPS; si no, A Coruña).

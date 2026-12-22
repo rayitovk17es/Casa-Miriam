@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<!-- Panel de casa para el móvil. Lo sirve la app de la tablet en la wifi de casa (http://IP:8080).
-     Todos los datos viven en la tablet: esta página solo los muestra y le pide cambios. -->
+<!-- Casa en el iPhone. La sirve la app de la tablet en la wifi de casa (http://IP:8080).
+     Todos los datos viven en la tablet: esta página los muestra y le pide los cambios. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,101 +14,141 @@
 <link rel="manifest" href="/manifest.json">
 <title>Casa</title>
 <style>
-  :root { --cafe:#a86b3c; --cafeO:#8a5a2e; --texto:#4a3524; --suave:#a98c6c; --fondo:#f1e3cf; --tarjeta:#fff; --crema:#faf3e9;
-          --p0:#a86b3c; --p1:#009a8e; --rojo:#c2573a; }
+  :root { --choco:#4a2512; --cafe:#7c4225; --caramelo:#aa643d; --suave:#8f6a4c; --tenue:#b89a7c; --fondo:#f1e3cf; --tarjeta:#fffaf3;
+          --crema:#fdf6ec; --rojo:#c2452d; --verde:#00897b; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; background:var(--fondo); color:var(--texto);
+  html, body { margin:0; background:var(--fondo); color:var(--choco);
     font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, sans-serif; -webkit-text-size-adjust:100%; }
-  body { padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)) 0; min-height:100vh; }
-  button, input { font:inherit; color:inherit; }
-  header { padding:14px 18px 6px 18px; display:flex; align-items:center; gap:12px; }
+  body { padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom)) 0; min-height:100vh; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  svg.ic { width:36px; height:36px; flex:0 0 auto; } svg.ic.s { width:22px; height:22px; } svg.ic.m { width:30px; height:30px; }
+  header { padding:12px 16px 4px 16px; display:flex; align-items:center; gap:12px; }
   header .tit { flex:1; }
-  header h1 { margin:0; font-size:28px; font-weight:700; color:var(--cafeO); letter-spacing:-.5px; }
+  header h1 { margin:0; font-size:28px; font-weight:700; color:var(--cafe); letter-spacing:-.5px; display:flex; align-items:center; gap:8px; }
+  header h1 img { width:34px; height:34px; border-radius:17px; object-fit:cover; object-position:top; }
   header .fecha { font-size:15px; color:var(--suave); margin-top:2px; }
   .yo { border:none; background:var(--tarjeta); border-radius:20px; padding:8px 12px; font-size:15px; font-weight:600;
-    box-shadow:0 2px 8px rgba(124,86,48,.12); display:flex; align-items:center; gap:6px; }
-  .punto { display:inline-block; width:10px; height:10px; border-radius:5px; }
-  .tiempo { margin:6px 18px 4px 18px; font-size:16px; color:#6b5440; }
-  .lluvia { margin:8px 18px 0 18px; font-size:15px; color:#2f6f8f; background:#eaf3f7; border-radius:12px; padding:10px 12px; }
-  .vista { display:none; padding:6px 14px 20px 14px; } .vista.on { display:block; }
-  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.6px; color:var(--cafe); margin:18px 6px 8px 6px; font-weight:700; }
-  h2 .n { color:#c4a885; font-weight:500; }
-  .anadir { display:flex; gap:8px; margin:10px 0 4px 0; }
-  .anadir input { flex:1; min-width:0; width:100%; border:2px solid #e0d0b8; background:var(--tarjeta); border-radius:14px; padding:12px 14px; font-size:17px; outline:none; }
+    box-shadow:0 2px 8px rgba(90,46,23,.12); display:flex; align-items:center; gap:6px; }
+  .punto { display:inline-block; width:10px; height:10px; border-radius:5px; flex:0 0 auto; }
+  .tiempo { margin:4px 16px 2px 16px; font-size:16px; color:#6f5139; }
+  .lluvia { margin:8px 16px 0 16px; font-size:15px; color:#245f7a; background:#e7f1f5; border-radius:12px; padding:10px 12px; }
+  .vista { display:none; padding:4px 12px 20px 12px; } .vista.on { display:block; }
+  h2 { font-size:13.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--caramelo); margin:18px 6px 8px 6px; font-weight:700; display:flex; align-items:center; }
+  h2 .n { color:var(--tenue); font-weight:500; margin-left:6px; }
+  h2 .ir { margin-left:auto; text-transform:none; letter-spacing:0; font-weight:600; color:var(--cafe); background:#f6eadb; padding:5px 10px; border-radius:12px; font-size:13px; }
+  .tarj { background:var(--tarjeta); border-radius:18px; padding:12px 14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(90,46,23,.07); }
+  .fila { display:flex; align-items:center; gap:12px; padding:10px 2px; border-top:1px solid #f3e7d8; }
+  .fila:first-child { border-top:none; }
+  .fila .tx { flex:1; min-width:0; } .fila .ti { font-size:17px; line-height:1.25; } .fila .su { font-size:13.5px; color:var(--suave); margin-top:2px; line-height:1.4; }
+  .fila .cu { font-size:13px; color:var(--cafe); background:#f3e2cd; border-radius:11px; padding:4px 9px; white-space:nowrap; }
+  .fila .cu.ya { background:var(--caramelo); color:#fff; } .fila.tarde .cu { background:var(--rojo); color:#fff; }
+  .fila.tarde .ti { color:var(--rojo); }
+  .chk { flex:0 0 28px; height:28px; border:2.5px solid #d4b693; border-radius:15px; }
+  .fila.tarde .chk { border-color:var(--rojo); }
+  .chk.on { background:var(--verde); border-color:var(--verde); color:#fff; text-align:center; line-height:23px; font-size:16px; }
+  .fuera { opacity:0; transform:translateX(30px); transition:all .25s; }
+  .vacio { text-align:center; color:var(--tenue); padding:18px 10px; font-size:15.5px; }
+  .vacio img { width:90px; display:block; margin:0 auto 6px auto; }
+  .anadir { display:flex; gap:8px; margin:8px 0; }
+  .anadir input { flex:1; min-width:0; border:2px solid #e3ccae; background:var(--tarjeta); border-radius:14px; padding:12px 14px; font-size:17px; outline:none; }
   .anadir input:focus { border-color:var(--cafe); }
-  .anadir button { flex:0 0 auto; }
-  .anadir button, .btn { border:none; background:var(--cafe); color:#fff; border-radius:14px; padding:12px 16px; font-size:16px; font-weight:600; }
-  .item { display:flex; align-items:center; gap:12px; background:var(--tarjeta); border-radius:16px; padding:14px 14px; margin-bottom:8px;
-    box-shadow:0 2px 8px rgba(124,86,48,.08); font-size:17px; line-height:1.25; transition:opacity .25s, transform .25s; }
-  .item:active { transform:scale(.985); }
-  .item .chk { flex:0 0 26px; height:26px; border:2px solid #cdb299; border-radius:14px; }
-  .item .txt { flex:1; min-width:0; }
-  .item .sub { display:block; font-size:13px; color:var(--suave); margin-top:3px; }
-  .item.tarde { background:#fbe7de; } .item.tarde .chk { border-color:var(--rojo); }
-  .item.tarde .sub b { color:var(--rojo); font-weight:600; }
-  .item.fuera { opacity:0; transform:translateX(30px); }
-  .chipQ { display:inline-flex; align-items:center; gap:4px; }
-  .vacio { text-align:center; color:var(--suave); padding:22px 10px; font-size:16px; }
-  .vacio img { width:110px; display:block; margin:0 auto 8px auto; }
-  .chips { margin:6px -3px 4px -3px; }
-  .chip { display:inline-block; border:none; margin:3px; padding:8px 13px; border-radius:18px; background:#f1e6d6; color:#5a4531; font-size:15px; }
-  .chip:active { background:var(--cafe); color:#fff; }
-  .secundario { display:block; width:100%; margin-top:12px; background:transparent; color:var(--cafe); border:2px dashed #d8c3a8; border-radius:14px; padding:12px; font-size:16px; }
-  /* Resumen */
-  .tar { background:var(--tarjeta); border-radius:18px; padding:14px 16px; margin-bottom:10px; box-shadow:0 2px 8px rgba(124,86,48,.08); }
-  .tar h3 { margin:0 0 8px 0; font-size:13px; text-transform:uppercase; letter-spacing:.5px; color:var(--cafe); }
-  .lola { display:flex; align-items:center; gap:12px; } .lola img { width:64px; } .lola div { font-size:16px; line-height:1.35; }
-  .cifras { display:flex; justify-content:space-between; font-size:15px; }
-  .cifras b { display:block; font-size:28px; font-weight:500; }
-  .reparto { display:flex; height:14px; margin:8px 0 4px 0; gap:2px; }
-  .reparto div { height:14px; } .reparto div:first-child { border-radius:4px 0 0 4px; } .reparto div:last-child { border-radius:0 4px 4px 0; }
-  .reparto div:only-child { border-radius:4px; }
-  .nota { font-size:13px; color:var(--suave); }
-  .dos { display:flex; gap:10px; } .dos .tar { flex:1; }
-  .grande { font-size:34px; font-weight:500; }
-  .filas div { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid #f3eadf; font-size:15px; }
-  .filas div:first-child { border-top:none; } .filas .c { color:var(--suave); white-space:nowrap; }
+  .btn { border:none; background:var(--cafe); color:#fff; border-radius:14px; padding:12px 16px; font-size:16px; font-weight:600; flex:0 0 auto; }
+  .btn.sec { background:#efe1cf; color:var(--choco); }
+  .btn.ancho { display:block; width:100%; margin-top:8px; }
+  .chips { margin:4px -3px; }
+  .chip { display:inline-flex; align-items:center; gap:5px; border:none; margin:3px; padding:8px 12px; border-radius:18px; background:#f3e6d4; color:var(--choco); font-size:15px; }
+  .chip.on { background:var(--cafe); color:#fff; }
+  .grupo { font-size:12.5px; color:var(--tenue); text-transform:uppercase; letter-spacing:.8px; margin:12px 4px 2px 4px; }
+  .revisa { background:#fbeedd; border:2px solid #f0d9bb; border-radius:16px; padding:8px 12px; margin:8px 0; }
+  .revisa h4 { margin:2px 0 4px 0; color:var(--cafe); font-size:15px; }
+  .rv { display:flex; align-items:center; gap:6px; padding:7px 0; border-top:1px solid #f0dfc8; }
+  .rv:first-of-type { border-top:none; }
+  .rv .nm { flex:1; font-size:16px; } .rv .nm small { display:block; color:var(--tenue); font-size:12.5px; }
+  .rv button { border:none; border-radius:11px; padding:8px 10px; font-size:14px; background:#efe1cf; }
+  .rv button.si { background:var(--cafe); color:#fff; }
+  /* Calendario */
+  .calCab { display:flex; align-items:center; gap:8px; margin:6px 4px 8px 4px; }
+  .calCab .t { flex:1; font-size:22px; color:var(--cafe); }
+  .calCab button { border:none; background:#efe1cf; border-radius:18px; min-width:38px; height:38px; font-size:20px; color:var(--cafe); padding:0 12px; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+  .cal .cs { text-align:center; font-size:11px; color:var(--tenue); text-transform:uppercase; padding-bottom:2px; }
+  .cal .d { background:var(--tarjeta); border-radius:10px; min-height:52px; padding:4px 2px 3px 2px; text-align:center; position:relative; }
+  .cal .d.fuera2 { opacity:.4; } .cal .d.finde { background:#f9eee0; }
+  .cal .d .nu { font-size:14px; color:var(--suave); }
+  .cal .d.hoy .nu { background:var(--caramelo); color:#fff; border-radius:9px; padding:0 6px; }
+  .cal .d.sel { box-shadow:inset 0 0 0 2.5px var(--cafe); }
+  .cal .d .ics { display:flex; flex-wrap:wrap; justify-content:center; gap:1px; margin-top:2px; }
+  .cal .d .ics svg { width:15px; height:15px; }
+  .cal .d .mas { font-size:10px; color:var(--tenue); }
   /* Barra de pestañas */
-  nav { position:fixed; left:0; right:0; bottom:0; background:rgba(255,253,250,.94); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
-    border-top:1px solid #eadccb; display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom)) 6px; z-index:10; }
-  nav button { flex:1; border:none; background:none; padding:6px 0; font-size:11px; color:var(--suave); display:flex; flex-direction:column; align-items:center; gap:2px; }
-  nav button .i { font-size:22px; line-height:26px; filter:grayscale(1); opacity:.6; }
-  nav button.on { color:var(--cafe); font-weight:600; } nav button.on .i { filter:none; opacity:1; }
-  nav .badge { font-size:11px; }
-  /* Hoja de opciones */
-  #velo { position:fixed; inset:0; background:rgba(40,25,10,.38); opacity:0; pointer-events:none; transition:opacity .2s; z-index:20; }
+  nav { position:fixed; left:0; right:0; bottom:0; background:rgba(255,250,243,.95); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    border-top:1px solid #eadccb; display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom)) 4px; z-index:10; }
+  nav button { flex:1; border:none; background:none; padding:4px 0; font-size:10.5px; color:var(--tenue); display:flex; flex-direction:column; align-items:center; gap:2px; position:relative; }
+  nav button svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  nav button.on { color:var(--cafe); font-weight:600; }
+  nav .bd { position:absolute; top:0; left:55%; min-width:17px; padding:0 4px; border-radius:9px; background:var(--rojo); color:#fff; font-size:10.5px; line-height:17px; }
+  #mas { position:fixed; right:16px; bottom:calc(82px + env(safe-area-inset-bottom)); width:58px; height:58px; border-radius:29px; border:none; background:var(--cafe); color:#fff;
+    font-size:32px; line-height:56px; box-shadow:0 8px 20px rgba(124,66,37,.38); z-index:11; }
+  /* Hoja inferior */
+  #velo { position:fixed; inset:0; background:rgba(40,20,8,.4); opacity:0; pointer-events:none; transition:opacity .2s; z-index:20; }
   #velo.on { opacity:1; pointer-events:auto; }
-  #hoja { position:fixed; left:0; right:0; bottom:0; background:#fffdfa; border-radius:22px 22px 0 0; padding:10px 16px calc(16px + env(safe-area-inset-bottom)) 16px;
-    transform:translateY(105%); transition:transform .25s ease, visibility 0s .25s; visibility:hidden; z-index:21; }
+  #hoja { position:fixed; left:0; right:0; bottom:0; max-height:92vh; overflow-y:auto; background:#fffaf3; border-radius:22px 22px 0 0;
+    padding:10px 16px calc(18px + env(safe-area-inset-bottom)) 16px; transform:translateY(105%); visibility:hidden;
+    transition:transform .25s ease, visibility 0s .25s; z-index:21; -webkit-overflow-scrolling:touch; }
   #hoja.on { transform:none; visibility:visible; transition:transform .25s ease; }
-  #hoja .asa { width:40px; height:5px; border-radius:3px; background:#e0d0b8; margin:0 auto 12px auto; }
-  #hoja .titH { font-size:19px; font-weight:600; margin:0 4px 12px 4px; }
-  #hoja .op { display:block; width:100%; text-align:left; border:none; background:var(--crema); border-radius:14px; padding:15px 16px; margin-bottom:8px; font-size:17px; }
+  #hoja .asa { width:40px; height:5px; border-radius:3px; background:#e3ccae; margin:0 auto 10px auto; }
+  #hoja .titH { font-size:20px; font-weight:700; color:var(--cafe); margin:0 2px 10px 2px; display:flex; align-items:center; gap:10px; }
+  #hoja .op { display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:none; background:var(--crema); border-radius:14px; padding:14px 16px; margin-bottom:8px; font-size:17px; }
   #hoja .op.prin { background:var(--cafe); color:#fff; font-weight:600; }
-  #hoja .fila { display:flex; gap:8px; } #hoja .fila .op { text-align:center; font-size:15px; padding:13px 6px; }
-  #hoja .cancel { background:none; color:var(--suave); text-align:center; }
+  #hoja .op.peligro { background:#f6ddd5; color:var(--rojo); }
+  #hoja .fila3 { display:flex; gap:8px; } #hoja .fila3 .op { justify-content:center; font-size:15px; padding:12px 6px; }
+  .fe label { display:block; font-size:12.5px; color:var(--suave); margin:12px 2px 5px 2px; text-transform:uppercase; letter-spacing:.5px; }
+  .fe input[type=text], .fe input[type=date], .fe input[type=time], .fe textarea, .fe select { width:100%; font-size:17px; padding:11px 12px; border-radius:12px;
+    border:2px solid #e3ccae; background:#fdf6ec; color:var(--choco); }
+  .fe textarea { height:70px; resize:none; }
+  .fe .dos { display:flex; gap:8px; } .fe .dos > div { flex:1; }
+  .cats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .cat { border:2px solid transparent; background:var(--crema); border-radius:14px; padding:7px 2px 5px 2px; font-size:11px; color:var(--suave); text-align:center; }
+  .cat svg { width:32px; height:32px; display:block; margin:0 auto 2px auto; }
+  .cat.on { border-color:var(--caramelo); background:#f8e6d2; color:var(--choco); }
+  .acc { display:flex; gap:8px; margin-top:16px; } .acc .btn { flex:1; }
   /* Entrada */
   #entrada { display:none; padding:40px 24px; text-align:center; }
   #entrada img { width:150px; }
-  #entrada h1 { color:var(--cafeO); margin:10px 0 4px 0; }
-  #entrada p { color:#7a6148; margin:6px 0 18px 0; }
-  #pin { width:200px; text-align:center; font-size:30px; letter-spacing:10px; border:2px solid #e0d0b8; border-radius:14px; padding:12px; background:#fff; outline:none; }
-  .quien { display:flex; gap:10px; justify-content:center; margin:18px 0; }
-  .quien button { border:2px solid #e0d0b8; background:#fff; border-radius:14px; padding:14px 22px; font-size:18px; font-weight:600; }
+  #entrada h1 { color:var(--cafe); margin:10px 0 4px 0; }
+  #entrada p { color:#6f5139; margin:6px 0 18px 0; }
+  #pin { width:200px; text-align:center; font-size:30px; letter-spacing:10px; border:2px solid #e3ccae; border-radius:14px; padding:12px; background:#fff; outline:none; }
+  .quien { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:18px 0; }
+  .quien button { border:2px solid #e3ccae; background:#fff; border-radius:14px; padding:12px 18px; font-size:17px; font-weight:600; display:flex; align-items:center; gap:6px; }
   .quien button.on { border-color:var(--cafe); background:var(--cafe); color:#fff; }
   .error { color:var(--rojo); min-height:22px; margin-top:8px; font-size:15px; }
-  #aviso { display:none; margin:8px 14px 0 14px; background:#fbe7de; color:#8a3b25; border-radius:12px; padding:10px 12px; font-size:14px; }
-  #toast { position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:#4a3524; color:#fff;
+  #aviso { display:none; margin:8px 12px 0 12px; background:#fbe1d8; color:#8a3b25; border-radius:12px; padding:10px 12px; font-size:14px; }
+  #toast { position:fixed; left:50%; bottom:calc(150px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:var(--choco); color:#fff;
     padding:10px 16px; border-radius:20px; font-size:15px; opacity:0; transition:all .25s; pointer-events:none; z-index:30; white-space:nowrap; max-width:90%; overflow:hidden; text-overflow:ellipsis; }
   #toast.on { opacity:1; transform:translateX(-50%); }
+  /* Cómo vamos */
+  .cifras { display:flex; justify-content:space-between; font-size:15px; }
+  .cifras b { display:block; font-size:26px; font-weight:500; }
+  .reparto { display:flex; height:12px; margin:8px 0 4px 0; gap:2px; }
+  .reparto div:first-child { border-radius:4px 0 0 4px; } .reparto div:last-child { border-radius:0 4px 4px 0; } .reparto div:only-child { border-radius:4px; }
+  .nota { font-size:13px; color:var(--suave); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="n-inicio" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7v8.5a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+    <symbol id="n-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14.5h2M11 14.5h2M14.5 14.5h2M7.5 17.5h2M11 17.5h2"/></symbol>
+    <symbol id="n-deberes" viewBox="0 0 24 24"><path d="M3 6c3-1.2 6-.6 9 1.5c3-2.1 6-2.7 9-1.5v13c-3-1.2-6-.6-9 1.5c-3-2.1-6-2.7-9-1.5z"/><path d="M12 7.5V20"/></symbol>
+    <symbol id="n-tareas" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2l4-4M8 15.5h8"/></symbol>
+    <symbol id="n-compra" viewBox="0 0 24 24"><path d="M2.5 4H5l2.2 11h10.6l2.2-8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></symbol>
+  </defs>
+</svg>
 
 <div id="entrada">
   <img src="/nena.webp" alt="">
   <h1>Casa</h1>
-  <p>Escribe el PIN que sale en la tablet<br>(⚙ Configuración → Panel en el móvil)</p>
+  <p>Escribe el PIN de la tablet<br>(botón Móviles de la tablet)</p>
   <input id="pin" type="tel" inputmode="numeric" maxlength="8" autocomplete="off">
   <div class="quien" id="elegirYo"></div>
   <button class="btn" style="padding:14px 40px;font-size:18px" onclick="entrar()">Entrar</button>
@@ -117,48 +157,26 @@
 
 <div id="app" style="display:none">
   <header>
-    <div class="tit"><h1>Casa</h1><div class="fecha" id="fecha"></div></div>
+    <div class="tit"><h1><img src="/nena.webp" alt="">Casa</h1><div class="fecha" id="fecha"></div></div>
     <button class="yo" id="botonYo" onclick="cambiarYo()"></button>
   </header>
   <div class="tiempo" id="tiempo"></div>
   <div id="lluvia"></div>
   <div id="aviso"></div>
-
-  <section class="vista on" id="vEventos">
-    <div class="anadir"><input id="nuevoEv" placeholder="Nuevo evento (ej.: Cumple de Lucía)" enterkeyhint="next"></div>
-    <div class="anadir"><input id="nuevoEvF" type="date" style="flex:1.3"><input id="nuevoEvH" type="time" style="flex:1"><button onclick="anadirEvento()">Añadir</button></div>
-    <h2>Próximos eventos <span class="n" id="nE"></span></h2>
-    <div id="eventos"></div>
-    <h2>Deberes pendientes <span class="n" id="nD"></span></h2>
-    <div id="deberesM"></div>
-    <div class="anadir"><input id="nuevoDb" placeholder="Nuevos deberes (ej.: Ficha de mates)" enterkeyhint="next"></div>
-    <div class="anadir"><select id="nuevoDbQ" style="flex:1;border:2px solid #e0d0b8;border-radius:14px;padding:11px;font-size:16px;background:#fff"></select>
-      <input id="nuevoDbF" type="date" style="flex:1.2"><button onclick="anadirDeber()">Añadir</button></div>
-  </section>
-
-  <section class="vista" id="vTareas">
-    <div class="anadir"><input id="nuevaTarea" placeholder="Nueva tarea para hoy" enterkeyhint="done"><button onclick="anadirTarea()">Añadir</button></div>
-    <h2>Tareas de hoy <span class="n" id="nT"></span></h2>
-    <div id="tareas"></div>
-    <div id="manana"></div>
-  </section>
-
-  <section class="vista" id="vCompra">
-    <div class="anadir"><input id="nuevaCompra" placeholder="¿Qué hay que comprar?" enterkeyhint="done"><button onclick="anadirCompra()">Añadir</button></div>
-    <div class="chips" id="chips"></div>
-    <h2>Lista de la compra <span class="n" id="nC"></span></h2>
-    <div id="compra"></div>
-    <button class="secundario" onclick="accion({ tipo: 'enviarLista' }, 'Lista enviada a los móviles')">📨 Mandar la lista a los móviles</button>
-  </section>
-
-  <section class="vista" id="vResumen"></section>
+  <section class="vista on" id="vInicio"></section>
+  <section class="vista" id="vCal"></section>
+  <section class="vista" id="vDeberes"></section>
+  <section class="vista" id="vTareas"></section>
+  <section class="vista" id="vCompra"></section>
 </div>
+<button id="mas" style="display:none" onclick="menuAnadir()">+</button>
 
 <nav id="nav" style="display:none">
-  <button class="on" data-v="vEventos" onclick="ver(this)"><span class="i">📅</span>Eventos</button>
-  <button data-v="vTareas" onclick="ver(this)"><span class="i">🧹</span>Tareas <span class="badge" id="bT"></span></button>
-  <button data-v="vCompra" onclick="ver(this)"><span class="i">🛒</span>Compra <span class="badge" id="bC"></span></button>
-  <button data-v="vResumen" onclick="ver(this)"><span class="i">📊</span>Cómo vamos</button>
+  <button class="on" data-v="vInicio" onclick="ver(this)"><svg><use href="#n-inicio"/></svg>Inicio</button>
+  <button data-v="vCal" onclick="ver(this)"><svg><use href="#n-cal"/></svg>Calendario</button>
+  <button data-v="vDeberes" onclick="ver(this)"><svg><use href="#n-deberes"/></svg>Deberes<span class="bd" id="bD" style="display:none"></span></button>
+  <button data-v="vTareas" onclick="ver(this)"><svg><use href="#n-tareas"/></svg>Tareas<span class="bd" id="bT" style="display:none"></span></button>
+  <button data-v="vCompra" onclick="ver(this)"><svg><use href="#n-compra"/></svg>Compra<span class="bd" id="bC" style="display:none"></span></button>
 </nav>
 
 <div id="velo" onclick="cerrarHoja()"></div>
@@ -166,16 +184,34 @@
 <div id="toast"></div>
 
 <script>
-var COLOR = ["#c8553d", "#00897b"];
 var pin = localStorage.getItem("casa_pin") || "", yo = localStorage.getItem("casa_yo");
 yo = yo === null ? -1 : +yo;
-var E = null, elegido = yo, cargando = false;
+var E = null, elegido = yo, cargando = false, vista = "vInicio";
+var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+var MC = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+var DSM = ["dom","lun","mar","mié","jue","vie","sáb"], DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 
 function $(id) { return document.getElementById(id); }
-function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 function toast(t) { var e = $("toast"); e.textContent = t; e.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ""; }, 1800); }
-function nombre(q) { return E ? (q === 0 || q === 1 ? E.personas[q] : q === 2 ? "Los dos" : "") : ""; }
-function punto(q) { return q === 0 || q === 1 ? '<span class="punto" style="background:' + COLOR[q] + '"></span>' : ""; }
+function dos(n) { return (n < 10 ? "0" : "") + n; }
+function iso(d) { return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()); }
+function hoy() { return iso(new Date()); }
+function fechaDe(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function suma(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+function entre(a, b) { return Math.round((fechaDe(b) - fechaDe(a)) / 86400000); }
+function bonita(f) { var d = fechaDe(f); return DSM[d.getDay()] + " " + d.getDate() + " " + MC[d.getMonth()]; }
+function cuando(f) { var n = entre(hoy(), f); return n === 0 ? "hoy" : n === 1 ? "mañana" : n < 0 ? "hace " + (-n) + " d" : "en " + n + " días"; }
+function ic(sim, cls) { return '<svg class="ic ' + (cls || "") + '"><use href="/iconos.svg#' + sim + '"/></svg>'; }
+function icCat(k) { var ok = false, i; for (i = 0; E && i < E.cats.length; i++) if (E.cats[i][0] === k) ok = true; return ic("i-" + (ok ? k : "otro")); }
+function icTipo(k, cls) { var s = "deberes", i; for (i = 0; E && i < E.tiposD.length; i++) if (E.tiposD[i][0] === k) s = E.tiposD[i][3]; return ic("i-" + s, cls); }
+function fam(i) { return E && E.familia[i] ? E.familia[i] : null; }
+function punto(i) { var m = fam(i); return m ? '<span class="punto" style="background:' + m.c + '"></span>' : ""; }
+function nombre(i) { var m = fam(i); return m ? m.n : ""; }
+function quienHtml(q) {
+  if (!q || !q.length) return "Toda la familia";
+  return q.map(function (i) { return punto(i) + " " + esc(nombre(i)); }).join(" &nbsp;");
+}
 
 // ---------- Conexión con la tablet ----------
 function api(metodo, ruta, cuerpo) {
@@ -192,28 +228,19 @@ function api(metodo, ruta, cuerpo) {
     .catch(function (e) {
       if (e.message !== "pin") {
         $("aviso").style.display = "block";
-        $("aviso").textContent = e.message === "tablet" ? "La tablet está arrancando. Reintento en unos segundos…"
-                                                        : "No llego a la tablet. ¿Estás en la wifi de casa?";
+        $("aviso").textContent = e.message === "tablet" ? "La tablet está arrancando. Reintento en unos segundos…" : "No llego a la tablet. ¿Estás en la wifi de casa?";
       }
       throw e;
     });
 }
-function cargar() {
-  if (cargando || !pin) return;
-  cargando = true;
-  api("GET", "/api/estado").then(function () { cargando = false; }, function () { cargando = false; });
-}
-function accion(a, mensaje) {
-  a.yo = yo;
-  return api("POST", "/api/accion", a).then(function () { if (mensaje) toast(mensaje); });
-}
+function cargar() { if (cargando || !pin) return; cargando = true; api("GET", "/api/estado").then(function () { cargando = false; }, function () { cargando = false; }); }
+function accion(a, mensaje) { a.yo = yo; return api("POST", "/api/accion", a).then(function () { if (mensaje) toast(mensaje); }); }
 
-// ---------- Entrada (PIN y quién eres) ----------
+// ---------- Entrada ----------
 function pintarElegir(personas) {
   var p = personas || ["Persona 1", "Persona 2"], h = "", i;
-  for (i = 0; i < 2; i++) h += '<button class="' + (elegido === i ? "on" : "") + '" onclick="elegir(' + i + ')">' + punto(i) + " " + esc(p[i]) + "</button>";
-  $("elegirYo").innerHTML = '<div style="width:100%;color:#7a6148;margin-bottom:6px">¿Quién eres?</div>' + h;
-  $("elegirYo").style.flexWrap = "wrap";
+  for (i = 0; i < 2; i++) h += '<button class="' + (elegido === i ? "on" : "") + '" onclick="elegir(' + i + ')">' + esc(p[i]) + "</button>";
+  $("elegirYo").innerHTML = '<div style="width:100%;color:#6f5139">¿Quién eres?</div>' + h;
 }
 function elegir(i) { elegido = i; pintarElegir(E && E.personas); }
 function entrar() {
@@ -222,200 +249,335 @@ function entrar() {
   $("errorEntrada").textContent = "";
   api("GET", "/api/estado").then(function (d) {
     if (elegido < 0) { pintarElegir(d.personas); $("errorEntrada").textContent = "Elige quién eres"; return; }
-    yo = elegido;
-    localStorage.setItem("casa_pin", pin); localStorage.setItem("casa_yo", String(yo));
-    mostrarApp();
+    yo = elegido; localStorage.setItem("casa_pin", pin); localStorage.setItem("casa_yo", String(yo)); mostrarApp();
   }, function (e) { if (e.message !== "pin") $("errorEntrada").textContent = "No llego a la tablet. ¿Estás en la wifi de casa?"; });
 }
 function salir(msg) {
   pin = ""; localStorage.removeItem("casa_pin");
-  $("app").style.display = "none"; $("nav").style.display = "none"; $("entrada").style.display = "block";
+  $("app").style.display = "none"; $("nav").style.display = "none"; $("mas").style.display = "none"; $("entrada").style.display = "block";
   $("errorEntrada").textContent = msg || ""; pintarElegir(E && E.personas);
 }
-function mostrarApp() {
-  $("entrada").style.display = "none"; $("app").style.display = "block"; $("nav").style.display = "flex";
-  pintar();
-}
+function mostrarApp() { $("entrada").style.display = "none"; $("app").style.display = "block"; $("nav").style.display = "flex"; $("mas").style.display = "block"; pintar(); }
 function cambiarYo() {
   if (!E) return;
   abrirHoja("¿Quién eres en este móvil?",
-    '<button class="op' + (yo === 0 ? " prin" : "") + '" onclick="ponerYo(0)">' + punto(0) + " " + esc(E.personas[0]) + "</button>" +
-    '<button class="op' + (yo === 1 ? " prin" : "") + '" onclick="ponerYo(1)">' + punto(1) + " " + esc(E.personas[1]) + "</button>" +
-    '<button class="op cancel" onclick="salir()">Cerrar sesión (pedirá el PIN)</button>');
+    '<button class="op' + (yo === 0 ? " prin" : "") + '" onclick="ponerYo(0)">' + esc(E.personas[0]) + "</button>" +
+    '<button class="op' + (yo === 1 ? " prin" : "") + '" onclick="ponerYo(1)">' + esc(E.personas[1]) + "</button>" +
+    '<button class="op" onclick="salir()">Cerrar sesión (pedirá el PIN)</button>');
 }
 function ponerYo(i) { yo = i; localStorage.setItem("casa_yo", String(i)); cerrarHoja(); pintar(); }
 
-// ---------- Pintar ----------
+// ---------- Pestañas ----------
 function ver(b) {
   var bs = document.querySelectorAll("nav button"), i;
+  if (typeof b === "string") for (i = 0; i < bs.length; i++) if (bs[i].getAttribute("data-v") === b) b = bs[i];
   for (i = 0; i < bs.length; i++) { bs[i].className = bs[i] === b ? "on" : ""; $(bs[i].getAttribute("data-v")).className = "vista" + (bs[i] === b ? " on" : ""); }
+  vista = b.getAttribute("data-v");
   window.scrollTo(0, 0);
 }
-function pintarEventos() {
-  var h = "", i, ev, grupo = "", g;
-  var lista = E.eventos || [];
-  for (i = 0; i < lista.length; i++) {
-    ev = lista[i];
-    g = ev.cuando === "hoy" ? "Hoy" : ev.cuando === "mañana" ? "Mañana" : "Próximamente";
-    if (g !== grupo) { h += "<h2>" + g + "</h2>"; grupo = g; }
-    h += '<div class="item' + (ev.cuando === "hoy" ? " tarde" : "") + '" style="cursor:default"><span style="font-size:26px">' + ev.emoji + '</span><span class="txt">' + esc(ev.t) +
-      '<span class="sub">' + esc(ev.fecha) + (ev.h ? " · " + esc(ev.h) : "") + " · " + esc(ev.quien) + "</span></span>" +
-      '<span class="sub" style="white-space:nowrap">' + esc(ev.cuando) + "</span></div>";
-  }
-  $("eventos").innerHTML = h || '<div class="vacio"><img src="/nena.webp" alt="">No hay nada apuntado.<br>¡Añadid el primer plan!</div>';
-  $("nE").textContent = lista.length ? "· " + lista.length : "";
+function badge(id, n) { $(id).style.display = n ? "block" : "none"; $(id).textContent = n; }
+
+// ---------- Eventos (misma lógica que la tablet) ----------
+function ocurre(ev, f) {
+  if (!ev.f || f < ev.f) return false;
+  if (ev.rep === "anual") return f.substr(5) === ev.f.substr(5);
+  if (ev.rep === "semanal") return entre(ev.f, f) % 7 === 0;
+  return f === ev.f;
 }
-function pintarDeberesM() {
-  var h = "", i, d, l = E.deberes || [];
-  for (i = 0; i < l.length; i++) {
-    d = l[i];
-    h += '<div class="item' + (d.tarde ? " tarde" : "") + '" id="d' + d.id + '" onclick="deberHecho(' + d.id + ')"><span class="chk"></span><span class="txt">' + d.emoji + " " + esc(d.t) +
-      '<span class="sub"><span class="punto" style="background:' + d.c + ';margin-right:5px"></span>' + esc(d.quien) + " · para el " + esc(d.fecha) + "</span></span>" +
-      '<span class="sub" style="white-space:nowrap">' + esc(d.cuando) + "</span></div>";
-  }
-  $("deberesM").innerHTML = h || '<div class="vacio">Nada pendiente 📚✨</div>';
-  $("nD").textContent = l.length ? "· " + l.length : "";
-  var sel = $("nuevoDbQ");
-  if (!sel.options.length && E.ninios) for (i = 0; i < E.ninios.length; i++) { var o = document.createElement("option"); o.value = E.ninios[i].i; o.textContent = E.ninios[i].n; sel.appendChild(o); }
+function eventosDe(f) { return E.evRaw.filter(function (e) { return ocurre(e, f); }).sort(function (a, b) { return a.h < b.h ? -1 : a.h > b.h ? 1 : 0; }); }
+function deberesDe(f) { return E.debRaw.filter(function (d) { return d.f === f; }); }
+function titulo(ev, f) {
+  var t = ev.cat === "cumple" ? ev.t.replace(/^cumplea[ñn]os de/i, "Cumple de") : ev.t, e = ev.cat === "cumple" && ev.nace ? +f.substr(0, 4) - ev.nace : 0;
+  return t + (e > 0 ? " · " + e + (e === 1 ? " año" : " años") : "");
 }
-function deberHecho(id) {
-  var el = $("d" + id); if (el) el.className = "item fuera";
-  setTimeout(function () { accion({ tipo: "deber_hecho", id: id }, "✔ ¡Bien hecho!"); }, 220);
+function filaEv(ev, f) {
+  var n = entre(hoy(), f);
+  return '<div class="fila" onclick="formEvento(' + ev.id + ')">' + icCat(ev.cat) + '<div class="tx"><div class="ti">' + esc(titulo(ev, f)) + '</div><div class="su">' +
+    bonita(f) + (ev.h ? " · " + ev.h : "") + " · " + quienHtml(ev.quien) + "</div></div>" + '<span class="cu' + (n <= 1 ? " ya" : "") + '">' + cuando(f) + "</span></div>";
 }
-function anadirDeber() {
-  var t = $("nuevoDb").value.trim(), f = $("nuevoDbF").value, q = $("nuevoDbQ").value;
-  if (!t) { $("nuevoDb").focus(); return; }
-  if (!f) { $("nuevoDbF").focus(); toast("Elige para cuándo"); return; }
-  $("nuevoDb").value = "";
-  accion({ tipo: "deber", txt: t, f: f, quien: +q }, "📚 Apuntado");
-}
-function anadirEvento() {
-  var t = $("nuevoEv").value.trim(), f = $("nuevoEvF").value, h = $("nuevoEvH").value;
-  if (!t) { $("nuevoEv").focus(); return; }
-  if (!f) { $("nuevoEvF").focus(); toast("Elige el día"); return; }
-  $("nuevoEv").value = ""; $("nuevoEvH").value = "";
-  accion({ tipo: "evento", txt: t, f: f, h: h }, "📅 Apuntado");
-}
-function pintar() {
-  if (!E) return;
-  pintarEventos();
-  pintarDeberesM();
-  $("fecha").textContent = E.fecha;
-  $("botonYo").innerHTML = yo >= 0 ? punto(yo) + " " + esc(E.personas[yo]) : "¿Quién eres?";
-  $("tiempo").textContent = E.tiempo;
-  $("lluvia").innerHTML = E.lluvia ? '<div class="lluvia">' + esc(E.lluvia) + "</div>" : "";
-  // Tareas
-  var h = "", i, t;
-  for (i = 0; i < E.tareas.length; i++) {
-    t = E.tareas[i];
-    h += '<div class="item' + (t.tarde ? " tarde" : "") + '" onclick="opcionesTarea(' + t.id + ')"><span class="chk"></span><span class="txt">' + esc(t.txt) +
-      ((t.quien || t.tarde) ? '<span class="sub"><span class="chipQ">' + punto(t.q) + esc(t.quien) + "</span>" + (t.tarde ? (t.quien ? " · " : "") + "<b>atrasada</b>" : "") + "</span>" : "") +
-      "</span></div>";
-  }
-  $("tareas").innerHTML = h || '<div class="vacio"><img src="/nena.webp" alt="">Nada pendiente hoy 🎉<br>Nena está orgullosa</div>';
-  $("nT").textContent = E.tareas.length ? "· " + E.tareas.length : "";
-  $("bT").textContent = E.tareas.length ? "(" + E.tareas.length + ")" : "";
-  h = "";
-  for (i = 0; i < E.manana.length; i++) h += '<div class="item" style="opacity:.7"><span class="txt">' + esc(E.manana[i].txt) +
-    (E.manana[i].quien ? '<span class="sub">' + esc(E.manana[i].quien) + "</span>" : "") + "</span></div>";
-  $("manana").innerHTML = h ? "<h2>Pasadas a mañana</h2>" + h : "";
-  // Compra
-  h = "";
-  for (i = 0; i < E.compra.length; i++)
-    h += '<div class="item" id="c' + E.compra[i].id + '" onclick="comprado(' + E.compra[i].id + ')"><span class="chk"></span><span class="txt">' + esc(E.compra[i].txt) + "</span></div>";
-  $("compra").innerHTML = h || '<div class="vacio">La lista está vacía</div>';
-  $("nC").textContent = E.compra.length ? "· " + E.compra.length : "";
-  $("bC").textContent = E.compra.length ? "(" + E.compra.length + ")" : "";
-  h = "";
-  for (i = 0; i < E.sugerencias.length; i++) h += '<button class="chip" onclick="sugerencia(this)">' + esc(E.sugerencias[i]) + "</button>";
-  $("chips").innerHTML = h;
-  pintarResumen();
-}
-function reparto(p) {
-  var t = p[0] + p[1];
-  if (!t) return '<div class="reparto"><div style="flex:1;background:#f1e3cf"></div></div>';
-  var h = '<div class="reparto">';
-  if (p[0]) h += '<div style="flex:' + p[0] + ';background:' + COLOR[0] + '"></div>';
-  if (p[1]) h += '<div style="flex:' + p[1] + ';background:' + COLOR[1] + '"></div>';
-  return h + "</div>";
-}
-function tarjetaReparto(titulo, p) {
-  var t = p[0] + p[1];
-  return '<div class="tar"><h3>' + esc(titulo) + '</h3><div class="cifras"><div>' + punto(0) + " " + esc(E.personas[0]) + "<b>" + p[0] + "</b></div>" +
-    '<div style="text-align:right">' + punto(1) + " " + esc(E.personas[1]) + "<b>" + p[1] + "</b></div></div>" + reparto(p) +
-    '<div class="nota">' + (t ? Math.round(p[0] * 100 / t) + "% · " + Math.round(p[1] * 100 / t) + "%" : "Aún no hay tareas marcadas") + "</div></div>";
-}
-function pintarResumen() {
-  var R = E.resumen, h = "", i, c;
-  h += '<div class="tar lola"><img src="/nena.webp" alt=""><div>' + esc(R.frase) + "</div></div>";
-  h += tarjetaReparto("Esta semana", R.semana);
-  h += tarjetaReparto(R.mesNombre.charAt(0).toUpperCase() + R.mesNombre.slice(1), R.mes);
-  h += '<div class="dos"><div class="tar"><h3>A tiempo · 30 días</h3><div class="grande">' + (R.aTiempo == null ? "—" : R.aTiempo + "%") +
-       '</div><div class="nota">' + R.total30 + " tareas hechas</div></div>" +
-       '<div class="tar"><h3>Racha</h3><div class="grande">' + R.racha + '</div><div class="nota">' + (R.racha === 1 ? "día" : "días") + " sin atrasos</div></div></div>";
-  h += '<div class="tar"><h3>Cuidados de Lola</h3><div class="filas">';
-  for (i = 0; i < E.cuidados.length; i++) {
-    c = E.cuidados[i];
-    h += "<div><span>" + esc(c.nombre) + '</span><span class="c"' + (c.faltan !== null && c.faltan <= 0 ? ' style="color:#c2573a"' : "") + ">" +
-      (c.faltan === null ? "sin fecha" : c.faltan < 0 ? "hace " + (-c.faltan) + " días" : c.faltan === 0 ? "hoy" : c.faltan === 1 ? "mañana" : "en " + c.faltan + " días · " + esc(c.fecha)) + "</span></div>";
-  }
-  h += (E.cuidados.length ? "" : '<div><span class="c">Añádelos en la tablet</span></div>') + "</div></div>";
-  h += '<div class="tar"><h3>Últimas tareas hechas</h3><div class="filas">';
-  for (i = 0; i < R.ultimas.length; i++)
-    h += "<div><span>" + punto(R.ultimas[i].q) + " " + esc(R.ultimas[i].t) + '</span><span class="c">' + esc(nombre(R.ultimas[i].q) || "—") + " · " + esc(R.ultimas[i].cuando) + "</span></div>";
-  h += (R.ultimas.length ? "" : '<div><span class="c">Todavía ninguna</span></div>') + "</div></div>";
-  $("vResumen").innerHTML = h;
+function filaDeber(d) {
+  var n = entre(hoy(), d.f);
+  return '<div class="fila' + (n < 0 && !d.hecho ? " tarde" : "") + '" id="db' + d.id + '">' +
+    '<span class="chk' + (d.hecho ? " on" : "") + '" onclick="toggleDeber(' + d.id + ',' + d.hecho + ')">' + (d.hecho ? "✓" : "") + "</span>" + icTipo(d.tipo, "m") +
+    '<div class="tx" onclick="formDeber(' + d.id + ')"><div class="ti">' + esc(d.t) + '</div><div class="su">' + punto(d.quien) + " " + esc(nombre(d.quien)) +
+    " · para el " + bonita(d.f) + (d.nota ? " · " + esc(d.nota) : "") + "</div></div>" +
+    (d.hecho ? "" : '<span class="cu' + (n <= 1 ? " ya" : "") + '">' + (n < 0 ? "atrasado" : cuando(d.f)) + "</span>") + "</div>";
 }
 
-// ---------- Acciones ----------
-function buscar(id) { for (var i = 0; i < E.tareas.length; i++) if (E.tareas[i].id === id) return E.tareas[i]; return null; }
+// ---------- Pintar ----------
+function pintar() {
+  if (!E) return;
+  $("fecha").textContent = E.fecha;
+  $("botonYo").innerHTML = yo >= 0 ? esc(E.personas[yo]) : "¿Quién eres?";
+  $("tiempo").textContent = E.tiempo;
+  $("lluvia").innerHTML = E.lluvia ? '<div class="lluvia">' + esc(E.lluvia) + "</div>" : "";
+  var man = iso(suma(new Date(), 1)), dp = E.debRaw.filter(function (d) { return !d.hecho && d.f <= man; }).length;
+  badge("bD", dp); badge("bT", E.tareas.length); badge("bC", E.compra.length);
+  pintarInicio(); pintarCal(); pintarDeberes(); pintarTareas(); pintarCompra();
+}
+function pintarInicio() {
+  var h = "", i, l = [], d = new Date(), f, evs, j;
+  for (i = 0; i < 45 && l.length < 8; i++) { f = iso(suma(d, i)); evs = eventosDe(f); for (j = 0; j < evs.length; j++) l.push({ ev: evs[j], f: f }); }
+  h += '<h2>Próximos eventos <span class="ir" onclick="ver(\'vCal\')">Calendario ›</span></h2><div class="tarj">';
+  for (i = 0; i < l.length && i < 8; i++) h += filaEv(l[i].ev, l[i].f);
+  h += (l.length ? "" : '<div class="vacio"><img src="/nena.webp" alt="">Nada apuntado. ¡Toca + para añadir!</div>') + "</div>";
+  var man = iso(suma(d, 1)), dl = E.debRaw.filter(function (x) { return !x.hecho && x.f <= man; }).sort(function (a, b) { return a.f < b.f ? -1 : 1; });
+  h += '<h2>Deberes para hoy y mañana <span class="ir" onclick="ver(\'vDeberes\')">Todos ›</span></h2><div class="tarj">' +
+    (dl.length ? dl.map(filaDeber).join("") : '<div class="vacio">Nada para mañana 📚✨</div>') + "</div>";
+  h += '<h2>Tareas de hoy <span class="n">' + (E.tareas.length || "") + '</span><span class="ir" onclick="ver(\'vTareas\')">Ver ›</span></h2><div class="tarj">' +
+    (E.tareas.length ? E.tareas.slice(0, 4).map(filaTarea).join("") : '<div class="vacio">Todo hecho por hoy 🎉</div>') + "</div>";
+  h += '<h2>Compra <span class="n">' + (E.compra.length || "") + '</span><span class="ir" onclick="ver(\'vCompra\')">Lista ›</span></h2><div class="tarj">' +
+    (E.compra.length ? '<div style="font-size:16px;line-height:1.45">' + E.compra.map(function (c) { return esc(c.txt); }).join(", ") + "</div>" : '<div class="vacio">La lista está vacía</div>') +
+    (E.revisar.length ? '<div class="nota" style="margin-top:6px">🔎 ¿Queda ' + esc(E.revisar.slice(0, 3).map(function (x) { return x.n.toLowerCase(); }).join(", ")) + "?</div>" : "") + "</div>";
+  h += pintarResumen();
+  $("vInicio").innerHTML = h;
+}
+// Calendario del mes
+var calA = null, calM = 0, calSel = null;
+function pintarCal() {
+  if (calA === null) { var n = new Date(); calA = n.getFullYear(); calM = n.getMonth(); calSel = hoy(); }
+  var p1 = new Date(calA, calM, 1), hueco = (p1.getDay() + 6) % 7, ult = new Date(calA, calM + 1, 0).getDate(), filas = Math.ceil((hueco + ult) / 7);
+  var ini = suma(p1, -hueco), h = '<div class="calCab"><div class="t">' + MESES[calM].charAt(0).toUpperCase() + MESES[calM].substr(1) + " " + calA + "</div>" +
+    '<button onclick="calHoy()" style="font-size:14px">Hoy</button><button onclick="calMover(-1)">‹</button><button onclick="calMover(1)">›</button></div><div class="cal">';
+  ["L", "M", "X", "J", "V", "S", "D"].forEach(function (x) { h += '<div class="cs">' + x + "</div>"; });
+  var k, d, f, evs, dbs, t, i, hh = hoy();
+  for (k = 0; k < filas * 7; k++) {
+    d = suma(ini, k); f = iso(d); evs = eventosDe(f); dbs = deberesDe(f).filter(function (x) { return !x.hecho; });
+    t = '<div class="d' + (d.getMonth() !== calM ? " fuera2" : "") + (k % 7 >= 5 ? " finde" : "") + (f === hh ? " hoy" : "") + (f === calSel ? " sel" : "") +
+      '" onclick="calElegir(\'' + f + '\')"><span class="nu">' + d.getDate() + '</span><div class="ics">';
+    for (i = 0; i < evs.length && i < 3; i++) t += icCat(evs[i].cat).replace('class="ic ', 'class="ic s ');
+    for (i = 0; i < dbs.length && i + evs.length < 3; i++) t += icTipo(dbs[i].tipo, "s");
+    t += "</div>" + (evs.length + dbs.length > 3 ? '<div class="mas">+' + (evs.length + dbs.length - 3) + "</div>" : "") + "</div>";
+    h += t;
+  }
+  h += "</div>";
+  var ds = fechaDe(calSel), le = eventosDe(calSel), ld = deberesDe(calSel);
+  h += "<h2>" + DIAS[ds.getDay()] + ", " + ds.getDate() + " de " + MESES[ds.getMonth()] + "</h2><div class=\"tarj\">" +
+    le.map(function (e) { return filaEv(e, calSel); }).join("") + ld.map(filaDeber).join("") +
+    (le.length || ld.length ? "" : '<div class="vacio">Nada apuntado este día</div>') + "</div>" +
+    '<button class="btn ancho" onclick="formEvento(0, calSel)">+ Añadir evento este día</button>';
+  $("vCal").innerHTML = h;
+}
+function calMover(n) { calM += n; if (calM < 0) { calM = 11; calA--; } if (calM > 11) { calM = 0; calA++; } pintarCal(); }
+function calHoy() { calA = null; pintarCal(); }
+function calElegir(f) { var d = fechaDe(f); calSel = f; if (d.getMonth() !== calM) { calM = d.getMonth(); calA = d.getFullYear(); } pintarCal(); }
+// Deberes
+var dFil = -1, verHechos = false;
+function pintarDeberes() {
+  var h = '<div class="chips" style="margin-top:8px"><button class="chip' + (dFil < 0 ? " on" : "") + '" onclick="dFiltro(-1)">Todos</button>', i;
+  for (i = 0; i < E.ninios.length; i++) h += '<button class="chip' + (dFil === E.ninios[i].i ? " on" : "") + '" onclick="dFiltro(' + E.ninios[i].i + ')">' + punto(E.ninios[i].i) + esc(E.ninios[i].n) + "</button>";
+  h += "</div>";
+  var pend = E.debRaw.filter(function (d) { return !d.hecho && (dFil < 0 || d.quien === dFil); }).sort(function (a, b) { return a.f < b.f ? -1 : 1; });
+  var grupo = "", hh = hoy(), fin = 6 - (new Date().getDay() + 6) % 7, body = "";
+  pend.forEach(function (d) {
+    var n = entre(hh, d.f), g = n < 0 ? "Atrasados" : n === 0 ? "Para hoy" : n === 1 ? "Para mañana" : n <= fin ? "Esta semana" : "Más adelante";
+    if (g !== grupo) { body += '<div class="grupo"' + (n < 0 ? ' style="color:#c2452d"' : "") + ">" + g + "</div>"; grupo = g; }
+    body += filaDeber(d);
+  });
+  h += '<div class="tarj">' + (body || '<div class="vacio"><img src="/nena.webp" alt="">No hay deberes pendientes. ¡A jugar! 🐾</div>') + "</div>";
+  h += '<button class="btn ancho" onclick="formDeber(0)">+ Añadir deberes</button>';
+  var hechos = E.debRaw.filter(function (d) { return d.hecho && (dFil < 0 || d.quien === dFil); }).slice(-15).reverse();
+  if (hechos.length) h += '<h2>Hechos <span class="ir" onclick="verHechos=!verHechos;pintarDeberes()">' + (verHechos ? "Ocultar" : "Ver " + hechos.length) + "</span></h2>" +
+    (verHechos ? '<div class="tarj">' + hechos.map(filaDeber).join("") + "</div>" : "");
+  $("vDeberes").innerHTML = h;
+}
+function dFiltro(i) { dFil = i; pintarDeberes(); }
+function toggleDeber(id, hecho) {
+  if (!hecho) { var els = document.querySelectorAll('[id="db' + id + '"]'), i; for (i = 0; i < els.length; i++) els[i].className += " fuera"; setTimeout(function () { accion({ tipo: "deber_hecho", id: id }, "✔ ¡Bien hecho!"); }, 220); }
+  else accion({ tipo: "deber_deshacer", id: id }, "Pendiente otra vez");
+}
+// Tareas de casa
+function filaTarea(t) {
+  return '<div class="fila' + (t.tarde ? " tarde" : "") + '" onclick="opcionesTarea(' + t.id + ')"><span class="chk"></span><div class="tx"><div class="ti">' + esc(t.txt) +
+    '</div><div class="su">' + (t.q === 0 || t.q === 1 ? '<span class="punto" style="background:' + (fam(t.q) ? fam(t.q).c : "#ccc") + '"></span> ' : "") + esc(t.quien || "Sin asignar") +
+    (t.tarde ? " · atrasada" : "") + "</div></div></div>";
+}
+function pintarTareas() {
+  var h = '<h2>Tareas de hoy <span class="n">' + (E.tareas.length || "") + '</span></h2><div class="tarj">' +
+    (E.tareas.length ? E.tareas.map(filaTarea).join("") : '<div class="vacio"><img src="/nena.webp" alt="">Todo hecho por hoy 🎉</div>') + "</div>" +
+    '<button class="btn ancho" onclick="formTarea()">+ Añadir tarea</button>';
+  if (E.manana.length) h += "<h2>Pasadas a mañana</h2><div class=\"tarj\">" + E.manana.map(function (t) {
+    return '<div class="fila"><div class="tx"><div class="ti">' + esc(t.txt) + '</div><div class="su">' + esc(t.quien || "") + "</div></div></div>"; }).join("") + "</div>";
+  $("vTareas").innerHTML = h;
+}
+function buscarT(id) { for (var i = 0; i < E.tareas.length; i++) if (E.tareas[i].id === id) return E.tareas[i]; return null; }
 function opcionesTarea(id) {
-  var t = buscar(id); if (!t) return;
+  var t = buscarT(id); if (!t) return;
   var otro = yo === 0 ? 1 : 0;
   abrirHoja(esc(t.txt),
     (yo >= 0 ? '<button class="op prin" onclick="hecha(' + id + ',' + yo + ')">✔ La he hecho yo</button>' : "") +
-    '<button class="op" onclick="hecha(' + id + ',' + otro + ')">' + punto(otro) + " ✔ La ha hecho " + esc(E.personas[otro]) + "</button>" +
+    '<button class="op" onclick="hecha(' + id + ',' + otro + ')">✔ La ha hecho ' + esc(E.personas[otro]) + "</button>" +
     '<button class="op" onclick="hecha(' + id + ',2)">✔ La hemos hecho los dos</button>' +
-    '<div class="fila"><button class="op" onclick="hacer({tipo:\'aplazar\',id:' + id + '},\'Pasada a mañana\')">⏭ Mañana</button>' +
+    '<div class="fila3"><button class="op" onclick="hacer({tipo:\'aplazar\',id:' + id + '},\'Pasada a mañana\')">⏭ Mañana</button>' +
     '<button class="op" onclick="reasignar(' + id + ')">✏ Persona</button>' +
-    '<button class="op" onclick="quitar(' + id + ')">🗑 Quitar</button></div>' +
-    '<button class="op cancel" onclick="cerrarHoja()">Cancelar</button>');
+    '<button class="op" onclick="hacer({tipo:\'descartar\',id:' + id + '},\'Quitada\')">🗑 Quitar</button></div>' +
+    '<button class="op" style="justify-content:center;background:none;color:#8f6a4c" onclick="cerrarHoja()">Cancelar</button>');
 }
 function hecha(id, q) { cerrarHoja(); accion({ tipo: "hecha", id: id, q: q }, "✔ Hecha"); }
 function hacer(a, msg) { cerrarHoja(); accion(a, msg); }
 function reasignar(id) {
-  var t = buscar(id);
-  abrirHoja("¿A quién le toca?<br><span style=\"font-weight:400;font-size:15px;color:#a98c6c\">" + esc(t.txt) + "</span>",
-    '<button class="op" onclick="hacer({tipo:\'asignar\',id:' + id + ',quien:\'p1\'},\'Cambiada\')">' + punto(0) + " " + esc(E.personas[0]) + "</button>" +
-    '<button class="op" onclick="hacer({tipo:\'asignar\',id:' + id + ',quien:\'p2\'},\'Cambiada\')">' + punto(1) + " " + esc(E.personas[1]) + "</button>" +
-    '<button class="op" onclick="hacer({tipo:\'asignar\',id:' + id + ',quien:\'ambos\'},\'Cambiada\')">Los dos</button>' +
-    '<button class="op cancel" onclick="cerrarHoja()">Cancelar</button>');
+  abrirHoja("¿A quién le toca?",
+    '<button class="op" onclick="hacer({tipo:\'asignar\',id:' + id + ',quien:\'p1\'},\'Cambiada\')">' + esc(E.personas[0]) + "</button>" +
+    '<button class="op" onclick="hacer({tipo:\'asignar\',id:' + id + ',quien:\'p2\'},\'Cambiada\')">' + esc(E.personas[1]) + "</button>" +
+    '<button class="op" onclick="hacer({tipo:\'asignar\',id:' + id + ',quien:\'ambos\'},\'Cambiada\')">Los dos</button>');
 }
-function quitar(id) {
-  var t = buscar(id);
-  abrirHoja("¿Quitar sin hacer?<br><span style=\"font-weight:400;font-size:15px;color:#a98c6c\">" + esc(t.txt) + " · no cuenta en el resumen</span>",
-    '<button class="op prin" style="background:#c2573a" onclick="hacer({tipo:\'descartar\',id:' + id + '},\'Quitada\')">🗑 Quitar</button>' +
-    '<button class="op cancel" onclick="cerrarHoja()">Cancelar</button>');
+// Compra
+var busca = "";
+function pintarCompra() {
+  var h = '<div class="anadir" style="margin-top:12px"><input id="nuevaCompra" placeholder="¿Qué hay que comprar?" enterkeyhint="done"><button class="btn" onclick="anadirCompra()">Añadir</button></div>';
+  if (E.revisar.length) {
+    h += '<div class="revisa"><h4>🔎 Revisa si queda…</h4>';
+    E.revisar.forEach(function (r) {
+      h += '<div class="rv"><span class="nm">' + r.emoji + " " + esc(r.n) + "<small>comprado hace " + r.desde + " días</small></span>" +
+        '<button class="si" onclick="compraTxt(\'' + esc(r.n) + '\')">Añadir</button><button onclick="queda(\'' + esc(r.k) + '\')">Aún queda</button></div>';
+    });
+    h += "</div>";
+  }
+  var orden = ["fruta", "carne", "embutido", "lacteos", "pan", "despensa", "bebidas", "congelados", "bebe", "higiene", "limpieza", "nena", "otros"], grupos = {};
+  E.compraSec.forEach(function (c) { (grupos[c.sec] = grupos[c.sec] || []).push(c); });
+  var lista = "";
+  orden.forEach(function (s) {
+    if (!grupos[s]) return;
+    lista += '<div class="grupo">' + grupos[s][0].emoji + " " + esc(grupos[s][0].secN) + "</div>";
+    grupos[s].forEach(function (c) { lista += '<div class="fila" id="c' + c.id + '" onclick="comprado(' + c.id + ')"><span class="chk"></span><div class="tx"><div class="ti">' + esc(c.txt) + "</div></div></div>"; });
+  });
+  h += '<h2>Lista de la compra <span class="n">' + (E.compra.length || "") + '</span></h2><div class="tarj">' + (lista || '<div class="vacio">La lista está vacía</div>') + "</div>";
+  h += '<button class="btn ancho sec" onclick="accion({ tipo: \'enviarLista\' }, \'Lista enviada al grupo\')">📨 Mandar la lista al grupo de Telegram</button>';
+  h += '<h2>Compradas antes y lo de siempre</h2><div class="anadir"><input id="buscaC" placeholder="🔍 Buscar…" value="' + esc(busca) + '" oninput="busca=this.value;pintarChips()"></div><div class="chips" id="chipsC"></div>';
+  $("vCompra").innerHTML = h;
+  pintarChips();
+  $("nuevaCompra").addEventListener("keydown", function (e) { if (e.key === "Enter") anadirCompra(); });
 }
-function anadirTarea() {
-  var v = $("nuevaTarea").value.trim(); if (!v) return;
-  $("nuevaTarea").value = ""; $("nuevaTarea").blur();
-  accion({ tipo: "tarea", txt: v }, "Tarea añadida");
+function pintarChips() {
+  var vistos = {}, q = busca.toLowerCase(), h = "", enLista = {};
+  E.compra.forEach(function (c) { enLista[c.txt.toLowerCase()] = 1; });
+  E.compradas.forEach(function (n) {
+    var k = n.toLowerCase(); if (vistos[k] || enLista[k] || (q && k.indexOf(q) < 0)) return; vistos[k] = 1;
+    h += '<button class="chip" onclick="compraTxt(\'' + esc(n) + '\', this)">' + esc(n) + "</button>";
+  });
+  $("chipsC").innerHTML = h || '<div class="vacio">Nada con ese nombre</div>';
 }
-function anadirCompra() {
-  var v = $("nuevaCompra").value.trim(); if (!v) return;
-  $("nuevaCompra").value = "";
-  accion({ tipo: "compra", txt: v }, "Añadido a la compra");
+function anadirCompra() { var v = $("nuevaCompra").value.trim(); if (!v) return; $("nuevaCompra").value = ""; accion({ tipo: "compra", txt: v }, "🛒 Apuntado"); }
+function compraTxt(n, b) { if (b) { b.disabled = true; b.style.opacity = .4; } accion({ tipo: "compra", txt: n }, "🛒 " + n); }
+function queda(k) { accion({ tipo: "queda", k: k }, "Vale, lo vuelvo a preguntar más adelante"); }
+function comprado(id) { var el = $("c" + id); if (el) el.className += " fuera"; setTimeout(function () { accion({ tipo: "comprado", id: id }); }, 220); }
+// Cómo vamos
+function pintarResumen() {
+  var R = E.resumen, P = E.personas, c0 = fam(0) ? fam(0).c : "#c8553d", c1 = fam(1) ? fam(1).c : "#00897b";
+  function rep(p) { var t = p[0] + p[1]; if (!t) return '<div class="reparto"><div style="flex:1;background:#efe1cf"></div></div>';
+    return '<div class="reparto">' + (p[0] ? '<div style="flex:' + p[0] + ';background:' + c0 + '"></div>' : "") + (p[1] ? '<div style="flex:' + p[1] + ';background:' + c1 + '"></div>' : "") + "</div>"; }
+  return '<h2>Cómo vamos esta semana</h2><div class="tarj"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><img src="/nena.webp" style="width:44px" alt=""><div style="font-size:15px">' + esc(R.frase) + "</div></div>" +
+    '<div class="cifras"><div><span class="punto" style="background:' + c0 + '"></span> ' + esc(P[0]) + "<b>" + R.semana[0] + '</b></div><div style="text-align:right"><span class="punto" style="background:' + c1 + '"></span> ' + esc(P[1]) + "<b>" + R.semana[1] + "</b></div></div>" +
+    rep(R.semana) + '<div class="nota">Racha: ' + R.racha + (R.racha === 1 ? " día" : " días") + " sin atrasos" + (R.aTiempo != null ? " · " + R.aTiempo + "% a tiempo (30 días)" : "") + "</div></div>";
 }
-function sugerencia(b) { b.disabled = true; b.style.opacity = .4; accion({ tipo: "compra", txt: b.textContent }, "🛒 " + b.textContent); }
-function comprado(id) {
-  var el = $("c" + id); if (el) el.className = "item fuera";
-  setTimeout(function () { accion({ tipo: "comprado", id: id }); }, 220);
+
+// ---------- Añadir (botón +) ----------
+function menuAnadir() {
+  abrirHoja("¿Qué quieres añadir?",
+    '<button class="op" onclick="formEvento(0)">' + ic("i-cumple", "m") + " Evento (cumple, médico, plan…)</button>" +
+    '<button class="op" onclick="formDeber(0)">' + ic("i-deberes", "m") + " Deberes o cosa del cole</button>" +
+    '<button class="op" onclick="formTarea()">' + ic("i-otro", "m") + " Tarea de casa</button>" +
+    '<button class="op" onclick="cerrarHoja();ver(\'vCompra\');setTimeout(function(){$(\'nuevaCompra\').focus()},300)">🛒 Algo para la compra</button>');
 }
-(function () { var d = new Date(Date.now() + 86400000); $("nuevoDbF").value = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); })();
-(function () { var d = new Date(); $("nuevoEvF").value = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); })();
-$("nuevaTarea").addEventListener("keydown", function (e) { if (e.key === "Enter") anadirTarea(); });
-$("nuevaCompra").addEventListener("keydown", function (e) { if (e.key === "Enter") anadirCompra(); });
+// Evento
+var ev = null;
+function buscarEv(id) { for (var i = 0; i < E.evRaw.length; i++) if (E.evRaw[i].id === id) return E.evRaw[i]; return null; }
+function formEvento(id, f) {
+  var x = id ? buscarEv(id) : null;
+  ev = x ? JSON.parse(JSON.stringify(x)) : { id: 0, t: "", f: f || hoy(), h: "", cat: "otro", quien: [], rep: "", nota: "", aviso: 1, elegida: false };
+  if (x) ev.elegida = true;
+  pintarFormEv();
+}
+function leerEv() { if (!$("feT")) return; ev.t = $("feT").value.trim(); ev.f = $("feF").value || ev.f; ev.h = $("feH").value || ""; ev.nota = $("feN").value; }
+function adivina(t) {
+  t = t.toLowerCase();
+  var r = [[/cumple/, "cumple"], [/barbacoa|bbq|parrilla/, "barbacoa"], [/examen|control/, "examen"], [/deberes|ficha|trabajo de/, "deberes"],
+           [/excursi|cole|tutor|reuni[oó]n|guarde|funci[oó]n/, "cole"], [/f[uú]tbol|nataci|piscina|danza|ballet|extraescolar|partido|entreno/, "deporte"],
+           [/pediatra|vacuna|beb[eé]|h[eé]ctor/, "bebe"], [/m[eé]dico|dentista|revisi[oó]n|hospital|oculista/, "medico"], [/nena|veterin/, "nena"],
+           [/viaje|vuelo|vacaciones|hotel/, "viaje"], [/amig|quedada|cena con|merienda|comida con/, "amigos"]];
+  for (var i = 0; i < r.length; i++) if (r[i][0].test(t)) return r[i][1];
+  return "";
+}
+function pintarFormEv() {
+  var h = '<div class="fe"><input type="text" id="feT" value="' + esc(ev.t) + '" placeholder="Qué es: cumple de Lucía, excursión…" oninput="feTit(this)" autocomplete="off">', i;
+  h += '<label>Tipo</label><div class="cats">';
+  E.cats.forEach(function (c) { h += '<button class="cat' + (ev.cat === c[0] ? " on" : "") + '" id="cat-' + c[0] + '" onclick="feCat(\'' + c[0] + '\')">' + ic("i-" + c[0], "") + esc(c[1]) + "</button>"; });
+  h += '</div><label>Para quién</label><div class="chips"><button class="chip' + (ev.quien.length ? "" : " on") + '" onclick="feQ(-1)">Toda la familia</button>';
+  for (i = 0; i < E.familia.length; i++) h += '<button class="chip' + (ev.quien.indexOf(i) >= 0 ? " on" : "") + '" onclick="feQ(' + i + ')">' + punto(i) + esc(E.familia[i].n) + "</button>";
+  h += '</div><div class="dos"><div><label>Día</label><input type="date" id="feF" value="' + esc(ev.f) + '"></div><div><label>Hora (opcional)</label><input type="time" id="feH" value="' + esc(ev.h) + '"></div></div>';
+  h += '<label>Repetir</label><div class="chips">' + [["", "No"], ["semanal", "Cada semana"], ["anual", "Cada año"]].map(function (r) {
+    return '<button class="chip' + (ev.rep === r[0] ? " on" : "") + '" onclick="feRep(\'' + r[0] + '\')">' + r[1] + "</button>"; }).join("") + "</div>";
+  h += '<label>Nota</label><textarea id="feN" placeholder="Regalo, dirección, qué hay que llevar…">' + esc(ev.nota) + "</textarea>";
+  h += '<div class="chips" style="margin-top:8px"><button class="chip' + (ev.aviso ? " on" : "") + '" onclick="feAv()">🔔 Avisar el día antes</button></div>';
+  h += '<div class="acc">' + (ev.id ? '<button class="btn sec" style="color:#c2452d;flex:0 0 auto" onclick="borrarEv()">🗑</button>' : "") +
+    '<button class="btn sec" onclick="cerrarHoja()">Cancelar</button><button class="btn" onclick="guardarEv()">Guardar</button></div></div>';
+  abrirHoja((ev.id ? "Editar evento" : "Nuevo evento"), h);
+}
+function feTit(el) { if (ev.elegida) return; var c = adivina(el.value); if (!c || c === ev.cat) return; $("cat-" + ev.cat).className = "cat"; ev.cat = c; $("cat-" + c).className = "cat on"; if (c === "cumple" && !ev.rep) { leerEv(); ev.rep = "anual"; pintarFormEv(); } }
+function feCat(k) { leerEv(); ev.cat = k; ev.elegida = true; if (k === "cumple" && !ev.rep) ev.rep = "anual"; pintarFormEv(); }
+function feQ(i) { leerEv(); if (i < 0) ev.quien = []; else { var p = ev.quien.indexOf(i); if (p >= 0) ev.quien.splice(p, 1); else ev.quien.push(i); ev.quien.sort(); } pintarFormEv(); }
+function feRep(r) { leerEv(); ev.rep = r; pintarFormEv(); }
+function feAv() { leerEv(); ev.aviso = ev.aviso ? 0 : 1; pintarFormEv(); }
+function guardarEv() {
+  leerEv();
+  if (!ev.t) { $("feT").style.borderColor = "#c2452d"; $("feT").focus(); return; }
+  var a = { tipo: "evento", id: ev.id || 0, t: ev.t, f: ev.f, h: ev.h, cat: ev.cat, quien: ev.quien, rep: ev.rep, nota: ev.nota, aviso: ev.aviso, nace: ev.nace || 0 };
+  cerrarHoja(); accion(a, ev.id ? "✏ Cambiado" : "📅 Apuntado");
+}
+function borrarEv() {
+  abrirHoja("¿Borrar «" + esc(ev.t) + "»?", '<button class="op peligro" onclick="hacer({tipo:\'evento_borrar\',id:' + ev.id + '},\'Borrado\')">🗑 Sí, borrar</button>' +
+    '<button class="op" onclick="pintarFormEv()">No, volver</button>');
+}
+// Deberes
+var db = null;
+function buscarDb(id) { for (var i = 0; i < E.debRaw.length; i++) if (E.debRaw[i].id === id) return E.debRaw[i]; return null; }
+function formDeber(id) {
+  var x = id ? buscarDb(id) : null;
+  db = x ? JSON.parse(JSON.stringify(x)) : { id: 0, t: "", quien: dFil >= 0 ? dFil : (E.ninios[0] ? E.ninios[0].i : 2), f: iso(suma(new Date(), 1)), tipo: "deberes", nota: "" };
+  pintarFormDb();
+}
+function leerDb() { if (!$("fdT")) return; db.t = $("fdT").value.trim(); db.f = $("fdF").value || db.f; db.nota = $("fdN").value; }
+function pintarFormDb() {
+  var h = '<div class="fe"><input type="text" id="fdT" value="' + esc(db.t) + '" placeholder="Ficha de mates, cartulina, llevar flauta…" autocomplete="off">', i;
+  h += '<label>Tipo</label><div class="cats">';
+  E.tiposD.forEach(function (t) { h += '<button class="cat' + (db.tipo === t[0] ? " on" : "") + '" onclick="fdTipo(\'' + t[0] + '\')">' + ic("i-" + t[3], "") + esc(t[1]) + "</button>"; });
+  h += '</div><label>Para quién</label><div class="chips">';
+  E.ninios.forEach(function (n) { h += '<button class="chip' + (db.quien === n.i ? " on" : "") + '" onclick="fdQ(' + n.i + ')">' + punto(n.i) + esc(n.n) + "</button>"; });
+  h += '</div><label>Para cuándo</label><input type="date" id="fdF" value="' + esc(db.f) + '"><div class="chips" style="margin-top:6px">' +
+    '<button class="chip" onclick="fdDia(1)">Mañana</button><button class="chip" onclick="fdDia(2)">Pasado</button><button class="chip" onclick="fdLunes()">El lunes</button></div>';
+  h += '<label>Nota</label><textarea id="fdN" placeholder="Página, material…">' + esc(db.nota) + "</textarea>";
+  h += '<div class="acc">' + (db.id ? '<button class="btn sec" style="color:#c2452d;flex:0 0 auto" onclick="borrarDb()">🗑</button>' : "") +
+    '<button class="btn sec" onclick="cerrarHoja()">Cancelar</button><button class="btn" onclick="guardarDb()">Guardar</button></div></div>';
+  abrirHoja(db.id ? "Editar deberes" : "Nuevos deberes", h);
+}
+function fdTipo(k) { leerDb(); db.tipo = k; pintarFormDb(); }
+function fdQ(i) { leerDb(); db.quien = i; pintarFormDb(); }
+function fdDia(n) { leerDb(); db.f = iso(suma(new Date(), n)); pintarFormDb(); }
+function fdLunes() { leerDb(); var d = new Date(); db.f = iso(suma(d, 7 - (d.getDay() + 6) % 7)); pintarFormDb(); }
+function guardarDb() {
+  leerDb();
+  if (!db.t) { $("fdT").style.borderColor = "#c2452d"; $("fdT").focus(); return; }
+  var a = { tipo: "deber", id: db.id || 0, t: db.t, f: db.f, quien: db.quien, nota: db.nota };
+  a.tipo = "deber"; a.tipoD = db.tipo;
+  cerrarHoja(); accion({ tipo: "deber", id: a.id, t: a.t, f: a.f, quien: a.quien, nota: a.nota, tipoDeber: db.tipo }, db.id ? "✏ Cambiado" : "📚 Apuntado");
+}
+function borrarDb() {
+  abrirHoja("¿Borrar «" + esc(db.t) + "»?", '<button class="op peligro" onclick="hacer({tipo:\'deber_borrar\',id:' + db.id + '},\'Borrado\')">🗑 Sí, borrar</button>' +
+    '<button class="op" onclick="pintarFormDb()">No, volver</button>');
+}
+// Tarea
+var tq = "";
+function formTarea() {
+  tq = "";
+  pintarFormT("");
+}
+function pintarFormT(v) {
+  var opts = [["", "Sin asignar"], ["p1", E.personas[0]], ["p2", E.personas[1]], ["ambos", "Los dos"]];
+  abrirHoja("Nueva tarea para hoy", '<div class="fe"><input type="text" id="ftT" value="' + esc(v) + '" placeholder="Llamar al fontanero, regar las plantas…" autocomplete="off">' +
+    '<label>Para quién</label><div class="chips">' + opts.map(function (o) { return '<button class="chip' + (tq === o[0] ? " on" : "") + '" onclick="tq=\'' + o[0] + '\';pintarFormT($(\'ftT\').value)">' + esc(o[1]) + "</button>"; }).join("") +
+    '</div><div class="acc"><button class="btn sec" onclick="cerrarHoja()">Cancelar</button><button class="btn" onclick="guardarT()">Añadir</button></div></div>');
+}
+function guardarT() { var v = $("ftT").value.trim(); if (!v) { $("ftT").focus(); return; } cerrarHoja(); accion({ tipo: "tarea", txt: v, quien: tq }, "Tarea añadida"); }
 
 function abrirHoja(titulo, html) { $("hojaIn").innerHTML = '<div class="titH">' + titulo + "</div>" + html; $("velo").className = "on"; $("hoja").className = "on"; }
 function cerrarHoja() { $("velo").className = ""; $("hoja").className = ""; }
@@ -423,7 +585,7 @@ function cerrarHoja() { $("velo").className = ""; $("hoja").className = ""; }
 // ---------- Arranque ----------
 if (pin && yo >= 0) { mostrarApp(); cargar(); }
 else { $("entrada").style.display = "block"; pintarElegir(); if (pin) $("pin").value = pin; }
-setInterval(function () { if (!document.hidden && $("app").style.display !== "none") cargar(); }, 10000);
+setInterval(function () { if (!document.hidden && $("app").style.display !== "none" && !$("hoja").classList.contains("on")) cargar(); }, 10000);
 document.addEventListener("visibilitychange", function () { if (!document.hidden) cargar(); });
 </script>
 </body>
