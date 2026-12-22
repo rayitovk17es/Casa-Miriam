@@ -1078,9 +1078,16 @@ function anadirTarea(txt, origen) {
   cambio("➕ Tarea: " + txt + (origen ? " (" + origen + ")" : ""));
 }
 function anadirCompra(texto, origen) {
-  var partes = String(texto).split(/[,\n;]+/), nuevos = [], i, t;
+  var partes = [], nuevos = [], i, t;
+  // «leche, huevos y pan» → tres cosas («y» solo separa si las dos partes son cortas)
+  String(texto).split(/[,\n;]+/).forEach(function (p) {
+    var yy = p.split(/\s+(?:y|e)\s+/i);
+    if (yy.length > 1 && yy.every(function (x) { var w = trim(x).split(/\s+/).length; return trim(x) && w <= 3; })) partes = partes.concat(yy); else partes.push(p);
+  });
+  anadirCompra.ya = [];
   for (i = 0; i < partes.length; i++) {
     t = trim(partes[i]);
+    if (t && existe(S.compra, t)) anadirCompra.ya.push(t.charAt(0).toUpperCase() + t.substr(1));
     if (!t || existe(S.compra, t)) continue;
     t = t.charAt(0).toUpperCase() + t.substr(1);
     var it = { id: S.sig++, txt: t };
@@ -1875,7 +1882,7 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.5.1";
+var VERSION_APP = "1.5.2";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
@@ -2492,7 +2499,7 @@ function tgApuntarCompra(txt, origen) {
   var nuevos = anadirCompra(txt, origen) || [];
   if (!nuevos.length) { tgEnviar("🛒 Ya estaba en la lista", txt, null); return; }
   var k = tgGuardaUndo({ tipo: "compra", ids: nuevos.map(function (x) { return x.id; }), txt: txt, origen: origen });
-  tgEnviar("🛒 Apuntado en la compra", nuevos.map(function (x) { return x.txt; }).join(", "),
+  tgEnviar("🛒 Apuntado en la compra", nuevos.map(function (x) { return x.txt; }).join(", ") + (anadirCompra.ya.length ? "\n(Ya estaban: " + anadirCompra.ya.join(", ") + ")" : ""),
     [{ label: "↩ Deshacer", body: "undo#" + k }, { label: "🔀 No era para la compra", body: "mover#" + k }]);
 }
 function tgPreguntarDonde(txt, origen, q) {

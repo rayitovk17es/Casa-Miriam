@@ -25,6 +25,7 @@ pueden convivir en el mismo dispositivo.
   tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
 - **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
   19:00 de los eventos de mañana.
+- **1.5.2**: «leche y huevos» son dos cosas; el bot dice lo que ya estaba en la lista; «queda leche» sin «?» pregunta.
 - **1.5**: revisión completa. Lo apuntado desde Telegram ya no se repite en «Casa · cambios»; la charla del grupo
   (ok, gracias, jaja, emojis, felicitaciones, «llego tarde», «voy al súper», preguntas entre vosotros) no se apunta;
   el bot contesta «¿queda leche?», «¿qué hay mañana?», «¿qué hay que comprar?», «¿qué toca hoy?»; si se contesta a
