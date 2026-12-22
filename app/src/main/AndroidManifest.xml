@@ -3,6 +3,8 @@
 
     <!-- Para el tiempo (Open-Meteo) y los avisos (ntfy) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Para que «Actualizar la app» abra el instalador con la versión nueva -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Para abrirse sola al encender la tablet -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -50,5 +52,11 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
+            <!-- Entrega la APK descargada al instalador de Android -->
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="es.casa.miriam.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

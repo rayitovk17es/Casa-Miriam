@@ -339,6 +339,31 @@ public class MainActivity extends Activity {
     }
 
     /** Lo que el panel (JavaScript) puede pedirle a la tablet. */
+    /** Lee una dirección de la API de GitHub con el permiso de solo lectura. */
+    private String leerGitHub(String url) throws Exception {
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+        c.setRequestProperty("Authorization", "Bearer " + BuildConfig.ACTUALIZAR_TOKEN);
+        c.setRequestProperty("Accept", "application/vnd.github+json");
+        c.setRequestProperty("User-Agent", "CasaNena");
+        c.setConnectTimeout(15000); c.setReadTimeout(20000);
+        try {
+            if (c.getResponseCode() != 200) throw new Exception("GitHub respondió " + c.getResponseCode() + (c.getResponseCode() == 401 ? " (el permiso ha caducado o no es válido)" : ""));
+            InputStream in = c.getInputStream();
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            in.close();
+            return b.toString("UTF-8");
+        } finally { c.disconnect(); }
+    }
+
+    private void avisarJs(final String js) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() { if (web != null) web.evaluateJavascript(js, null); }
+        });
+    }
+
     private File carpetaFotos() {
         File d = new File(getFilesDir(), "fotos");
         if (!d.exists()) d.mkdirs();
@@ -441,6 +466,107 @@ public class MainActivity extends Activity {
                 });
             }
             return ubicacionJson;
+        }
+
+        /** Versión instalada, p. ej. "1.3". */
+        @JavascriptInterface
+        public String version() { return BuildConfig.VERSION_NAME; }
+
+        /** true si la app puede descargarse sola las versiones nuevas (hay permiso de GitHub de solo lectura). */
+        @JavascriptInterface
+        public boolean actualizaSola() { return BuildConfig.ACTUALIZAR_TOKEN.length() > 0; }
+
+        /** Mira en GitHub cuál es la última versión publicada y responde con versionDisponible(etiqueta, nueva). */
+        @JavascriptInterface
+        public void comprobarVersion() {
+            if (!actualizaSola()) return;
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        JSONObject r = new JSONObject(leerGitHub("https://api.github.com/repos/" + BuildConfig.REPO + "/releases/latest"));
+                        final String tag = r.optString("tag_name", "");
+                        final boolean nueva = tag.length() > 0 && !tag.startsWith("v" + BuildConfig.VERSION_NAME + "-");
+                        avisarJs("typeof versionDisponible === 'function' && versionDisponible(" + JSONObject.quote(tag) + ", " + nueva + ")");
+                    } catch (Exception e) { /* sin red: ya se mirará otro día */ }
+                }
+            }).start();
+        }
+
+        /** Descarga la última versión y abre el instalador. Sin permiso de GitHub, abre el enlace en el navegador. */
+        @JavascriptInterface
+        public void actualizar() {
+            if (!actualizaSola()) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            startActivity(new Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("https://github.com/" + BuildConfig.REPO + "/releases/latest/download/casa.apk")));
+                        } catch (Exception e) {
+                            avisarJs("actualizacionEstado('error', 'No hay navegador para abrir el enlace')");
+                        }
+                    }
+                });
+                return;
+            }
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    java.net.HttpURLConnection c = null;
+                    try {
+                        avisarJs("actualizacionEstado('buscando', '')");
+                        JSONObject r = new JSONObject(leerGitHub("https://api.github.com/repos/" + BuildConfig.REPO + "/releases/latest"));
+                        org.json.JSONArray as = r.getJSONArray("assets");
+                        String api = null;
+                        for (int i = 0; i < as.length(); i++) if ("casa.apk".equals(as.getJSONObject(i).optString("name"))) api = as.getJSONObject(i).getString("url");
+                        if (api == null) throw new Exception("La última versión no trae casa.apk");
+                        // 1) GitHub responde con una redirección a un enlace temporal; 2) ese enlace se descarga sin el permiso
+                        c = (java.net.HttpURLConnection) new java.net.URL(api).openConnection();
+                        c.setInstanceFollowRedirects(false);
+                        c.setRequestProperty("Authorization", "Bearer " + BuildConfig.ACTUALIZAR_TOKEN);
+                        c.setRequestProperty("Accept", "application/octet-stream");
+                        c.setRequestProperty("User-Agent", "CasaNena");
+                        c.setConnectTimeout(15000); c.setReadTimeout(30000);
+                        int cod = c.getResponseCode();
+                        String destino = c.getHeaderField("Location");
+                        if (cod / 100 == 3 && destino != null) {
+                            c.disconnect();
+                            c = (java.net.HttpURLConnection) new java.net.URL(destino).openConnection();
+                            c.setRequestProperty("User-Agent", "CasaNena");
+                            c.setConnectTimeout(15000); c.setReadTimeout(60000);
+                            cod = c.getResponseCode();
+                        }
+                        if (cod != 200) throw new Exception("GitHub respondió " + cod);
+                        long total = c.getContentLength(), hecho = 0; int ultimo = -1;
+                        File f = ApkProvider.archivo(MainActivity.this);
+                        InputStream in = c.getInputStream();
+                        OutputStream out = new FileOutputStream(f);
+                        byte[] buf = new byte[32768]; int n;
+                        while ((n = in.read(buf)) > 0) {
+                            out.write(buf, 0, n); hecho += n;
+                            int pct = total > 0 ? (int) (hecho * 100 / total) : -1;
+                            if (pct != ultimo && pct % 5 == 0) { ultimo = pct; avisarJs("actualizacionEstado('bajando', '" + pct + "')"); }
+                        }
+                        out.close(); in.close();
+                        avisarJs("actualizacionEstado('instalar', '')");
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Intent i = new Intent(Intent.ACTION_VIEW);
+                                i.setDataAndType(Uri.parse("content://" + ApkProvider.AUTORIDAD + "/casa.apk"), "application/vnd.android.package-archive");
+                                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                                try { startActivity(i); }
+                                catch (Exception e) { avisarJs("actualizacionEstado('error', " + JSONObject.quote("No se pudo abrir el instalador: " + e.getMessage()) + ")"); }
+                            }
+                        });
+                    } catch (Exception e) {
+                        avisarJs("actualizacionEstado('error', " + JSONObject.quote(String.valueOf(e.getMessage())) + ")");
+                    } finally {
+                        if (c != null) c.disconnect();
+                    }
+                }
+            }).start();
         }
 
         /** Carpeta privada donde se guardan las fotos de la familia (file://…/fotos/). */

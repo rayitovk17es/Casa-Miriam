@@ -429,6 +429,10 @@ var CONFIG = {
   .infoSec p, .infoSec li { font-size:18px; line-height:1.5; color:var(--choco); } .infoSec ul { padding-left:22px; margin:6px 0 10px 0; }
   .infoSec b { color:var(--cafe); font-weight:600; } .infoSec code { background:#f3e6d4; border-radius:6px; padding:1px 7px; font-family:inherit; }
   .infoSec .ojo { background:#fbefd2; border-radius:12px; padding:10px 14px; font-size:16px; margin:8px 0 12px 0; }
+  .lolaAct { display:flex; gap:18px; align-items:center; background:linear-gradient(120deg,#fff4cf,#fde7d6); border-radius:18px; padding:14px 18px; margin:6px 0 10px 0; }
+  .lolaAct img { width:120px; height:120px; object-fit:contain; } .lolaAct > div { flex:1; }
+  .lolaAct b { font-size:20px; color:var(--cafe); } .lolaAct p { margin:6px 0 12px 0; }
+  #actEstado { font-size:16px; color:var(--suave); margin-top:10px; }
   /* ---------- Nenapuntos ---------- */
   #v-puntos { overflow-y:auto; } #v-puntos.on { display:block; }
   #npIn { max-width:1240px; margin:0 auto; padding:4px 6px 40px 6px; }
@@ -1865,7 +1869,7 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.2";
+var VERSION_APP = "1.3";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
@@ -1969,9 +1973,10 @@ function infoHtml() {
      "<ul><li>El día del cumple de alguien de casa (un evento de tipo cumpleaños de esa persona), la tablet se pone de fiesta: aviso en Inicio, celebración con confeti, confeti en el salvapantallas y felicitación en el mensaje de la mañana.</li>" +
      "<li>Una semana antes del cumple de cualquier otra persona apuntada (amigos, primos…) llega a Telegram <i>«¿Está el regalo?»</i> con un botón para apuntarlo en la compra.</li>" +
      "<li>Para que salgan los de " + esc(P.join(" y ")) + ", apuntad su cumple como evento de tipo Cumpleaños, para esa persona y repetido cada año.</li></ul>"],
-    ["", "super_nena.png", "Actualizar la app",
-     "<ul><li>Las versiones nuevas se descargan del mismo enlace y se <b>instalan encima</b> de la anterior, sin desinstalar: no se pierde nada.</li>" +
-     "<li>Si Google Play Protect avisa, tocad <b>Más detalles → Instalar de todos modos</b>. Es normal con apps que no vienen de la Play Store.</li></ul>"]
+    ["", "lola.png", "Actualizar la app",
+     "<ul><li>Las versiones nuevas se instalan <b>encima</b> de la anterior, sin desinstalar: no se pierde nada.</li>" +
+     "<li>Si Google Play Protect avisa, tocad <b>Más detalles → Instalar de todos modos</b>. Es normal con apps que no vienen de la Play Store. La primera vez, Android pedirá permitir que Casa instale apps: decid que sí.</li></ul>" +
+     actualizarHtml()]
   ];
   var h = '<div class="cab"><img src="nena.webp" alt=""><div><h1>Cómo funciona la app</h1><div class="ver">Casa de ' + esc(P.join(", ")) + ", Carlota, Héctor y Nena · versión " + VERSION_APP +
           '</div></div><span class="volver" onclick="cerrarInfo()">← Volver</span></div><div class="infoIdx">';
@@ -2446,6 +2451,43 @@ function eventoDeshacer(id, aCompra) {
   return false;
 }
 
+
+// =====================================================================
+//  ACTUALIZAR LA APP (con la aprobación previa de Lola)
+// =====================================================================
+function versionApp() { try { return Tablet.version(); } catch (e) { return VERSION_APP; } }
+function actualizaSola() { try { return !!Tablet.actualizaSola(); } catch (e) { return false; } }
+function actualizarHtml() {
+  var nueva = S.verNueva && S.verNueva.nueva;
+  return '<div class="lolaAct"><img src="lola.png" alt="Lola"><div><b>Versión ' + esc(versionApp()) + " · aprobada por Lola 🐾</b>" +
+    "<p>" + (nueva ? "🎉 Hay una versión nueva: <b>" + esc(S.verNueva.tag.replace(/^v/, "").replace(/-\d+$/, "")) + "</b>. Lola ya le ha dado el visto bueno." :
+                     "Lola revisa cada versión antes de que llegue a vuestra tablet.") + "</p>" +
+    '<span class="boton lleno" onclick="actualizarApp()">⬇️ Actualizar la app</span><div id="actEstado">' +
+    (actualizaSola() ? "Se descarga sola y se abre el instalador: solo hay que tocar <b>Instalar</b>." :
+                       "Se abre la descarga en el navegador; cuando termine, tocad el archivo descargado e <b>Instalar</b>.") + "</div></div></div>";
+}
+function actualizarApp() {
+  if (!window.Tablet || !Tablet.actualizar) { pie("Esto solo funciona en la tablet", true); return; }
+  Tablet.actualizar();
+  if (!actualizaSola()) actualizacionEstado("navegador", "");
+}
+// La llama Android durante la descarga
+function actualizacionEstado(est, txt) {
+  var e = $("actEstado"); if (!e) return;
+  e.innerHTML = est === "buscando" ? "🔎 Buscando la última versión…" :
+                est === "bajando" ? "⬇️ Descargando… " + (+txt >= 0 ? txt + "%" : "") + '<div class="npBarra"><i style="width:' + Math.max(3, +txt) + '%"></i></div>' :
+                est === "instalar" ? "✅ Descargada. Tocad <b>Instalar</b> en la ventana de Android." :
+                est === "navegador" ? "Abriendo la descarga en el navegador… Cuando termine, tocad el archivo descargado." :
+                '<span style="color:#c2452d">No se ha podido: ' + esc(txt) + ". Probad otra vez en un rato.</span>";
+}
+// Una vez al día se mira si hay versión nueva
+function versionDisponible(tag, nueva) { S.verNueva = { tag: tag, nueva: !!nueva, t: ahora() }; guardar(); }
+function revisarVersion() {
+  if (!actualizaSola()) return;
+  if (S.verNueva && ahora() - S.verNueva.t < 20 * 3600000) return;
+  try { Tablet.comprobarVersion(); } catch (e) {}
+}
+
 // ---------- Clima del salvapantallas de día ----------
 // lluvia (paraguas), frio (gorro), sol (gafas y toalla) o nublado (bufanda)
 function climaNena() {
@@ -2630,7 +2672,9 @@ function pintarConfig() {
   var P = cfgTmp.personas, h = "", i, j, t;
   // Quiénes sois
   h += '<div class="cfgSec"><h3>ℹ️ Información de la app</h3><div class="nota" style="margin-bottom:10px">Todo lo que hace la app, cuándo avisa, cómo se conectan los iPhone y de dónde salen los calendarios.</div>' +
-       '<span class="boton lleno" onclick="abrirInfo()">Ver cómo funciona la app</span></div>';
+       '<span class="boton lleno" onclick="abrirInfo()">Ver cómo funciona la app</span> ' +
+       '<span class="boton" onclick="abrirInfo();setTimeout(function(){var x=document.querySelectorAll(\'.infoSec\');infoIr(x[x.length-1].id)},50)">' +
+       (S.verNueva && S.verNueva.nueva ? "🎉 Hay versión nueva: actualizar" : "⬇️ Actualizar la app") + "</span></div>";
   h += '<div class="cfgSec"><h3>Quiénes sois</h3><div class="fila2">' +
        '<div><label>Persona 1</label><input type="text" value="' + esc(P[0] || "") + '" oninput="cfgPersona(0,this)"></div>' +
        '<div><label>Persona 2</label><input type="text" value="' + esc(P[1] || "") + '" oninput="cfgPersona(1,this)"></div>' +
@@ -4394,7 +4438,7 @@ function vuelta() {
   if (cfg().tgToken) tgEscuchar(); else leerEntrada();   // Telegram si está puesto; si no, ntfy
   jobEnvio();
   recordatorioNoche();
-  npGenerarHoy(); npResumenNoche();
+  npGenerarHoy(); npResumenNoche(); revisarVersion();
   var dAh = new Date(), hmAh = dos(dAh.getHours()) + ":" + dos(dAh.getMinutes());
   if (hmAh >= (cfg().avisoEventos || CONFIG.avisoEventos)) avisoRegalos();
   resumenDomingo();
