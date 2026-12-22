@@ -1865,7 +1865,7 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.1";
+var VERSION_APP = "1.2";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
@@ -1923,9 +1923,26 @@ function infoHtml() {
      "<li><b>Familia</b> (botón a la derecha dentro de Nenapuntos): crear, cambiar o <b>borrar</b> tareas y premios, qué días salen, cuáles se aprueban solas, el reto, la hora del resumen, activar a Héctor y corregir el saldo (queda apuntado con el motivo).</li></ul>"],
     ["", "nena.webp", "Telegram",
      "<ul><li>El bot " + esc(bot) + " está en vuestro grupo. Solo hace caso a ese grupo.</li>" +
-     "<li><b>Lo que podéis escribir:</b> cualquier cosa se apunta en la compra (<code>leche, huevos</code>); <code>tarea llamar al fontanero</code>; <code>hecho leche</code> para tachar; <code>lista</code>; <code>tareas</code>; <code>menú</code>; <code>recuerdo …</code>; una foto para el salvapantallas; <code>ayuda</code>.</li>" +
+     "<li><b>Lo que podéis escribir:</b> mirad el apartado <b>«Qué le podéis decir al bot»</b>: eventos con palabras normales, compra, tareas, recuerdos, fotos y menú.</li>" +
      "<li><b>Avisos:</b> a las <b>" + hT + "</b> el resumen de la mañana (qué día va a hacer, eventos, tareas, deberes y lo que quizá falte en casa); a las <b>" + esc(hE) + "</b> lo de mañana; " + (hN ? "a las <b>" + esc(hN) + "</b> las tareas que quedan; " : "") + "a las <b>" + esc(hP) + "</b> los Nenapuntos; y el <b>domingo a partir de las 18:00</b>, la semana que viene (eventos, días sin cole, deberes, tareas y menú). Los botones de los mensajes funcionan al momento.</li>" +
      "<li>En el botón <b>Móviles</b> está el QR para meter el bot en el grupo.</li></ul>"],
+    ["", "nena_huella.png", "Qué le podéis decir al bot",
+     "<p>Se escribe en el grupo de Telegram como si fuera una persona. Estos son los ejemplos que entiende:</p>" +
+     "<ul><li><b>📅 Al calendario</b> (cualquier frase que diga un día):<ul>" +
+     "<li><code>el sábado que viene hemos quedado con Lara para hacer barbacoa</code> → 🍖 Barbacoa con Lara, sábado</li>" +
+     "<li><code>Carlota tiene dentista el jueves a las 5</code> → Dentista, jueves 17:00, para Carlota</li>" +
+     "<li><code>mañana a las 10:30 pediatra de Héctor</code> · <code>pasado mañana reunión del cole a las 17h</code></li>" +
+     "<li><code>cumple de Lucía el 9 de enero</code> (se repite cada año) · <code>el 3/1 vamos al cine con Carlota</code></li>" +
+     "<li><code>el martes de la semana que viene peluquería de Nena a las 11 de la mañana</code> · <code>comida con Pepe y Ana el domingo a mediodía</code></li></ul>" +
+     "Entiende <i>hoy, mañana, pasado mañana, el viernes, el sábado que viene</i> (el próximo que llega), <i>el martes de la semana que viene</i>, <i>el 15, el 15 de enero, 15/1</i> y horas como <i>a las 5</i> (si no decís «de la mañana», de 1 a 7 entiende tarde), <i>a las 9 de la noche, a las 17:30, a las 5 y media, a mediodía</i>. " +
+     "El bot contesta qué ha apuntado, con dos botones: <b>↩ Deshacer</b> y <b>🛒 Era para la compra</b>. La hora, el tipo o la persona se cambian tocando el evento en la tablet o en el iPhone.</li>" +
+     "<li><b>🛒 A la compra:</b> cualquier otra cosa: <code>leche</code>, <code>huevos, tomates, pan</code>. Para tachar: <code>hecho leche</code>. <code>lista</code> manda la lista con un botón por cosa.</li>" +
+     "<li><b>🧹 Tareas:</b> <code>tarea llamar al fontanero</code> la añade para hoy; <code>tareas</code> manda las de hoy con botones ✔.</li>" +
+     "<li><b>📖 Recuerdos:</b> <code>recuerdo Héctor ha dicho agua por primera vez</code>.</li>" +
+     "<li><b>📸 Fotos:</b> mandad una foto (con texto si queréis) y va al salvapantallas. Con el texto <code>recuerdo …</code> se guarda también en Recuerdos.</li>" +
+     "<li><b>🍽 Menú:</b> <code>menú</code> manda el de la semana.</li>" +
+     "<li><b>Botones de los avisos:</b> ✔ tareas y deberes hechos, ✅ aprobar Nenapuntos o premios, 💗 dar un Nenacorazón, 🛒 apuntar un regalo.</li>" +
+     "<li><code>ayuda</code> manda este resumen al grupo.</li></ul>"],
     ["", "nena-lluvia.webp", "Los iPhone",
      "<p>Todo funciona <b>solo con la wifi de casa</b>: los iPhone hablan directamente con la tablet, sin pasar por internet.</p>" +
      "<ul><li><b>La web de casa:</b> botón <b>Móviles</b> → primer QR" + (ip ? " (ahora mismo <code>" + esc(ip) + "</code>)" : "") + ". PIN <b>" + esc(c.pin) + "</b>. En Safari: Compartir → <i>Añadir a pantalla de inicio</i> y queda como una app más. Tiene lo mismo que la tablet y permite añadir y cambiar eventos, deberes, tareas y compra, y aprobar Nenapuntos.</li>" +
@@ -2312,6 +2329,121 @@ function resumenDomingo() {
   var mt = menuTexto(iso(lun), 7);
   txt += mt ? "\n\n🍽 Menú:\n" + mt : "\n\n🍽 Aún no hay menú para la semana: se prepara en Compra → Menú de la semana.";
   encolar("🗓 La semana que viene", txt, ["calendar"]);
+}
+
+
+// =====================================================================
+//  EVENTOS ESCRITOS EN TELEGRAM CON PALABRAS NORMALES
+//  «el sábado que viene hemos quedado con Lara para hacer barbacoa» → 🍖 Barbacoa con Lara · sáb
+//  «Carlota tiene dentista el jueves a las 5» → Dentista · jue 17:00 · Carlota
+//  Si una frase lleva un día (hoy, mañana, el viernes, el 15 de enero…) y algo más, se apunta como evento;
+//  el mensaje de confirmación trae botones para deshacerlo o pasarlo a la compra.
+// =====================================================================
+var DIAS_TXT = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+var MESES_TXT = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function sinTildes(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+// Devuelve { f, h, resto } o null si no hay fecha
+function leerFechaTexto(texto, base) {
+  var t = " " + sinTildes(texto).toLowerCase().replace(/\s+/g, " ") + " ", hoyD = base || new Date(), f = null, r, quita = [];
+  function d0(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  hoyD = d0(hoyD);
+  // --- día
+  if ((r = / (el |este |esta |el proximo |el pr[oó]ximo |proximo )?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)( que viene| proximo| de la semana que viene| de la proxima semana)? /.exec(t))) {
+    var wd = DIAS_TXT.indexOf(r[2]), n = (wd - hoyD.getDay() + 7) % 7;
+    if (n === 0) n = 7;
+    if (/semana/.test(r[3] || "")) { var lunesSig = sumaDias(hoyD, 7 - ((hoyD.getDay() + 6) % 7)); f = sumaDias(lunesSig, (wd + 6) % 7); }
+    else f = sumaDias(hoyD, n);
+    quita.push(r[0]);
+  } else if ((r = / pasado manana /.exec(t))) { f = sumaDias(hoyD, 2); quita.push(r[0]); }
+  else if ((r = / (?<!(?:la|esta) )manana /.exec(t))) { f = sumaDias(hoyD, 1); quita.push(r[0]); }
+  else if ((r = / (el (dia )?|dia )?(\d{1,2})( de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre))?( de \d{4})? /.exec(t)) && (r[1] || r[4])) {
+    var dia = +r[3], mes = r[5] ? MESES_TXT.indexOf(r[5]) : hoyD.getMonth(), anio = r[6] ? +r[6].replace(/\D/g, "") : hoyD.getFullYear();
+    f = new Date(anio, mes, dia);
+    if (f.getDate() !== dia) f = null;
+    else if (f < hoyD && !r[6]) f = r[5] ? new Date(anio + 1, mes, dia) : new Date(anio, mes + 1, dia);
+    if (f) quita.push(r[0]);
+  } else if ((r = / (el )?(\d{1,2})[\/\-.](\d{1,2})([\/\-.](\d{2,4}))? /.exec(t))) {
+    var an = r[5] ? (+r[5] < 100 ? 2000 + +r[5] : +r[5]) : hoyD.getFullYear();
+    f = new Date(an, +r[3] - 1, +r[2]);
+    if (f.getDate() !== +r[2]) f = null;
+    else if (f < hoyD && !r[5]) f = new Date(an + 1, +r[3] - 1, +r[2]);
+    if (f) quita.push(r[0]);
+  } else if ((r = / (hoy|esta tarde|esta noche|esta manana) /.exec(t))) { f = hoyD; quita.push(r[1] === "hoy" ? r[0] : " "); }
+  if (!f) return null;
+  // --- hora
+  var h = "", hh, mm = 0, parte = "";
+  if ((r = / a (?:las|la) (\d{1,2})(?:[:.h](\d{2})| y (media|cuarto)| menos cuarto)?(?: ?h)?( de la (manana|tarde|noche)| del mediodia| en punto)? /.exec(t))) {
+    hh = +r[1]; mm = r[2] ? +r[2] : r[3] === "media" ? 30 : r[3] === "cuarto" ? 15 : 0;
+    if (/menos cuarto/.test(r[0])) { hh -= 1; mm = 45; }
+    parte = r[5] || "";
+    if (parte === "tarde" || parte === "noche") { if (hh < 12) hh += 12; }
+    else if (!parte && hh >= 1 && hh <= 7) hh += 12;             // «a las 5» casi siempre es por la tarde
+    quita.push(r[0]);
+  } else if ((r = / (\d{1,2})[:.](\d{2}) /.exec(t))) { hh = +r[1]; mm = +r[2]; quita.push(r[0]); }
+  else if ((r = / a mediodia /.exec(t))) { hh = 14; quita.push(r[0]); }
+  if (hh != null && hh < 24 && mm < 60) h = dos(hh) + ":" + dos(mm);
+  // --- lo que queda es el qué
+  var resto = t;
+  quita.forEach(function (q) { resto = resto.replace(q, " "); });
+  resto = resto.replace(/ (por la|esta) (manana|tarde|noche) /g, " ").replace(/\s+/g, " ").trim();
+  return { f: iso(f), h: h, resto: resto };
+}
+// Del resto de la frase saca un título corto y bonito
+function tituloDeFrase(resto, original) {
+  var t = resto, quien = [], m, conQ = "", act = "";
+  // conservar las mayúsculas y tildes originales de las palabras que quedan
+  var orig = {}; String(original).split(/\s+/).forEach(function (w) { var k = sinTildes(w).toLowerCase().replace(/[^\wñ]/g, ""); if (k) orig[k] = w.replace(/[.,;!?¡¿]+$/g, "").replace(/^[¡¿]+/, ""); });
+  function bonito(s) { return s.split(" ").map(function (w) { var k = w.replace(/[^\wñ]/g, ""); return orig[k] && orig[k].toLowerCase() !== orig[k] ? orig[k] : (orig[k] || w); }).join(" "); }
+  // quién de casa
+  for (var j = 0; j < CONFIG.familia.length; j++) {
+    var nn = sinTildes(nombreFam(j)).toLowerCase();
+    if (new RegExp("\\b" + nn + "\\b").test(t)) {
+      quien.push(j);
+      t = t.replace(new RegExp("^" + nn + " (tiene|va a|va al|va a la|se va a|hace|juega) ?"), "");   // «Carlota tiene dentista» → «dentista»
+    }
+  }
+  t = t.replace(/^(evento|cita|plan|apunta|apuntad|apuntar|recordad|recuerda|ojo)[:\s]+/, "")
+       .replace(/^(hemos quedado|quedamos|hemos dicho de|nos vamos|vamos|tenemos|hay|habra|toca) ?(que |a la |al |a )?/, "")
+       .replace(/^(a |en |de )/, "").replace(/ (para|de|del|a|al|en|con|el|la|los|las|y)$/, "").trim();
+  if ((m = /\bcon (.+?)(?= para | a | en |$)/.exec(t))) conQ = m[1];
+  if ((m = /\bpara (?:hacer (?:una |un )?|ir (?:a |al |a la )?|tomar |comer |cenar |ver |celebrar )?(.+?)(?= con |$)/.exec(t))) act = m[1];
+  var tit;
+  if (act) tit = act + (conQ ? " con " + conQ : "");
+  else tit = t;
+  tit = trim(bonito(tit)).replace(/\s+/g, " ");
+  if (!tit) return null;
+  tit = tit.charAt(0).toUpperCase() + tit.substr(1);
+  // nombres propios tras «con» en mayúscula (lara → Lara), sin tocar artículos
+  tit = tit.replace(/\bcon ([a-zñáéíóú]+)/g, function (x, w) { return /^(los|las|el|la|mis|tus|sus|unos|unas|amigos|amigas|primos|primas|abuelos|tios|tíos|vecinos)$/.test(w) ? x : "con " + w.charAt(0).toUpperCase() + w.substr(1); });
+  return { t: tit, quien: quien };
+}
+// ¿Es un evento? Devuelve el evento creado o null (y entonces sigue siendo compra)
+function eventoDesdeTexto(texto, origen) {
+  var explicito = /^\s*(evento|cita|plan)\b/i.test(texto);
+  var fx = leerFechaTexto(texto); if (!fx) return null;
+  var tt = tituloDeFrase(fx.resto, texto); if (!tt) return null;
+  var palabras = tt.t.split(/\s+/).length;
+  if (!explicito && (palabras < 2 && !adivinaCat(tt.t) || /^comprar\b/i.test(tt.t))) return null;   // «pan para mañana» sigue a la compra
+  var cat = /\b(coche|itv|taller|mec[aá]nico)\b/i.test(tt.t) ? "otro" : adivinaCat(tt.t) || (/\bcon [A-ZÁÉÍÓÚÑ]/.test(tt.t) ? "amigos" : "otro");
+  var e = { id: S.sig++, t: tt.t, f: fx.f, h: fx.h, cat: cat, quien: tt.quien, rep: cat === "cumple" ? "anual" : "", nota: "", aviso: 1, desde: "telegram" };
+  S.eventos.push(e);
+  cambio("📅 Nuevo: " + emojiCat(cat) + " " + e.t + " · " + fechaBonita(e.f) + (e.h ? " " + e.h : "") + (origen ? " (" + origen + ")" : ""));
+  return e;
+}
+function confirmarEventoTg(e) {
+  if (!tgActivo()) return;
+  tgEnviar("📅 Apuntado en el calendario", emojiCat(e.cat) + " " + e.t + "\n" + fechaBonita(e.f) + (e.h ? " · " + e.h : " · todo el día") +
+    (e.quien.length ? " · " + e.quien.map(nombreFam).join(", ") : "") + "\nTe aviso la víspera a las " + (cfg().avisoEventos || CONFIG.avisoEventos) + ". Para cambiar la hora o el tipo, tocadlo en la tablet o en el iPhone.",
+    [{ label: "↩ Deshacer", body: "evdel#" + e.id }, { label: "🛒 Era para la compra", body: "evcompra#" + e.id }]);
+}
+function eventoDeshacer(id, aCompra) {
+  for (var i = 0; i < S.eventos.length; i++) if (S.eventos[i].id === id) {
+    var e = S.eventos.splice(i, 1)[0];
+    cambio("↩ Quitado: " + e.t);
+    if (aCompra) anadirCompra(e.t, "Telegram");
+    return true;
+  }
+  return false;
 }
 
 // ---------- Clima del salvapantallas de día ----------
@@ -2969,7 +3101,9 @@ function procesarMensaje(t, origen, q) {
   if (b === "tareas" || b === "hoy") { enviarTareas(); return; }
   if (b === "ayuda" || b === "help") {
     publicar("Casa · cómo usarme", "Escribid aquí:\n• leche, huevos → a la compra\n• tarea llamar al fontanero → nueva tarea\n" +
-      "• hecho leche → tacharlo\n• lista → la compra con botones\n• tareas → las de hoy con botones\n• recuerdo Héctor ha dicho «agua» → a Recuerdos\n• menú → el menú de la semana\n• una foto → al salvapantallas de la tablet", ["bulb"]);
+      "• hecho leche → tacharlo\n• lista → la compra con botones\n• tareas → las de hoy con botones\n" +
+      "• el sábado que viene barbacoa con Lara → al calendario (vale cualquier frase con un día: mañana, el viernes a las 5, el 15 de enero…)\n" +
+      "• recuerdo Héctor ha dicho «agua» → a Recuerdos\n• menú → el menú de la semana\n• una foto → al salvapantallas de la tablet", ["bulb"]);
     return;
   }
   if ((r = /^hecho#(\d+)$/.exec(b))) { quitar("tareas", +r[1], origen, q != null && q >= 0 ? q : null); return; }   // botón ✔
@@ -2990,6 +3124,8 @@ function procesarMensaje(t, origen, q) {
     if (!buscarYQuitar(r[2], origen)) publicar("Casa", "No encuentro «" + r[2] + "» en las listas", ["question"]);
     return;
   }
+  var evT = eventoDesdeTexto(t, origen);           // «el sábado barbacoa con Lara» → calendario
+  if (evT) { confirmarEventoTg(evT); return; }
   anadirCompra(t, origen);
 }
 
@@ -3092,6 +3228,8 @@ function tgProcesar(u) {
     else if ((r = /^compra#(\d+)$/.exec(data))) hecho = quitar("compra", +r[1], quien + " por Telegram");
     else if ((r = /^deber#(\d+)$/.exec(data))) hecho = marcarDeber(+r[1], quien + " por Telegram");
     else if ((r = /^regalo#(\d+)$/.exec(data))) hecho = regaloAlaCompra(+r[1]);
+    else if ((r = /^evdel#(\d+)$/.exec(data))) hecho = eventoDeshacer(+r[1], false);
+    else if ((r = /^evcompra#(\d+)$/.exec(data))) hecho = eventoDeshacer(+r[1], true);
     tgLlamar("answerCallbackQuery", { callback_query_id: cq.id, text: hecho ? "✔ Hecho" : "Ya estaba hecho" });
     // Se quita ese botón del mensaje para que se vea lo que queda
     var kb = (cq.message.reply_markup && cq.message.reply_markup.inline_keyboard) || [], nuevo = [], i;

@@ -25,6 +25,9 @@ pueden convivir en el mismo dispositivo.
   tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
 - **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
   19:00 de los eventos de mañana.
+- **1.2**: eventos al calendario escribiendo en Telegram con palabras normales («el sábado que viene barbacoa con
+  Lara», «Carlota tiene dentista el jueves a las 5»), con botones Deshacer / Era para la compra; apartado
+  «Qué le podéis decir al bot» en la información de la app.
 - **1.1**: fotos de la familia mandadas al grupo de Telegram (salvapantallas Nena / fotos / las dos), modo cumpleaños
   y aviso de regalos, Recuerdos (frases graciosas y primeras veces, «un día como hoy»), menú de la semana con
   ingredientes a la compra, resumen del domingo, Nena con el consejo de ropa en Inicio, dibujos en las misiones.
