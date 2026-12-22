@@ -1,4 +1,4 @@
-# Casa · panel familiar (Miriam, Oscar, Carlota, Héctor y Nena)
+# Casa · panel familiar (Myriam, Oscar, Carlota, Héctor y Nena)
 
 App Android para una tablet de pared (PEAQ MIA TAB 11, Android 15). Es un WebView a pantalla
 completa que carga `app/src/main/assets/casa-tablet.html`. Todo vive en la tablet, sin servidor.
@@ -19,7 +19,7 @@ pueden convivir en el mismo dispositivo.
   Aviso la tarde anterior por Telegram con botones ✔ y recordatorio por la mañana si siguen pendientes.
 - **Compra inteligente**: lista agrupada por secciones del súper, "🔎 Revisa si queda…" según el ritmo
   al que compráis cada cosa (aprende de vosotros; "Aún queda" lo retrasa) y "Compradas antes" con buscador.
-- **Tareas de casa** (reparto Miriam/Oscar) y **Cómo vamos**.
+- **Tareas de casa** (reparto Myriam/Oscar) y **Cómo vamos**.
 - **Iconos del tiempo** dibujados para la app.
 - **Del iPhone a la tablet**: lo que apuntéis en un calendario del iPhone llamado "Casa" se manda a la
   tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
