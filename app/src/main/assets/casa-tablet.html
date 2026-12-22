@@ -1770,12 +1770,12 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.0.1";
+var VERSION_APP = "1.0.2";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
 function infoHtml() {
-  var c = cfg(), P = c.personas, bot = S.tgBot && S.tgBot.username ? "@" + S.tgBot.username : "@CasaNena_bot", ip = "";
+  var c = cfg(), P = c.personas, bot = S.tgBot ? "@" + S.tgBot : "@CasaNena_bot", ip = "";
   try { ip = window.Tablet && Tablet.servidor ? Tablet.servidor() : ""; } catch (e) {}
   var hT = dos(c.horaTareas == null ? CONFIG.horaTareas : c.horaTareas) + ":00", hE = c.avisoEventos || CONFIG.avisoEventos, hN = c.recordatorioNoche || "", hP = S.np ? S.np.hora : "20:30";
   var salva = c.salva == null ? 10 : c.salva;
@@ -2529,7 +2529,12 @@ function tgLlamar(metodo, params, ok, ko, espera) {
     var r; try { r = JSON.parse(txt); } catch (e) { r = null; }
     if (r && r.ok) { if (ok) ok(r.result); } else if (ko) ko(r && r.description ? r.description : "respuesta rara");
   }, function (st, txt) {
-    var d = ""; try { d = JSON.parse(txt).description; } catch (e) {}
+    var d = "", j = null; try { j = JSON.parse(txt); d = j.description; } catch (e) {}
+    // El grupo pasó a supergrupo (pasa al cambiar algunos ajustes del grupo): nuevo id, se reintenta una vez
+    if (j && j.parameters && j.parameters.migrate_to_chat_id && S.tgChat && String(params.chat_id) === String(S.tgChat.id)) {
+      S.tgChat.id = j.parameters.migrate_to_chat_id; guardar();
+      params.chat_id = S.tgChat.id; tgLlamar(metodo, params, ok, ko, espera); return;
+    }
     if (ko) ko(d || st || "sin red");
   }, "application/x-www-form-urlencoded", espera);
 }
@@ -2575,10 +2580,18 @@ function tgProcesar(u) {
   var m = u.message, cq = u.callback_query, P = cfg().personas, q, quien;
   if (!S.tgUsuarios) S.tgUsuarios = {};
   if (m && m.chat) {
-    if (!S.tgChat) {                            // el primer chat que escribe queda vinculado
+    var esGrupo = m.chat.type === "group" || m.chat.type === "supergroup";
+    if (m.migrate_to_chat_id && S.tgChat && m.chat.id === S.tgChat.id) { S.tgChat.id = m.migrate_to_chat_id; guardar(); return; }
+    if (S.tgChat && S.tgChat.privado && esGrupo) S.tgChat = null;   // estaba vinculado a un chat privado: el grupo tiene preferencia
+    if (!S.tgChat && !esGrupo) {               // chat privado con el bot: se explica y no se vincula
+      tgLlamar("sendMessage", { chat_id: m.chat.id, text: "🐾 ¡Hola! Soy la tablet de casa. Añádeme al grupo de la familia (botón Móviles de la tablet → QR de Telegram) y os avisaré ahí de todo." });
+      return;
+    }
+    if (!S.tgChat) {                            // el primer grupo que escribe (o que añade al bot) queda vinculado
       S.tgChat = { id: m.chat.id, nombre: m.chat.title || m.chat.first_name || "chat" };
       tgEnviar("🐾 Hola, soy la tablet de casa",
-        "Este chat queda vinculado. Escribid aquí lo que haga falta comprar (leche, huevos…), «tarea …», «hecho …», «lista» o «tareas». Os iré avisando de todo.", null);
+        "Este chat queda vinculado. Escribid aquí lo que haga falta comprar (leche, huevos…), «tarea …», «hecho …», «lista» o «tareas». Os iré avisando de todo." +
+        (S.tgLeeTodo === false ? "\n\n⚠️ Ahora mismo solo veo los botones y los comandos con /. Para que lea todo lo que escribís: en @BotFather → /setprivacy → Disable, y sacadme y volvedme a meter en el grupo." : ""), null);
       if ($("cfg").style.display === "block") pintarConfig();
     }
     if (m.chat.id !== S.tgChat.id) return;      // cualquier otro chat se ignora
@@ -2605,6 +2618,15 @@ function tgProcesar(u) {
   }
 }
 
+// Si la tablet cambia de dirección en la wifi, la web y el calendario de los iPhone dejan de ir: se avisa
+function avisarCambioIp() {
+  var u = ""; try { u = window.Tablet && Tablet.servidor ? Tablet.servidor() : ""; } catch (e) {}
+  if (!u) return;
+  if (S.ipUlt && S.ipUlt !== u)
+    encolar("📶 La tablet ha cambiado de dirección", "La web de casa ahora está en " + u + "\nEn los iPhone: abrid la web desde el QR nuevo (botón Móviles) y volved a suscribir el calendario; el de antes dejará de actualizarse." +
+      "\nPara que no vuelva a pasar: en el router, reservad la IP de la tablet.", ["signal"]);
+  if (S.ipUlt !== u) { S.ipUlt = u; guardar(); }
+}
 // =====================================================================
 //  API para el panel de los móviles (la sirve la app en http://IP:8080)
 //  La llama la parte Android; aquí se comprueba el PIN y se aplican los cambios.
@@ -3411,7 +3433,7 @@ function icsTexto() {
 // =====================================================================
 function tgConocerBot() {
   if (tgConocerBot.pidiendo) return; tgConocerBot.pidiendo = true;
-  tgLlamar("getMe", {}, function (r) { tgConocerBot.pidiendo = false; S.tgBot = r.username; guardar(); },
+  tgLlamar("getMe", {}, function (r) { tgConocerBot.pidiendo = false; S.tgBot = r.username; S.tgLeeTodo = !!r.can_read_all_group_messages; S.tgBotT = ahora(); guardar(); },
            function () { tgConocerBot.pidiendo = false; });
 }
 function tgPedirInvitacion(listo) {
@@ -3429,6 +3451,8 @@ function pintarConectar(url) {
   else if (!S.tgChat) { tg = "https://t.me/" + S.tgBot + "?startgroup=casa"; tgTxt = "Escanéalo para <b>crear el grupo de la familia</b> con Nena dentro. Elige o crea el grupo y añade también al otro."; }
   else if (S.tgInvita) { tg = S.tgInvita; tgTxt = "Escanéalo para <b>entrar al grupo</b> «" + esc(S.tgChat.nombre) + "»."; }
   else { tg = "https://t.me/" + S.tgBot; tgTxt = "Grupo «" + esc(S.tgChat.nombre) + "» vinculado. Para que este QR invite al grupo, haced a Nena administradora del grupo."; }
+  if (S.tgBot && S.tgLeeTodo === false) tgTxt = '<span style="color:#c2452d">⚠️ El bot todavía no puede leer lo que escribís en el grupo (los botones sí funcionan). En @BotFather: <b>/setprivacy</b> → @' + esc(S.tgBot) +
+    " → <b>Disable</b>. Si ya estaba en el grupo, sacadlo y volvedlo a meter.</span><br>" + tgTxt;
   h = '<div style="font-size:25px;color:var(--cafe);margin-bottom:12px">Conectar los móviles</div><div class="qrs">' +
     '<div class="qr"><b>📱 Casa en el móvil</b>' + (url ? '<canvas id="qrW"></canvas><span class="tema">' + esc(url) + "</span>" +
       "<p>Con la <b>wifi de casa</b>, escanéalo y pon el PIN <b>" + esc(CONFIG.pin) + "</b>. Luego en Safari: Compartir → <b>Añadir a pantalla de inicio</b>.</p>"
@@ -3737,7 +3761,8 @@ function vuelta() {
   generarDia();
   avisoEventos();
   leerUbicacion();
-  if (cfg().tgToken && !S.tgBot) tgConocerBot();
+  if (cfg().tgToken && (!S.tgBot || (!S.tgLeeTodo && ahora() - (S.tgBotT || 0) > 600000))) tgConocerBot();   // se vuelve a mirar cada 10 min mientras no lea el grupo
+  avisarCambioIp();
   if (cfg().tgToken) tgEscuchar(); else leerEntrada();   // Telegram si está puesto; si no, ntfy
   jobEnvio();
   recordatorioNoche();
