@@ -975,8 +975,9 @@ function cfg() { return S.config; }
 function guardar() { try { localStorage.setItem("casa_estado", JSON.stringify(S)); } catch (e) {} }
 
 // Cada cambio se apunta aquí. El "job" de envío los junta y los manda.
+var cambioSilencio = false;   // mientras se atiende Telegram: ya se confirma allí, no se repite en «Casa · cambios»
 function cambio(texto) {
-  S.cambios.push(texto);
+  if (!cambioSilencio && !/por Telegram\)$|\(Telegram\)$/.test(texto)) S.cambios.push(texto);
   S.ultimoCambio = ahora();
   guardar();
   pintar();
@@ -1874,7 +1875,7 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.4";
+var VERSION_APP = "1.5";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
@@ -1948,6 +1949,8 @@ function infoHtml() {
      "El bot contesta qué ha apuntado, con dos botones: <b>↩ Deshacer</b> y <b>🛒 Era para la compra</b>. La hora, el tipo o la persona se cambian tocando el evento en la tablet o en el iPhone.</li>" +
      "<li><b>🛒 A la compra:</b> cualquier otra cosa: <code>leche</code>, <code>huevos, tomates, pan</code>, <code>falta papel de cocina</code>. El bot contesta qué ha apuntado con <b>↩ Deshacer</b> y <b>🔀 No era para la compra</b> (os pregunta dónde iba). Para tachar: <code>hecho leche</code> (con <b>↩ Volver a ponerlo</b>). <code>lista</code> manda la lista con un botón por cosa.</li>" +
      "<li><b>🤔 Si duda, pregunta:</b> si escribís una frase que no parece compra (<code>a Carlota se le ha caído un diente</code>), el bot pregunta dónde apuntarla: <b>📖 Recuerdo</b>, <b>🧹 Tarea</b>, <b>🛒 Compra</b> o <b>✖ En ningún sitio</b>.</li>" +
+     "<li><b>❓ Preguntas:</b> <code>¿queda leche?</code> (dice si está en la lista y cuándo se compró), <code>¿qué hay que comprar?</code>, <code>¿qué toca hoy?</code>, <code>¿qué hay mañana?</code>, <code>¿qué tenemos esta semana?</code>, <code>¿qué hay este finde?</code>.</li>" +
+     "<li><b>💬 La charla no se apunta:</b> <code>ok</code>, <code>gracias</code>, <code>jajaja</code>, emojis, <code>llego tarde</code>, <code>voy al súper</code> o cualquier otra pregunta entre vosotros (<code>¿vienes a cenar?</code>) no se apuntan en ningún sitio. Si contestáis a un mensaje del bot, os pregunta dónde va.</li>" +
      "<li><b>🧹 Tareas:</b> <code>tarea llamar al fontanero</code> la añade para hoy (con ↩ Deshacer); <code>tareas</code> manda las de hoy con botones ✔.</li>" +
      "<li><b>📖 Recuerdos:</b> <code>recuerdo Héctor ha dicho agua por primera vez</code>.</li>" +
      "<li><b>📸 Fotos:</b> mandad una foto (con texto si queréis) y va al salvapantallas. Con el texto <code>recuerdo …</code> se guarda también en Recuerdos.</li>" +
@@ -2416,7 +2419,7 @@ function tituloDeFrase(resto, original) {
     }
   }
   t = t.replace(/^(evento|cita|plan|apunta|apuntad|apuntar|recordad|recuerda|ojo)[:\s]+/, "")
-       .replace(/^(hemos quedado|quedamos|hemos dicho de|nos vamos|vamos|tenemos|hay|habra|toca) ?(que |a la |al |a )?/, "")
+       .replace(/^(hemos quedado|quedamos|hemos dicho de|nos vamos|me voy|vamos|voy|va|van|tenemos|tengo|hay|habra|toca) ?(que |a la |al |a )?/, "")
        .replace(/^(a |en |de )/, "").replace(/ (para|de|del|a|al|en|con|el|la|los|las|y)$/, "").trim();
   if ((m = /\bcon (.+?)(?= para | a | en |$)/.exec(t))) conQ = m[1];
   if ((m = /\bpara (?:hacer (?:una |un )?|ir (?:a |al |a la )?|tomar |comer |cenar |ver |celebrar )?(.+?)(?= con |$)/.exec(t))) act = m[1];
@@ -2474,8 +2477,8 @@ function tgGuardaUndo(o) {
 function pareceFrase(t) {
   var w = trim(t).split(/\s+/).length;
   if (/[,;\n]/.test(t)) return false;                                   // «leche, huevos» es una lista
-  if (w >= 5) return true;
-  return w >= 3 && /\b(ha|han|he|hemos|has|se|le|les|me|nos|te|est[aá]|estamos|est[aá]n|tiene|tienen|dice|dijo|ayer|porque|qu[eé]|mi|tu|su)\b/i.test(t);
+  if (w >= 9) return true;
+  return w >= 3 && /\b(ha|han|he|hemos|has|se|le|les|me|nos|te|es|son|era|fue|est[aá]|estamos|est[aá]n|tiene|tienen|dice|dijo|quiere|puede|hace|hizo|va|van|viene|vienen|ayer|porque|qu[eé]|mi|tu|su)\b/i.test(t);
 }
 // Lo que llega por Telegram y no es un comando: compra, o pregunta si hay dudas
 function tgTextoLibre(t, origen, q) {
@@ -2484,6 +2487,8 @@ function tgTextoLibre(t, origen, q) {
   tgApuntarCompra(r ? r[1] : t, origen);
 }
 function tgApuntarCompra(txt, origen) {
+  var fxC = /[,;\n]/.test(txt) ? null : leerFechaTexto(txt);
+  if (fxC && fxC.resto) txt = fxC.resto.replace(/ (para|de|del|a|al|en|el|la)$/, "");
   var nuevos = anadirCompra(txt, origen) || [];
   if (!nuevos.length) { tgEnviar("🛒 Ya estaba en la lista", txt, null); return; }
   var k = tgGuardaUndo({ tipo: "compra", ids: nuevos.map(function (x) { return x.id; }), txt: txt, origen: origen });
@@ -2559,6 +2564,60 @@ function borrarDeCompra(id, origen) {
 }
 // «No lo compramos»: deja de sugerirse en «Revisa si queda» (vuelve si un día se compra)
 function noLoCompramos(k) { var r = S.comprado[k]; if (!r) return; r.ignorar = 1; guardar(); pintar(); }
+
+// =====================================================================
+//  TELEGRAM: charla del grupo, preguntas y respuestas al bot
+//  En el grupo también se habla: «ok», «gracias», «jajaja» o un emoji no se apuntan en ningún sitio.
+// =====================================================================
+function limpioTxt(t) { return sinTildes(String(t)).toLowerCase().replace(/[^\wñ\s?¿]/g, " ").replace(/\s+/g, " ").trim(); }
+function esCharla(t) {
+  var c = limpioTxt(t).replace(/[?¿]/g, "").trim();
+  if (!c) return true;                                                     // solo emojis o signos
+  var nombres = CONFIG.familia.map(function (f) { return sinTildes(f.n).toLowerCase(); }).concat(["nena", "bot", "chicos", "chicas", "familia", "cari", "carino", "amor", "a todos", "a todas", "todos", "todas", "equipo", "gente", "guapos", "guapas", "peques", "peque"]);
+  var sinNombre = c.replace(new RegExp("(\\s+(" + nombres.join("|") + "))+$"), "");
+  if (nombres.indexOf(sinNombre) >= 0) return true;                       // solo un nombre: «Nena», «Carlota»
+  if (/^(feliz|felices|felicidades|feliz (navidad|ano|ano nuevo|cumple|cumpleanos|dia|domingo|finde|fin de semana)|felices (fiestas|pascuas|reyes)|prospero ano nuevo)\b/.test(sinNombre)) return true;
+  // avisos personales: «llego tarde», «voy al súper», «ya estoy en casa»
+  var fxCh = leerFechaTexto(t), conPlan = fxCh && (fxCh.f !== hoy() || fxCh.h);   // «vamos al cine el sábado» sí es un plan
+  if (!conPlan && /^(ya )?(llego|llegamos|voy|vamos|estoy|estamos|salgo|salimos|vuelvo|volvemos|me voy|nos vamos|paso|pasamos|ceno|cenamos|como|comemos|tardo|tardamos|bajo|subo|aviso|te aviso|os aviso|llamo|te llamo|luego|ahora|ahora voy|en \d+ ?(min|minutos|h))\b/.test(sinNombre)) return true;
+  return /^(o+k+|okay|okis|vale+|va+le gracias|va|gracias|muchas gracias|mil gracias|genial|perfecto|guay|bien|muy bien|de acuerdo|entendido|si+|s[ií] s[ií]|no+|ya+|claro|venga|hecho no|hola+|holi+|buenas|buenos dias|buenas tardes|buenas noches|adios|chao|hasta luego|hasta manana|ja(ja)+j?a?|je(je)+|ji(ji)+|xd+|lol|ole|toma ya|que bien|que guay|que bonito|que mono|que rico|te quiero|os quiero|un beso|besos?|besitos|mua+|perdon|lo siento|enhorabuena|felicidades|guapa|guapo|top|top top|bravo|uf+|ay+|oh+|eh|ah|vaya|madre mia|ostras|jo+|vamos|vale vale|ok gracias|okey|oki|oki doki|hecho|hecha|listo|lista hecha|ya esta|comprado|ya lo tengo|ya lo compro yo|lo compro yo|yo lo compro|me encargo|yo me encargo|de nada|nada|tranqui|tranquilo|tranquila|ok perfecto|perfecto gracias|genial gracias)$/.test(sinNombre);
+}
+// Preguntas que el bot sabe contestar. Devuelve true si la ha contestado
+function tgPregunta(t) {
+  var c = limpioTxt(t).replace(/[¿?]/g, "").trim(), r, i;
+  if (/^(que|q) (hay que comprar|falta|hace falta|tenemos que comprar|hay en la lista)|^(la )?lista de la compra$/.test(c)) { enviarLista(); return true; }
+  if (/^(que|q) (tareas hay|hay que hacer|toca hoy|toca hacer|tareas quedan)|^que me toca/.test(c)) { enviarTareas(); return true; }
+  if ((r = /^(?:que|q) (?:hay|tenemos|planes hay|hacemos)(?: de planes)? (hoy|manana|pasado manana|esta semana|el finde|este finde|el fin de semana|la semana que viene)$/.exec(c))) { tgAgenda(r[1]); return true; }
+  if ((r = /^(?:queda|quedan|hay|tenemos|nos queda|nos quedan) (?:algo de |algo |mas |)(.+)$/.exec(c)) && /\?/.test(t)) {
+    var cosa = r[1].replace(/^(de |la |el |los |las )/, ""), enLista = null, rc = null, k;
+    for (i = 0; i < S.compra.length; i++) if (limpioTxt(S.compra[i].txt).indexOf(cosa) >= 0 || cosa.indexOf(limpioTxt(S.compra[i].txt)) >= 0) enLista = S.compra[i].txt;
+    for (k in S.comprado) if (S.comprado.hasOwnProperty(k) && limpioTxt(S.comprado[k].n) === cosa) rc = S.comprado[k];
+    if (enLista) { tgEnviar("🛒 " + enLista + " ya está en la lista", "Alguien lo tiene que comprar 😉", null); return true; }
+    var u = tgGuardaUndo({ tipo: "duda", txt: cosa.charAt(0).toUpperCase() + cosa.substr(1), origen: "Telegram" });
+    tgEnviar("🔎 " + (cosa.charAt(0).toUpperCase() + cosa.substr(1)) + " no está en la lista",
+      rc && rc.fechas && rc.fechas.length ? "La última vez se compró hace " + diasEntre(rc.fechas[rc.fechas.length - 1], hoy()) + " días. Yo no lo puedo ver desde aquí: ¡que alguien mire la nevera! 🐾" : "Yo no lo puedo ver desde aquí: ¡que alguien mire! 🐾",
+      [{ label: "🛒 Apuntarlo en la compra", body: "duda#" + u + "#compra" }]);
+    return true;
+  }
+  return false;
+}
+function tgAgenda(cuando) {
+  var d = new Date(), desde = 0, dias = 1, tit, l = [], i, j, f, dd, evs, os;
+  if (cuando === "manana") desde = 1; else if (cuando === "pasado manana") desde = 2;
+  else if (/semana que viene/.test(cuando)) { desde = 7 - ((d.getDay() + 6) % 7); dias = 7; }
+  else if (/semana/.test(cuando)) dias = 7 - ((d.getDay() + 6) % 7);
+  else if (/fin/.test(cuando)) { if (d.getDay() === 0) { desde = 0; dias = 1; } else { desde = (6 - d.getDay() + 7) % 7; dias = 2; } }
+  tit = { hoy: "Hoy", manana: "Mañana", "pasado manana": "Pasado mañana" }[cuando] || (/semana que viene/.test(cuando) ? "La semana que viene" : /semana/.test(cuando) ? "Esta semana" : "El finde");
+  for (i = desde; i < desde + dias; i++) {
+    dd = sumaDias(d, i); f = iso(dd); evs = eventosDe(f); os = oficialesDe(f).filter(function (o) { return o.tipo !== "e" || o.primero; });
+    var lin = [];
+    os.forEach(function (o) { lin.push(emojiOf(o) + " " + o.t); });
+    evs.forEach(function (e) { lin.push(emojiCat(e.cat) + " " + tituloEv(e, f) + (e.h ? " " + e.h : "")); });
+    deberesPendientes(f).forEach(function (x) { if (x.f === f) lin.push(datoTipoD(x.tipo)[2] + " " + x.t + " (" + nombreFam(x.quien) + ")"); });
+    if (lin.length) l.push((dias > 1 ? DIAS[dd.getDay()] + " " + dd.getDate() + ": " : "") + lin.join(" · "));
+  }
+  tgEnviar("📅 " + tit, l.length ? l.join("\n") : "Nada apuntado. ¡Día tranquilo! 🐾", null);
+}
 
 // ---------- Clima del salvapantallas de día ----------
 // lluvia (paraguas), frio (gorro), sol (gafas y toalla) o nublado (bufanda)
@@ -3217,7 +3276,8 @@ function procesarMensaje(t, origen, q, tg) {
     publicar("Casa · cómo usarme", "Escribid aquí:\n• leche, huevos → a la compra\n• tarea llamar al fontanero → nueva tarea\n" +
       "• hecho leche → tacharlo\n• lista → la compra con botones\n• tareas → las de hoy con botones\n" +
       "• el sábado que viene barbacoa con Lara → al calendario (vale cualquier frase con un día: mañana, el viernes a las 5, el 15 de enero…)\n" +
-      "• recuerdo Héctor ha dicho «agua» → a Recuerdos\n• menú → el menú de la semana\n• una foto → al salvapantallas de la tablet", ["bulb"]);
+      "• recuerdo Héctor ha dicho «agua» → a Recuerdos\n• menú → el menú de la semana\n• una foto → al salvapantallas de la tablet\n" +
+      "• ¿queda leche? · ¿qué hay mañana? · ¿qué hay que comprar? → os contesto\n• ok, gracias, jaja… → no apunto nada", ["bulb"]);
     return;
   }
   if ((r = /^hecho#(\d+)$/.exec(b))) { quitar("tareas", +r[1], origen, q != null && q >= 0 ? q : null); return; }   // botón ✔
@@ -3315,6 +3375,10 @@ function tgEscuchar() {
   }, 40000);
 }
 function tgProcesar(u) {
+  cambioSilencio = true;
+  try { tgProcesar2(u); } finally { cambioSilencio = false; }
+}
+function tgProcesar2(u) {
   var m = u.message, cq = u.callback_query, P = cfg().personas, q, quien;
   if (!S.tgUsuarios) S.tgUsuarios = {};
   if (m && m.chat) {
@@ -3336,8 +3400,15 @@ function tgProcesar(u) {
     if (m.from) S.tgUsuarios[String(m.from.id)] = m.from.first_name || "?";
     q = m.from ? tgPersona(m.from) : -1;
     quien = q === 0 || q === 1 ? P[q] : (m.from && m.from.first_name) || "Telegram";
+    if (m.from && m.from.is_bot) return;
     if (m.photo || m.document) { fotoRecibida(m, quien); return; }
     if (!m.text) return;
+    if (esCharla(m.text)) return;                                   // «ok», «gracias», «jajaja», emojis…
+    if (!/^\s*\//.test(m.text) && tgPregunta(m.text)) return;        // «¿queda leche?», «¿qué hay mañana?»
+    if (/\?\s*$/.test(m.text) || /^\s*¿/.test(m.text)) return;           // otras preguntas son para la familia, no para el bot
+    if (m.reply_to_message && m.reply_to_message.from && m.reply_to_message.from.is_bot && !/^\s*(recuerdo|tarea|evento|hecho)\b/i.test(m.text)) {
+      tgPreguntarDonde(m.text, quien + " por Telegram", q); return;   // contestar a un mensaje del bot: mejor preguntar
+    }
     procesarMensaje(m.text, quien + " por Telegram", q, true);
   } else if (cq && cq.message && S.tgChat && cq.message.chat.id === S.tgChat.id) {
     S.tgUsuarios[String(cq.from.id)] = cq.from.first_name || "?";
