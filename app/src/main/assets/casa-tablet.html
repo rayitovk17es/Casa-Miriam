@@ -19,8 +19,8 @@ var CONFIG = {
   familia: [
     { n: "Myriam",  c: "#c8553d" },
     { n: "Oscar",   c: "#00897b" },
-    { n: "Carlota", c: "#c49a22" },
-    { n: "Héctor",  c: "#8048a0" }
+    { n: "Carlota", c: "#c49a22", nino: 1 },
+    { n: "Héctor",  c: "#8048a0", nino: 1 }
   ],
   // Eventos que vienen de serie (los cumpleaños se repiten cada año)
   eventosIniciales: [
@@ -946,6 +946,7 @@ function cargarEstado() {
   if (!S.config.tgPersonas) S.config.tgPersonas = {};
   if (!S.tgUsuarios) S.tgUsuarios = {};
   if (!S.deberes) S.deberes = [];
+  (S.familiaExtra || []).forEach(function (f) { CONFIG.familia.push(f); });   // personas añadidas desde Telegram
   // Nombre corregido: Miriam → Myriam (también en lo que ya estaba guardado)
   if (S.config.personas[0] === "Miriam") S.config.personas[0] = "Myriam";
   (S.tareas || []).concat(S.manana || []).forEach(function (t) { if (t && t.quien) t.quien = String(t.quien).replace(/\bMiriam\b/g, "Myriam"); });
@@ -1882,7 +1883,7 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.5.3";
+var VERSION_APP = "1.6";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
@@ -1962,6 +1963,7 @@ function infoHtml() {
      "<li><b>📖 Recuerdos:</b> <code>recuerdo Héctor ha dicho agua por primera vez</code>.</li>" +
      "<li><b>📸 Fotos:</b> mandad una foto (con texto si queréis) y va al salvapantallas. Con el texto <code>recuerdo …</code> se guarda también en Recuerdos.</li>" +
      "<li><b>🍽 Menú:</b> <code>menú</code> manda el de la semana.</li>" +
+     "<li><b>👋 ¿Quién eres?</b> La primera vez que alguien escribe en el grupo, el bot le pregunta quién es en casa (Myriam, Oscar, Carlota, Héctor…), o le añade a la familia, o le apunta como «de paso». Así sabe a quién apuntar las cosas. <b>Solo los mayores</b> pueden aprobar Nenapuntos y conceder premios. Se corrige en Ajustes → Avisos por Telegram.</li>" +
      "<li><b>Botones de los avisos:</b> ✔ tareas y deberes hechos, ✅ aprobar Nenapuntos o premios, 💗 dar un Nenacorazón, 🛒 apuntar un regalo.</li>" +
      "<li><code>ayuda</code> manda este resumen al grupo.</li></ul>"],
     ["", "nena-lluvia.webp", "Los iPhone",
@@ -2626,6 +2628,50 @@ function tgAgenda(cuando) {
   tgEnviar("📅 " + tit, l.length ? l.join("\n") : "Nada apuntado. ¡Día tranquilo! 🐾", null);
 }
 
+
+// =====================================================================
+//  ¿QUIÉN ERES? La primera vez que alguien escribe en el grupo, el bot le pregunta quién es en casa
+//  (o le añade a la familia). Así sabe a quién apuntar las cosas y quién puede aprobar Nenapuntos.
+// =====================================================================
+var COLORES_EXTRA = ["#5b7fa6", "#6d8b3a", "#b5651d", "#8c5d8f", "#3f7f7a", "#a0522d"];
+function tgQuienEres(u) {
+  var uid = String(u.id), m = cfg().tgPersonas || {};
+  if (!S.tgPreguntado) S.tgPreguntado = {};
+  if (m.hasOwnProperty(uid) || S.tgPreguntado[uid]) return;
+  S.tgPreguntado[uid] = 1; guardar();
+  var acc = CONFIG.familia.map(function (f, k) { return { label: "Soy " + (k < 2 ? cfg().personas[k] : f.n), body: "yo#" + uid + "#" + k }; });
+  acc.push({ label: "➕ Soy otra persona: añádeme a la familia", body: "yo#" + uid + "#nuevo" });
+  acc.push({ label: "🙋 Solo estoy de paso", body: "yo#" + uid + "#paso" });
+  tgEnviar("👋 ¡Hola, " + (u.first_name || "") + "! ¿Quién eres en casa?", "Así sé a quién apuntar las cosas. Solo hay que contestar una vez.", acc);
+}
+function tgYoBoton(data, cq) {
+  var r = /^yo#(-?\d+)#(\w+)$/.exec(data), txt = "", extra = "";
+  if (!r) return;
+  if (String(cq.from.id) !== r[1]) { tgLlamar("answerCallbackQuery", { callback_query_id: cq.id, text: "Esta pregunta es para otra persona 😉", show_alert: true }); return; }
+  var uid = r[1], nom = cq.from.first_name || "", k;
+  function fijar(v) { S.config.tgPersonas = S.config.tgPersonas || {}; S.config.tgPersonas[uid] = v; if (typeof cfgTmp !== "undefined" && cfgTmp && cfgTmp.tgPersonas) cfgTmp.tgPersonas[uid] = v; }
+  if (r[2] === "paso") { fijar(-1); txt = "🙋 " + nom + " está de paso. ¡Bienvenido/a!"; }
+  else if (r[2] === "nuevo") {
+    if (!S.familiaExtra) S.familiaExtra = [];
+    var nuevo = { n: nom || "Invitado", c: COLORES_EXTRA[S.familiaExtra.length % COLORES_EXTRA.length], extra: 1 };
+    S.familiaExtra.push(nuevo); CONFIG.familia.push(nuevo);
+    k = CONFIG.familia.length - 1; fijar(k);
+    txt = "➕ " + nuevo.n + " ya es de la familia";
+    extra = "Ya sale en el calendario para apuntarle planes, y puede aprobar Nenapuntos.";
+  } else {
+    k = +r[2]; if (!CONFIG.familia[k]) return;
+    fijar(k);
+    var n2 = k < 2 ? cfg().personas[k] : nombreFam(k);
+    txt = sinTildes(nom).toLowerCase() === sinTildes(n2).toLowerCase() ? "✅ ¡Hola, " + n2 + "!" : "✅ " + nom + " es " + n2;
+    extra = CONFIG.familia[k].nino ? "Puedes apuntar la compra, recuerdos y planes. Los Nenapuntos los aprueban los mayores 😉" : "";
+  }
+  guardar();
+  tgLlamar("answerCallbackQuery", { callback_query_id: cq.id, text: txt });
+  tgLlamar("editMessageText", { chat_id: S.tgChat.id, message_id: cq.message.message_id, text: escH(cq.message.text || "") + "\n<i>" + escH(txt) + "</i>", parse_mode: "HTML", reply_markup: { inline_keyboard: [] } });
+  if (extra) tgEnviar("🐾 " + txt, extra, null);
+  if ($("cfg").style.display === "block") pintarConfig();
+}
+
 // ---------- Clima del salvapantallas de día ----------
 // lluvia (paraguas), frio (gorro), sol (gafas y toalla) o nublado (bufanda)
 function climaNena() {
@@ -2887,8 +2933,8 @@ function pintarConfig() {
   for (uid in usuarios) if (usuarios.hasOwnProperty(uid)) {
     var actual = cfgTmp.tgPersonas.hasOwnProperty(uid) ? cfgTmp.tgPersonas[uid] : tgPersona({ id: uid, first_name: usuarios[uid] });
     filasU += '<div style="margin:6px 0">' + esc(usuarios[uid]) + ' es ' +
-      '<select onchange="cfgTgPersona(\'' + esc(uid) + '\',this)">' + opt("0", P[0], String(actual)) + opt("1", P[1], String(actual)) +
-      opt("-1", "otra persona", String(actual)) + '</select></div>';
+      '<select onchange="cfgTgPersona(\'' + esc(uid) + '\',this)">' + CONFIG.familia.map(function (f, k) { return opt(String(k), k < 2 ? P[k] : f.n, String(actual)); }).join("") +
+      opt("-1", "otra persona (de paso)", String(actual)) + '</select></div>';
   }
   h += '<div class="cfgSec"><h3>Avisos por Telegram</h3>' +
        '<ol class="pasos"><li>En Telegram, abre <b>@BotFather</b>, escribe <b>/newbot</b> y ponle nombre (p. ej. «Casa Nena»). Te dará un <b>token</b>.</li>' +
@@ -2901,7 +2947,7 @@ function pintarConfig() {
        (!cfgTmp.tgToken ? "Sin token: los avisos van por ntfy." :
         S.tgChat ? "✅ Vinculado al chat <b>" + esc(S.tgChat.nombre) + "</b>." + (tgError ? ' <span style="color:#c2573a">Último error: ' + esc(tgError) + "</span>" : "")
                  : "Esperando a que escribáis <b>/start</b> en el grupo…") + "</div>" +
-       (filasU ? '<div class="nota" style="margin:0 0 8px 0">Quién es quién (para contar bien las tareas):' + filasU + "</div>" : "") +
+       (filasU ? '<div class="nota" style="margin:0 0 8px 0">Quién es quién en Telegram (el bot lo pregunta la primera vez que alguien escribe; aquí se puede corregir). Solo los mayores pueden aprobar Nenapuntos:' + filasU + "</div>" : "") +
        '<span class="cfgAdd" onclick="tgComprobar()">🔎 Comprobar token</span> ' +
        (S.tgChat ? '<span class="cfgAdd" onclick="probar()">📨 Mandar prueba</span> <span class="cfgAdd" onclick="tgDesvincular()">Desvincular chat</span>' : "") +
        "</div>";
@@ -2959,7 +3005,7 @@ function cfgTgPersona(uid, el) { cfgTmp.tgPersonas[uid] = +el.value; }
 // Desvincular el grupo (p. ej. tras borrar el grupo de pruebas): se olvida todo lo del grupo anterior
 function tgDesvincular() {
   confirmar("¿Desvincular el grupo «" + esc(S.tgChat ? S.tgChat.nombre : "") + "»?<br><small>El QR de Telegram (botón Móviles) volverá a servir para crear el grupo nuevo.</small>", function () {
-    S.tgChat = null; S.tgInvita = ""; S.tgUsuarios = {}; S.tgUndo = {};
+    S.tgChat = null; S.tgInvita = ""; S.tgUsuarios = {}; S.tgUndo = {}; S.tgPreguntado = {};
     if (cfgTmp) cfgTmp.tgPersonas = {};
     S.config.tgPersonas = {};
     guardar(); pintarConfig();
@@ -3368,7 +3414,7 @@ function tgEnviar(titulo, mensaje, acciones, ok, ko) {
 // Quién es cada uno en Telegram: se adivina por el nombre (Eduardo → Edu) o se elige en Configuración
 function tgPersona(u) {
   var m = cfg().tgPersonas || {}, P = cfg().personas, n, i;
-  if (m.hasOwnProperty(String(u.id))) return m[String(u.id)];
+  if (m.hasOwnProperty(String(u.id))) return m[String(u.id)];   // lo que contestó a «¿Quién eres?» o se eligió en Ajustes
   n = String(u.first_name || "").toLowerCase();
   for (i = 0; i < 2; i++) {
     var p = String(P[i] || "").toLowerCase();
@@ -3422,7 +3468,9 @@ function tgProcesar2(u) {
     if (m.chat.id !== S.tgChat.id) return;      // cualquier otro chat se ignora
     if (m.from) S.tgUsuarios[String(m.from.id)] = m.from.first_name || "?";
     q = m.from ? tgPersona(m.from) : -1;
-    quien = q === 0 || q === 1 ? P[q] : (m.from && m.from.first_name) || "Telegram";
+    quien = q === 0 || q === 1 ? P[q] : q >= 0 ? nombreFam(q) : (m.from && m.from.first_name) || "Telegram";
+    if (m.from && !m.from.is_bot) tgQuienEres(m.from);              // la primera vez: «¿Quién eres en casa?»
+    q = q === 0 || q === 1 ? q : -1;                                 // las tareas solo se reparten entre los dos mayores
     if (m.from && m.from.is_bot) return;
     if (m.photo || m.document) { fotoRecibida(m, quien); return; }
     if (!m.text) return;
@@ -3436,7 +3484,13 @@ function tgProcesar2(u) {
   } else if (cq && cq.message && S.tgChat && cq.message.chat.id === S.tgChat.id) {
     S.tgUsuarios[String(cq.from.id)] = cq.from.first_name || "?";
     q = tgPersona(cq.from);
-    quien = q === 0 || q === 1 ? P[q] : cq.from.first_name || "Telegram";
+    quien = q === 0 || q === 1 ? P[q] : q >= 0 ? nombreFam(q) : cq.from.first_name || "Telegram";
+    if (/^yo#/.test(String(cq.data || ""))) { tgYoBoton(String(cq.data), cq); return; }
+    if (/^np/.test(String(cq.data || "")) && !esMayor(q)) {
+      tgLlamar("answerCallbackQuery", { callback_query_id: cq.id, text: q >= 0 ? "Esto lo deciden los mayores 😉" : "Primero dime quién eres en casa (mensaje «¿Quién eres?»)", show_alert: true });
+      return;
+    }
+    q = q === 0 || q === 1 ? q : -1;
     var data = String(cq.data || ""), hecho = false, r;
     if (/^np/.test(data)) { npTg(data, cq, quien); return; }
     if (/^(undo|mover|duda)#/.test(data)) {
@@ -4329,7 +4383,8 @@ var TIPOS_D = [["deberes", "Deberes", "📚", "deberes"], ["trabajo", "Trabajo d
                ["examen", "Examen", "📝", "examen"], ["llevar", "Llevar al cole", "🎒", "cole"]];
 function datoTipoD(k) { for (var i = 0; i < TIPOS_D.length; i++) if (TIPOS_D[i][0] === k) return TIPOS_D[i]; return TIPOS_D[0]; }
 function iconoD(k, cls) { var s = datoTipoD(k)[3]; return '<svg class="' + (cls == null ? "ic" : cls) + '"><use href="#i-' + s + '" xlink:href="#i-' + s + '"/></svg>'; }
-function niniosIdx() { var r = [], i; for (i = 2; i < CONFIG.familia.length; i++) r.push(i); return r; }
+function niniosIdx() { var r = [], i; for (i = 0; i < CONFIG.familia.length; i++) if (CONFIG.familia[i].nino) r.push(i); return r; }
+function esMayor(q) { return q >= 0 && CONFIG.familia[q] && !CONFIG.familia[q].nino; }
 function nombreFam(i) { return CONFIG.familia[i] ? CONFIG.familia[i].n : ""; }
 function puntoFam(i) { return CONFIG.familia[i] ? '<span class="punto" style="background:' + CONFIG.familia[i].c + '"></span>' : ""; }
 function buscarDeber(id) { for (var i = 0; i < S.deberes.length; i++) if (S.deberes[i].id === id) return S.deberes[i]; return null; }
