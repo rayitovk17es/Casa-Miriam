@@ -25,9 +25,6 @@ pueden convivir en el mismo dispositivo.
   tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
 - **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
   19:00 de los eventos de mañana.
-- **1.3**: botón «Actualizar la app» (aprobada por Lola) en Ajustes y en la información: descarga la última versión y
-  abre el instalador. Necesita el secreto ACTUALIZAR_TOKEN (permiso de GitHub de solo lectura de este repositorio);
-  sin él, abre el enlace de descarga en el navegador.
 - **1.2**: eventos al calendario escribiendo en Telegram con palabras normales («el sábado que viene barbacoa con
   Lara», «Carlota tiene dentista el jueves a las 5»), con botones Deshacer / Era para la compra; apartado
   «Qué le podéis decir al bot» en la información de la app.

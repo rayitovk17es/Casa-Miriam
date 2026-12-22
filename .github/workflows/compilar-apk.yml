@@ -27,8 +27,6 @@ jobs:
           "$SDKM" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
 
       - name: Compilar
-        env:
-          ACTUALIZAR_TOKEN: ${{ secrets.ACTUALIZAR_TOKEN }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
