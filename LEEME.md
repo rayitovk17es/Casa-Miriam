@@ -25,10 +25,11 @@ pueden convivir en el mismo dispositivo.
   tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
 - **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
   19:00 de los eventos de mañana.
+- **Información de la app** (Ajustes → Ver cómo funciona la app): explicación de todo para la familia.
 - **Nenapuntos** (pestaña con la moneda de Nena): misiones del día que salen solas según haya cole, sea finde o
   vacaciones (máx. 7), botón «¡Hecho!», lo sencillo se aprueba solo y lo demás por Telegram (Aprobar / Revisar,
   y a las 20:30 «Aprobar todo lo de hoy»). Logros con el reto SuperNena, tienda de premios (precios ×3 del PDF,
-  con reserva al pedir), historial y panel Familia (tareas, premios, ajustes). Nenacorazones sorpresa por
+  con reserva al pedir), historial y panel Familia (crear, cambiar y borrar tareas y premios, ajustes). Nenacorazones sorpresa por
   Telegram, desde el iPhone o la tablet. Los deberes marcados cuentan para la misión «Hacer los deberes».
 - **Salvapantallas de día a pantalla completa**: Nena vestida según el tiempo de ahora (paraguas si llueve, gorro si
   hace frío o nieva, gafas y toalla si hace sol, bufanda si está nublado) con el cielo animado detrás (lluvia, nubes,

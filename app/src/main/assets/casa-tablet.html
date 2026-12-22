@@ -349,6 +349,20 @@ var CONFIG = {
   .escarcha { position:absolute; left:0; right:0; bottom:0; height:16%; background:linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.85)); }
   .vaho { position:absolute; width:120px; height:60px; border-radius:50%; background:radial-gradient(rgba(255,255,255,.9), rgba(255,255,255,0) 70%); opacity:0; animation:vaho 6s ease-out infinite; }
   @keyframes vaho { 0%,55% { opacity:0; transform:scale(.4); } 70% { opacity:.8; } 100% { opacity:0; transform:translate(60px,-40px) scale(1.5); } }
+  /* ---------- Información de la app ---------- */
+  #info { display:none; position:fixed; inset:0; background:#f1e3cf; overflow-y:auto; z-index:60; }
+  #infoIn { max-width:980px; margin:0 auto; padding:22px 22px 80px 22px; }
+  #infoIn .cab { display:flex; align-items:center; gap:18px; margin-bottom:8px; }
+  #infoIn .cab img { width:96px; } #infoIn h1 { color:var(--cafe); font-weight:400; font-size:34px; margin:0; } #infoIn .ver { color:var(--suave); font-size:17px; }
+  #infoIn .volver { margin-left:auto; background:var(--cafe); color:#fff; border-radius:18px; padding:12px 22px; font-size:19px; cursor:pointer; }
+  .infoIdx { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 18px 0; }
+  .infoIdx span { background:var(--tarjeta); border-radius:16px; padding:8px 14px; font-size:16px; cursor:pointer; }
+  .infoSec { background:var(--tarjeta); border-radius:20px; padding:16px 22px 10px 22px; margin-bottom:14px; box-shadow:0 3px 12px rgba(90,46,23,.07); }
+  .infoSec h2 { margin:0 0 6px 0; color:var(--cafe); font-size:24px; font-weight:500; display:flex; align-items:center; gap:10px; }
+  .infoSec h2 img { width:40px; height:40px; object-fit:contain; }
+  .infoSec p, .infoSec li { font-size:18px; line-height:1.5; color:var(--choco); } .infoSec ul { padding-left:22px; margin:6px 0 10px 0; }
+  .infoSec b { color:var(--cafe); font-weight:600; } .infoSec code { background:#f3e6d4; border-radius:6px; padding:1px 7px; font-family:inherit; }
+  .infoSec .ojo { background:#fbefd2; border-radius:12px; padding:10px 14px; font-size:16px; margin:8px 0 12px 0; }
   /* ---------- Nenapuntos ---------- */
   #v-puntos { overflow-y:auto; } #v-puntos.on { display:block; }
   #npIn { max-width:1240px; margin:0 auto; padding:4px 6px 40px 6px; }
@@ -406,7 +420,16 @@ var CONFIG = {
   .npH3 { color:var(--cafe); font-weight:600; font-size:20px; margin:18px 4px 4px 4px; }
   .npTabla { background:var(--tarjeta); border-radius:18px; padding:4px 14px; }
   .npTar { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #f3e7d8; font-size:17px; }
-  .npTar.off { opacity:.45; } .npTar .nm { flex:1; } .npTar small { display:block; font-size:13px; color:var(--tenue); }
+  .npTar.off { opacity:.45; } .npTar .nm { cursor:pointer; } .npTar b.ed { font-weight:400; font-size:14px; color:var(--tenue); }
+  #caja.ancha { width:640px; max-width:92vw; max-height:88vh; overflow-y:auto; }
+  .npForm h2 { margin:0 0 12px 0; color:var(--cafe); font-weight:500; font-size:26px; }
+  .npForm input { width:100%; box-sizing:border-box; font-size:21px; padding:12px; border-radius:12px; border:2px solid #e3ccae; background:#fdf6ec; font-family:inherit; }
+  .npForm label { display:block; font-size:14px; color:var(--suave); text-transform:uppercase; letter-spacing:.5px; margin:16px 0 4px 2px; }
+  .npForm .chip { cursor:pointer; } .npForm .chip.on { background:var(--cafe); color:#fff; } .npForm .chip img { width:24px; height:24px; vertical-align:middle; margin-right:6px; }
+  .npForm .chip.emo { font-size:26px; padding:6px 10px; }
+  .npForm .npTar { border:none; }
+  .npAcc { display:flex; gap:10px; margin-top:22px; } .npAcc span { flex:1; text-align:center; padding:14px; border-radius:14px; background:#efe1cf; font-size:19px; cursor:pointer; }
+  .npAcc span.si { background:var(--cafe); color:#fff; } .npAcc span.borrar { flex:0 0 auto; color:#c2452d; background:#f6ddd5; } .npTar .nm { flex:1; } .npTar small { display:block; font-size:13px; color:var(--tenue); }
   .npTar .pts { display:inline-flex; align-items:center; gap:8px; min-width:120px; justify-content:center; font-weight:600; }
   .npTar .pts i, .npTar i.tg { font-style:normal; display:inline-block; min-width:34px; text-align:center; padding:6px 8px; border-radius:12px; background:#f3e6d4; cursor:pointer; }
   .npTar i.tg.on { background:var(--caramelo); color:#fff; } .npTar i.tg.w { min-width:64px; }
@@ -766,6 +789,7 @@ var CONFIG = {
 
 <div id="pie"></div>
 <div id="npCel" onclick="this.className=''"></div><div id="npToast"></div>
+<div id="info"><div id="infoIn"></div></div>
 <div id="salva" onclick="cerrarSalva()">
   <div id="sCielo"></div>
   <img id="sClima" src="nena-nublado.webp" alt="">
@@ -1569,23 +1593,23 @@ function npFamiliaHtml(n) {
       h += '<div class="grupo">' + NP_CATS[c][0] + (c === "conv" ? " · Nenacorazones sorpresa" : "") + "</div>";
       S.np.tareas.forEach(function (t) {
         if (t.cat !== c) return;
-        h += '<div class="npTar' + (t.activo ? "" : " off") + '"><span class="nm">' + esc(t.n) + "<small>" + esc(NP_FRECS[t.frec] || t.frec) + "</small></span>" +
+        h += '<div class="npTar' + (t.activo ? "" : " off") + '"><span class="nm" onclick="npFormTarea(' + t.id + ')">' + esc(t.n) + " <b class=\"ed\">✏</b><small>" + esc(NP_FRECS[t.frec] || t.frec) + "</small></span>" +
           '<span class="pts"><i onclick="npTarPts(' + t.id + ',-1)">−</i>' + t.pts + '<i onclick="npTarPts(' + t.id + ',1)">+</i></span>' +
           (t.sorpresa ? "" : ["c", "f", "v"].map(function (k) { return '<i class="tg' + (t.plan.indexOf(k) >= 0 ? " on" : "") + '" onclick="npTarPlan(' + t.id + ",'" + k + "')\">" + k.toUpperCase() + "</i>"; }).join("") +
             '<i class="tg w' + (t.auto ? " on" : "") + '" onclick="npTarAuto(' + t.id + ')">Sola</i>') +
           '<i class="tg w' + (t.activo ? " on" : "") + '" onclick="npTarAct(' + t.id + ')">' + (t.activo ? "Activa" : "Apagada") + "</i></div>";
       });
     });
-    h += '</div><span class="boton" onclick="npNuevaTarea()">+ Nueva tarea</span>';
+    h += '</div><span class="boton" onclick="npFormTarea(0)">+ Nueva tarea</span>';
   } else if (npFamSec === "premios") {
     h += '<div class="npNota">Si cambiáis un precio, lo que ya se ha pedido mantiene el precio de entonces.</div><div class="npTabla">';
     S.np.premios.forEach(function (r) {
-      h += '<div class="npTar' + (r.activo ? "" : " off") + '"><span class="nm">' + r.e + " " + esc(r.n) + "</span>" +
+      h += '<div class="npTar' + (r.activo ? "" : " off") + '"><span class="nm" onclick="npFormPremio(' + r.id + ')">' + r.e + " " + esc(r.n) + ' <b class="ed">✏</b></span>' +
         '<span class="pts"><i onclick="npPremioCoste(' + r.id + ',-5)">−</i>' + r.coste + '<i onclick="npPremioCoste(' + r.id + ',5)">+</i></span>' +
         '<i class="tg w' + (r.disp ? " on" : "") + '" onclick="npPremioDisp(' + r.id + ')">' + (r.disp ? "Disponible" : "No ahora") + "</i>" +
         '<i class="tg w' + (r.activo ? " on" : "") + '" onclick="npPremioAct(' + r.id + ')">' + (r.activo ? "En tienda" : "Quitado") + "</i></div>";
     });
-    h += '</div><span class="boton" onclick="npNuevoPremio()">+ Nuevo premio</span>';
+    h += '</div><span class="boton" onclick="npFormPremio(0)">+ Nuevo premio</span>';
   } else {
     h += '<h3 class="npH3">🦸 Reto SuperNena</h3><div class="npTabla"><div class="npTar"><span class="nm">Misiones a la semana</span><span class="pts"><i onclick="npMeta(\'obj\',-1)">−</i>' + S.np.meta.obj +
       '<i onclick="npMeta(\'obj\',1)">+</i></span></div><div class="npTar"><span class="nm">Nenapuntos de regalo</span><span class="pts"><i onclick="npMeta(\'bonus\',-1)">−</i>' + S.np.meta.bonus + '<i onclick="npMeta(\'bonus\',1)">+</i></span></div></div>';
@@ -1627,6 +1651,83 @@ function npAjusteForm(n) {
     if (!npAjuste(n, +r[1], trim(r[2]))) toastNp("No se puede dejar el saldo en negativo");
   });
 }
+
+// Crear, cambiar o borrar una tarea de Nenapuntos (lo que ya se ganó con ella se queda en el historial)
+var npTmp = null;
+function npFormTarea(id) {
+  var t = id ? npTarea(id) : null;
+  npTmp = t ? JSON.parse(JSON.stringify(t)) : { id: 0, n: "", cat: "casa", pts: 1, frec: "diaria", plan: "", auto: 0, grupo: "", rutina: 0, sorpresa: 0, activo: 1 };
+  npPintarFormTarea();
+}
+function npLeerForm() { var e = $("npfN"); if (e) npTmp.n = trim(e.value); }
+function npPintarFormTarea() {
+  var t = npTmp, h = '<div class="npForm"><h2>' + (t.id ? "Cambiar tarea" : "Nueva tarea") + "</h2>" +
+    '<input id="npfN" type="text" value="' + esc(t.n) + '" placeholder="Por ejemplo: Regar las plantas" autocomplete="off">' +
+    "<label>Tipo</label><div class=\"chips\">" + ["casa", "auto", "cole", "nena", "conv"].map(function (c) {
+      return '<span class="chip' + (t.cat === c ? " on" : "") + '" onclick="npLeerForm();npTmp.cat=\'' + c + '\';npTmp.sorpresa=' + (c === "conv" ? 1 : 0) + ';npPintarFormTarea()"><img src="' + npImg(c) + '" alt="">' + NP_CATS[c][0] + "</span>"; }).join("") + "</div>" +
+    '<label>Nenapuntos</label><div class="npTar"><span class="pts"><i onclick="npLeerForm();npTmp.pts=Math.max(1,npTmp.pts-1);npPintarFormTarea()">−</i>' + t.pts +
+    '<i onclick="npLeerForm();npTmp.pts=Math.min(20,npTmp.pts+1);npPintarFormTarea()">+</i></span></div>';
+  if (t.cat === "conv") h += '<div class="npNota">Las de convivencia no salen como misión: las dais vosotros como Nenacorazón sorpresa.</div>';
+  else h += "<label>¿Qué días sale sola?</label><div class=\"chips\">" + [["c", "Días de cole"], ["f", "Findes y festivos"], ["v", "Vacaciones"]].map(function (k) {
+      return '<span class="chip' + (t.plan.indexOf(k[0]) >= 0 ? " on" : "") + '" onclick="npLeerForm();npTmp.plan=npTmp.plan.indexOf(\'' + k[0] + '\')>=0?npTmp.plan.replace(\'' + k[0] + '\',\'\'):npTmp.plan+\'' + k[0] + '\';npPintarFormTarea()">' + k[1] + "</span>"; }).join("") +
+    '</div><div class="npNota">Si no marcáis ninguno, la podéis añadir a mano el día que queráis desde «Misiones de hoy».</div>' +
+    '<label>Aprobación</label><div class="chips"><span class="chip' + (t.auto ? " on" : "") + '" onclick="npLeerForm();npTmp.auto=1;npPintarFormTarea()">Se aprueba sola</span>' +
+    '<span class="chip' + (t.auto ? "" : " on") + '" onclick="npLeerForm();npTmp.auto=0;npPintarFormTarea()">La aprueba un adulto</span></div>';
+  h += '<div class="npAcc">' + (t.id ? '<span class="borrar" onclick="npBorrarTarea()">🗑 Borrar</span>' : "") +
+       '<span onclick="cerrar()">Cancelar</span><span class="si" onclick="npGuardarTarea()">Guardar</span></div></div>';
+  $("caja").innerHTML = h; $("caja").className = "ancha"; $("velo").style.display = "block";
+}
+function npGuardarTarea() {
+  npLeerForm(); var t = npTmp;
+  if (!t.n) { $("npfN").style.borderColor = "#c2452d"; $("npfN").focus(); return; }
+  t.n = t.n.charAt(0).toUpperCase() + t.n.substr(1);
+  if (t.cat === "conv") { t.sorpresa = 1; t.plan = ""; t.auto = 0; }
+  if (t.id) { var o = npTarea(t.id), k; for (k in t) if (t.hasOwnProperty(k)) o[k] = t[k]; }
+  else { t.id = S.np.sig++; S.np.tareas.push(t); }
+  guardar(); cerrar(); npPintar();
+}
+function npBorrarTarea() {
+  var t = npTarea(npTmp.id); if (!t) return;
+  confirmar("¿Borrar la tarea <b>" + esc(t.n) + "</b>?<br><small>Los Nenapuntos que ya se ganaron con ella se quedan en el historial.</small>", function () {
+    S.np.tareas = S.np.tareas.filter(function (x) { return x.id !== t.id; });
+    S.np.misiones = S.np.misiones.filter(function (m) { return !(m.tid === t.id && m.estado === "pendiente"); });
+    guardar(); npPintar();
+  });
+}
+var NP_EMOJIS = ["🎁", "🎬", "🍕", "✂️", "🍪", "🥾", "📚", "🍿", "🧸", "🎨", "🏊", "🎲", "🛝", "🍦", "🎮", "🐾", "🌳", "🎤"];
+function npFormPremio(id) {
+  var r = id ? npPremio(id) : null;
+  npTmp = r ? JSON.parse(JSON.stringify(r)) : { id: 0, n: "", e: "🎁", coste: 60, disp: 1, activo: 1 };
+  npPintarFormPremio();
+}
+function npPintarFormPremio() {
+  var r = npTmp, h = '<div class="npForm"><h2>' + (r.id ? "Cambiar premio" : "Nuevo premio") + "</h2>" +
+    '<input id="npfN" type="text" value="' + esc(r.n) + '" placeholder="Por ejemplo: Tarde de juegos de mesa" autocomplete="off">' +
+    '<label>Dibujo</label><div class="chips">' + NP_EMOJIS.map(function (e) { return '<span class="chip emo' + (r.e === e ? " on" : "") + '" onclick="npLeerForm();npTmp.e=\'' + e + '\';npPintarFormPremio()">' + e + "</span>"; }).join("") + "</div>" +
+    '<label>Precio en Nenapuntos</label><div class="npTar"><span class="pts"><i onclick="npLeerForm();npTmp.coste=Math.max(5,npTmp.coste-5);npPintarFormPremio()">−</i>' + r.coste +
+    '<i onclick="npLeerForm();npTmp.coste+=5;npPintarFormPremio()">+</i></span></div>' +
+    '<div class="npNota">Lo que ya esté pedido mantiene el precio de cuando se pidió.</div>' +
+    '<div class="npAcc">' + (r.id ? '<span class="borrar" onclick="npBorrarPremio()">🗑 Borrar</span>' : "") +
+    '<span onclick="cerrar()">Cancelar</span><span class="si" onclick="npGuardarPremio()">Guardar</span></div></div>';
+  $("caja").innerHTML = h; $("caja").className = "ancha"; $("velo").style.display = "block";
+}
+function npGuardarPremio() {
+  npLeerForm(); var r = npTmp;
+  if (!r.n) { $("npfN").style.borderColor = "#c2452d"; $("npfN").focus(); return; }
+  r.n = r.n.charAt(0).toUpperCase() + r.n.substr(1);
+  if (r.id) { var o = npPremio(r.id), k; for (k in r) if (r.hasOwnProperty(k)) o[k] = r[k]; }
+  else { r.id = S.np.sig++; S.np.premios.push(r); }
+  guardar(); cerrar(); npPintar();
+}
+function npBorrarPremio() {
+  var r = npPremio(npTmp.id); if (!r) return;
+  var pend = S.np.pedidos.some(function (p) { return p.rid === r.id && p.estado === "pedido"; });
+  confirmar("¿Borrar el premio <b>" + esc(r.e + " " + r.n) + "</b>?" + (pend ? "<br><small>Está pedido ahora mismo: la petición se cancela y los puntos vuelven a estar disponibles.</small>" : ""), function () {
+    S.np.pedidos.forEach(function (p) { if (p.rid === r.id && p.estado === "pedido") p.estado = "rechazado"; });
+    S.np.premios = S.np.premios.filter(function (x) { return x.id !== r.id; });
+    guardar(); npPintar();
+  });
+}
 // Mensajito suave abajo
 function toastNp(t) { var e = $("npToast"); e.innerHTML = esc(t); e.className = "on"; clearTimeout(toastNp.t); toastNp.t = setTimeout(function () { e.className = ""; }, 2600); }
 // Celebración: la moneda (o el corazón, o SuperNena) da un salto con confeti
@@ -1658,6 +1759,94 @@ function npParaMovil() {
     pedidos: S.np.pedidos.filter(function (p) { return p.estado === "pedido" || p.estado === "aprobado"; }).map(function (p) { return { id: p.id, nino: p.nino, n: p.n, e: p.e, coste: p.coste, estado: p.estado }; }),
     conv: S.np.tareas.filter(function (t) { return t.sorpresa && t.activo; }).map(function (t) { return { id: t.id, n: t.n, pts: t.pts }; })
   };
+}
+
+
+// =====================================================================
+//  Información de la app (Ajustes → Información de la app)
+//  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
+// =====================================================================
+var VERSION_APP = "1.0";
+function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
+function cerrarInfo() { $("info").style.display = "none"; }
+function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
+function infoHtml() {
+  var c = cfg(), P = c.personas, bot = S.tgBot && S.tgBot.username ? "@" + S.tgBot.username : "@CasaNena_bot", ip = "";
+  try { ip = window.Tablet && Tablet.servidor ? Tablet.servidor() : ""; } catch (e) {}
+  var hT = dos(c.horaTareas == null ? CONFIG.horaTareas : c.horaTareas) + ":00", hE = c.avisoEventos || CONFIG.avisoEventos, hN = c.recordatorioNoche || "", hP = S.np ? S.np.hora : "20:30";
+  var salva = c.salva == null ? 10 : c.salva;
+  var secs = [
+    ["i-inicio", "nena.webp", "Qué es y dónde se guarda todo",
+     "<p>Es el panel de casa de la familia: calendario, deberes, tareas, compra, los Nenapuntos de Carlota y los avisos al móvil. Todo se guarda <b>dentro de la tablet</b>; no hay ninguna cuenta ni nube.</p>" +
+     "<ul><li><b>Copia de seguridad:</b> cada día la tablet guarda una copia en la carpeta <b>Descargas</b> (<code>casa-nena-copia.json</code>). Si algún día hay que reinstalar, la app la encuentra y pregunta si recuperarla. También se puede elegir a mano en Ajustes → Copia de seguridad.</li>" +
+     "<li><b>Arranca sola:</b> la app es la pantalla de inicio de la tablet, así que se abre al encenderla y la pantalla no se apaga mientras está abierta.</li>" +
+     "<li><b>Lo único que sale de la tablet:</b> los mensajes de Telegram al grupo, la consulta del tiempo y la de festivos. Nada más.</li></ul>"],
+    ["i-tiempo", "nena-nublado.webp", "Inicio y el tiempo",
+     "<ul><li><b>Hora, fecha y tiempo</b> de donde está la tablet (usa la ubicación, si está permitida; si no, A Coruña). Se actualiza cada 30 minutos con Open-Meteo.</li>" +
+     "<li>Si va a llover en las próximas horas sale un aviso azul: <i>paraguas para el paseo de Nena</i>.</li>" +
+     "<li><b>Próximos eventos</b> en el centro y <b>Hoy en casa</b> a la derecha (deberes, tareas, compra y cómo vamos). Si nadie toca la tablet en 3 minutos, vuelve sola a Inicio.</li></ul>"],
+    ["i-cal", "nena_estrella.png", "Calendario y eventos",
+     "<ul><li>Tocad un día para ver lo que hay; si está vacío, se abre directamente el formulario para apuntar algo.</li>" +
+     "<li>Cada evento tiene <b>tipo</b> (cumple, barbacoa, amigos, médico, cole, bebé, Nena, viaje…), para quién es, hora, si se repite cada semana o cada año, nota y aviso. Si escribís «cumple», «barbacoa» o «pediatra», el tipo se elige solo.</li>" +
+     "<li>Los <b>cumpleaños</b> se repiten cada año y dicen los años que cumple.</li>" +
+     "<li><b>Aviso la víspera:</b> a las <b>" + esc(hE) + "</b> llega al grupo de Telegram lo de mañana (eventos y deberes).</li></ul>"],
+    ["i-oficial", "nena_huella.png", "Calendario escolar y festivos de A Coruña",
+     "<p>Encima del mes hay dos botones: <b>🎒 Escolar</b> (vacaciones y días sin cole) y <b>🎉 Festivos</b>. Se pueden encender los dos, uno o ninguno, desde la tablet o desde el iPhone.</p>" +
+     "<ul><li><b>Fechas oficiales incluidas en la app:</b> el " + esc(CAL_OF_HASTA) + ". El escolar sale del calendario que publica la Xunta en el DOG; los festivos, del calendario laboral de Galicia y de los festivos locales que aprueba el Concello da Coruña.</li>" +
+     "<li><b>Años siguientes:</b> la app no lee la web de la Xunta (no tiene un sitio del que se pueda leer solo). Lo que hace es una <b>previsión automática</b>, marcada como «previsto»:<ul>" +
+     "<li>Festivos de España y Galicia: la tablet los consulta en internet (servicio público Nager.Date) una vez al día si le faltan o tienen más de un mes.</li>" +
+     "<li>Vacaciones del cole: las calcula con las reglas de siempre de la Xunta (Navidad del 22 de diciembre al 7 de enero, Carnaval de lunes a miércoles, Semana Santa de lunes santo a lunes de Pascua). Con el curso actual, estas reglas dan exactamente las fechas oficiales.</li>" +
+     "<li>Festivo local: el martes de Carnaval. El otro festivo local cambia cada año y no se puede adivinar.</li></ul></li>" +
+     "<li>Cuando la Xunta publique las fechas oficiales (suele ser entre mayo y julio), una <b>versión nueva de la app</b> las mete y sustituyen a las previstas.</li>" +
+     '<li>Lo que no puede saber: el Día do Ensino, el primer y último día de clase de cursos futuros y los <b>días libres propios del cole</b>. Esos, apuntadlos como evento.</li></ul>' +
+     "<p>Sale en el calendario, en Próximos eventos, en los avisos (<i>«Mañana no hay cole»</i>, <i>«Mañana vuelve el cole»</i>, <i>«Mañana es festivo»</i>) y en el calendario del iPhone.</p>"],
+    ["", "nena_estrella.png", "Deberes y cosas del cole",
+     "<ul><li>Para cada niño: deberes, trabajos, exámenes y cosas que llevar, con fecha de entrega y nota. Atajos «Mañana», «Pasado» y «El lunes».</li>" +
+     "<li>Se marcan con un toque (y se pueden desmarcar). Los atrasados salen en rojo. Los hechos se borran solos a los 60 días.</li>" +
+     "<li>Llegan en el aviso de las " + esc(hE) + " con botón ✔ y en el resumen de la mañana. Si Carlota los marca, cuentan para su misión «Hacer los deberes».</li></ul>"],
+    ["", "nena_huella.png", "Tareas de casa y «Cómo vamos»",
+     "<ul><li>Las tareas fijas de la semana (fregar, basura, lavadoras, baño…) y a quién le tocan se cambian en <b>Ajustes → Tareas de la semana</b>: ahí se pueden añadir, cambiar de días o <b>borrar con la 🗑</b>.</li>" +
+     "<li>A partir de las <b>" + hT + "</b> se crean las del día. Al tocar una se elige quién la hizo, pasarla a mañana, cambiar de persona o quitarla solo por hoy.</li>" +
+     "<li>Lo que no se hace pasa al día siguiente como atrasado. " + (hN ? "A las <b>" + esc(hN) + "</b> llega un aviso con lo que queda." : "") + "</li>" +
+     "<li><b>Cómo vamos:</b> quién ha hecho qué esta semana, la racha de días sin atrasos y el porcentaje a tiempo.</li>" +
+     "<li><b>Cuidados de Nena:</b> pipeta, desparasitar, peluquería y vacuna salen solos como tarea cuando toca (se cambian en Ajustes).</li></ul>"],
+    ["", "nena-sol.webp", "Lista de la compra",
+     "<ul><li>Se ordena por <b>secciones del súper</b> (fruta, carne, lácteos, pan, bebé, limpieza, Nena…) para ir por pasillos.</li>" +
+     "<li>La app aprende cada cuánto compráis cada cosa. Cuando toca, sale en <b>«Revisa si queda…»</b>: <i>Añadir</i> la apunta; <i>Aún queda</i> le dice que dura más y vuelve a preguntar más tarde.</li>" +
+     "<li><b>Compradas antes:</b> todo lo que habéis comprado alguna vez, para añadirlo con un toque, con buscador.</li>" +
+     "<li>Botón para mandar la lista al grupo de Telegram: cada cosa lleva un botón para tacharla en el súper.</li></ul>"],
+    ["", "nena_moneda.png", "Nenapuntos de Carlota",
+     "<ul><li><b>Misiones del día</b> (máximo " + NP_MAX_DIA + "): salen solas según haya cole, sea finde o festivo, o sean vacaciones. La de la mochila solo sale la víspera de un día de cole y la de los deberes solo si tiene deberes apuntados.</li>" +
+     "<li>Carlota pulsa <b>«¡Hecho!»</b>. Las sencillas se aprueban solas; las demás os llegan por Telegram con <b>✅ Aprobar</b> o <b>↩ Mejor revisarlo juntos</b> (eso nunca quita puntos).</li>" +
+     "<li>A las <b>" + esc(hP) + "</b> llega el resumen del día con <b>«Aprobar todo lo de hoy»</b> y <b>«💗 Dar un Nenacorazón»</b> (los de convivencia son solo sorpresa vuestra).</li>" +
+     "<li><b>Tienda:</b> al pedir un premio los puntos quedan reservados; si decís «Ahora no» vuelven a estar disponibles, y al concederlo se descuentan una sola vez. Lo que no se hace nunca resta y los puntos no caducan.</li>" +
+     "<li><b>Reto SuperNena:</b> " + (S.np ? S.np.meta.obj : 25) + " misiones en una semana dan +" + (S.np ? S.np.meta.bonus : 15) + " de regalo.</li>" +
+     "<li><b>Familia</b> (botón a la derecha dentro de Nenapuntos): crear, cambiar o <b>borrar</b> tareas y premios, qué días salen, cuáles se aprueban solas, el reto, la hora del resumen, activar a Héctor y corregir el saldo (queda apuntado con el motivo).</li></ul>"],
+    ["", "nena.webp", "Telegram",
+     "<ul><li>El bot " + esc(bot) + " está en vuestro grupo. Solo hace caso a ese grupo.</li>" +
+     "<li><b>Lo que podéis escribir:</b> cualquier cosa se apunta en la compra (<code>leche, huevos</code>); <code>tarea llamar al fontanero</code>; <code>hecho leche</code> para tachar; <code>lista</code>; <code>tareas</code>; <code>ayuda</code>.</li>" +
+     "<li><b>Avisos:</b> a las <b>" + hT + "</b> el resumen de la mañana (qué día va a hacer, eventos, tareas, deberes y lo que quizá falte en casa); a las <b>" + esc(hE) + "</b> lo de mañana; " + (hN ? "a las <b>" + esc(hN) + "</b> las tareas que quedan; " : "") + "a las <b>" + esc(hP) + "</b> los Nenapuntos. Los botones de los mensajes funcionan al momento.</li>" +
+     "<li>En el botón <b>Móviles</b> está el QR para meter el bot en el grupo.</li></ul>"],
+    ["", "nena-lluvia.webp", "Los iPhone",
+     "<p>Todo funciona <b>solo con la wifi de casa</b>: los iPhone hablan directamente con la tablet, sin pasar por internet.</p>" +
+     "<ul><li><b>La web de casa:</b> botón <b>Móviles</b> → primer QR" + (ip ? " (ahora mismo <code>" + esc(ip) + "</code>)" : "") + ". PIN <b>" + esc(c.pin) + "</b>. En Safari: Compartir → <i>Añadir a pantalla de inicio</i> y queda como una app más. Tiene lo mismo que la tablet y permite añadir y cambiar eventos, deberes, tareas y compra, y aprobar Nenapuntos.</li>" +
+     "<li><b>De la tablet al calendario del iPhone:</b> segundo QR → <i>Añadir al Calendario</i>. El iPhone se suscribe y se actualiza solo cada cierto tiempo (la frecuencia la decide el iPhone) mientras está en la wifi de casa. Incluye eventos, deberes pendientes y, si están encendidos, el escolar y los festivos.</li>" +
+     "<li><b>Del iPhone a la tablet:</b> con una automatización de <b>Atajos</b> que salta <b>al conectarse a la wifi de casa</b> y manda a la tablet los eventos del calendario del iPhone. Los pasos están en la página del segundo QR. Lo que viene del iPhone no se vuelve a mandar al iPhone, para que no salga repetido.</li>" +
+     '<li class="ojo">Fuera de casa la web no abre: para eso está Telegram, que funciona en cualquier sitio.</li></ul>'],
+    ["", "nena-frio.webp", "Salvapantallas",
+     "<ul><li>A los <b>" + salva + " minutos</b> sin tocar (se cambia en Ajustes; 0 = nunca) sale Nena a pantalla completa vestida según el tiempo de ahora: <b>paraguas</b> si llueve, <b>gorro</b> si hace frío o nieva, <b>gafas y toalla</b> si hace sol y <b>bufanda</b> si está nublado, con el cielo animado detrás. Cambia de lado cada 10 minutos para no marcar la pantalla.</li>" +
+     "<li>De <b>" + (c.nocheDesde || CONFIG.nocheDesde) + ":00 a " + (c.nocheHasta || CONFIG.nocheHasta) + ":00</b> la pantalla se pone casi a oscuras con Nena durmiendo. Al tocar, se enciende un minuto.</li>" +
+     "<li>Un toque lo quita y no pulsa nada de debajo.</li></ul>"],
+    ["", "super_nena.png", "Actualizar la app",
+     "<ul><li>Las versiones nuevas se descargan del mismo enlace y se <b>instalan encima</b> de la anterior, sin desinstalar: no se pierde nada.</li>" +
+     "<li>Si Google Play Protect avisa, tocad <b>Más detalles → Instalar de todos modos</b>. Es normal con apps que no vienen de la Play Store.</li></ul>"]
+  ];
+  var h = '<div class="cab"><img src="nena.webp" alt=""><div><h1>Cómo funciona la app</h1><div class="ver">Casa de ' + esc(P.join(", ")) + ", Carlota, Héctor y Nena · versión " + VERSION_APP +
+          '</div></div><span class="volver" onclick="cerrarInfo()">← Volver</span></div><div class="infoIdx">';
+  secs.forEach(function (x, i) { h += '<span onclick="infoIr(\'inf' + i + '\')">' + esc(x[2]) + "</span>"; });
+  h += "</div>";
+  secs.forEach(function (x, i) { h += '<div class="infoSec" id="inf' + i + '"><h2><img src="' + x[1] + '" alt="">' + esc(x[2]) + "</h2>" + x[3] + "</div>"; });
+  return h + '<span class="boton lleno" onclick="cerrarInfo()" style="margin-top:10px">← Volver a Ajustes</span>';
 }
 
 // ---------- Clima del salvapantallas de día ----------
@@ -1835,6 +2024,8 @@ function cerrarConfig() { $("cfg").style.display = "none"; cfgTmp = null; }
 function pintarConfig() {
   var P = cfgTmp.personas, h = "", i, j, t;
   // Quiénes sois
+  h += '<div class="cfgSec"><h3>ℹ️ Información de la app</h3><div class="nota" style="margin-bottom:10px">Todo lo que hace la app, cuándo avisa, cómo se conectan los iPhone y de dónde salen los calendarios.</div>' +
+       '<span class="boton lleno" onclick="abrirInfo()">Ver cómo funciona la app</span></div>';
   h += '<div class="cfgSec"><h3>Quiénes sois</h3><div class="fila2">' +
        '<div><label>Persona 1</label><input type="text" value="' + esc(P[0] || "") + '" oninput="cfgPersona(0,this)"></div>' +
        '<div><label>Persona 2</label><input type="text" value="' + esc(P[1] || "") + '" oninput="cfgPersona(1,this)"></div>' +
