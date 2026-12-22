@@ -339,6 +339,12 @@ public class MainActivity extends Activity {
     }
 
     /** Lo que el panel (JavaScript) puede pedirle a la tablet. */
+    private File carpetaFotos() {
+        File d = new File(getFilesDir(), "fotos");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
     private class Puente {
         /** Brillo de la pantalla de 0.0 a 1.0; un valor negativo devuelve el del sistema. */
         @JavascriptInterface
@@ -435,6 +441,57 @@ public class MainActivity extends Activity {
                 });
             }
             return ubicacionJson;
+        }
+
+        /** Carpeta privada donde se guardan las fotos de la familia (file://…/fotos/). */
+        @JavascriptInterface
+        public String rutaFotos() {
+            return "file://" + carpetaFotos().getAbsolutePath() + "/";
+        }
+
+        /** Descarga una foto (de Telegram) a la carpeta de fotos y avisa al panel con fotoGuardada(id, ok). */
+        @JavascriptInterface
+        public void guardarFoto(final String url, final String id) {
+            if (id == null || !id.matches("[A-Za-z0-9_-]{1,40}")) return;
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    boolean ok = false;
+                    File destino = new File(carpetaFotos(), id + ".jpg"), tmp = new File(carpetaFotos(), id + ".tmp");
+                    java.net.HttpURLConnection c = null;
+                    try {
+                        c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                        c.setConnectTimeout(15000); c.setReadTimeout(30000);
+                        if (c.getResponseCode() == 200) {
+                            InputStream in = c.getInputStream();
+                            OutputStream out = new FileOutputStream(tmp);
+                            byte[] buf = new byte[16384]; int n; long total = 0;
+                            while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); total += n; if (total > 15L * 1024 * 1024) break; }
+                            out.close(); in.close();
+                            ok = total > 0 && total <= 15L * 1024 * 1024 && tmp.renameTo(destino);
+                        }
+                    } catch (Exception e) {
+                        ok = false;
+                    } finally {
+                        if (c != null) c.disconnect();
+                        if (tmp.exists()) tmp.delete();
+                    }
+                    final boolean fin = ok;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript("typeof fotoGuardada === 'function' && fotoGuardada('" + id + "', " + fin + ")", null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        /** Borra una foto de la carpeta de fotos. */
+        @JavascriptInterface
+        public void borrarFoto(String id) {
+            if (id == null || !id.matches("[A-Za-z0-9_-]{1,40}")) return;
+            new File(carpetaFotos(), id + ".jpg").delete();
         }
 
         /** Dirección del panel para móviles en la wifi de casa ("" si no hay red). */

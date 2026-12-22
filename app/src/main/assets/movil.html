@@ -383,6 +383,7 @@ function pintarInicio() {
     evs = eventosDe(f); for (j = 0; j < evs.length; j++) l.push({ ev: evs[j], f: f });
   }
   h += npHtml();
+  if (E.menuHoy && (E.menuHoy.c || E.menuHoy.n)) h += '<h2>Menú de hoy</h2><div class="tarj" style="font-size:16px;line-height:1.6">' + (E.menuHoy.c ? "🍽 " + esc(E.menuHoy.c) : "") + (E.menuHoy.c && E.menuHoy.n ? "<br>" : "") + (E.menuHoy.n ? "🌙 " + esc(E.menuHoy.n) : "") + "</div>";
   h += '<h2>Próximos eventos <span class="ir" onclick="ver(\'vCal\')">Calendario ›</span></h2><div class="tarj">';
   for (i = 0; i < l.length && i < 8; i++) h += l[i].of ? filaOf(l[i].of, l[i].f) : filaEv(l[i].ev, l[i].f);
   h += (l.length ? "" : '<div class="vacio"><img src="/nena.webp" alt="">Nada apuntado. ¡Toca + para añadir!</div>') + "</div>";
@@ -549,6 +550,7 @@ function menuAnadir() {
     '<button class="op" onclick="formEvento(0)">' + ic("i-cumple", "m") + " Evento (cumple, médico, plan…)</button>" +
     '<button class="op" onclick="formDeber(0)">' + ic("i-deberes", "m") + " Deberes o cosa del cole</button>" +
     '<button class="op" onclick="formTarea()">' + ic("i-otro", "m") + " Tarea de casa</button>" +
+    '<button class="op" onclick="formRecuerdo()"><span style="font-size:26px;width:30px;text-align:center">📖</span> Recuerdo gracioso</button>' +
     '<button class="op" onclick="cerrarHoja();ver(\'vCompra\');setTimeout(function(){$(\'nuevaCompra\').focus()},300)">🛒 Algo para la compra</button>');
 }
 // Evento
@@ -637,6 +639,19 @@ function borrarDb() {
   abrirHoja("¿Borrar «" + esc(db.t) + "»?", '<button class="op peligro" onclick="hacer({tipo:\'deber_borrar\',id:' + db.id + '},\'Borrado\')">🗑 Sí, borrar</button>' +
     '<button class="op" onclick="pintarFormDb()">No, volver</button>');
 }
+// Recuerdo (frase graciosa o primera vez)
+var rq = "";
+function formRecuerdo() {
+  rq = E.ninios[0] ? String(E.ninios[0].i) : "";
+  pintarFormRec("");
+}
+function pintarFormRec(v) {
+  var ops = E.ninios.map(function (n) { return [String(n.i), n.n]; }).concat([["0", E.personas[0]], ["1", E.personas[1]], ["-2", "Nena"], ["-1", "Toda la familia"]]);
+  abrirHoja("📖 Nuevo recuerdo", '<div class="fe"><textarea id="frT" placeholder="Lo que ha dicho o hecho… «Nena me ha guiñado un ojo»">' + esc(v) + "</textarea>" +
+    '<label>De quién</label><div class="chips">' + ops.map(function (o) { return '<button class="chip' + (rq === o[0] ? " on" : "") + '" onclick="rq=\'' + o[0] + '\';pintarFormRec($(\'frT\').value)">' + esc(o[1]) + "</button>"; }).join("") +
+    '</div><div class="acc"><button class="btn sec" onclick="cerrarHoja()">Cancelar</button><button class="btn" onclick="guardarRec()">Guardar</button></div></div>');
+}
+function guardarRec() { var v = $("frT").value.trim(); if (!v) { $("frT").focus(); return; } cerrarHoja(); accion({ tipo: "recuerdo", txt: v, quien: rq }, "📖 Guardado en Recuerdos"); }
 // Tarea
 var tq = "";
 function formTarea() {

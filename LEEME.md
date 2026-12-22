@@ -25,6 +25,9 @@ pueden convivir en el mismo dispositivo.
   tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
 - **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
   19:00 de los eventos de mañana.
+- **1.1**: fotos de la familia mandadas al grupo de Telegram (salvapantallas Nena / fotos / las dos), modo cumpleaños
+  y aviso de regalos, Recuerdos (frases graciosas y primeras veces, «un día como hoy»), menú de la semana con
+  ingredientes a la compra, resumen del domingo, Nena con el consejo de ropa en Inicio, dibujos en las misiones.
 - **Información de la app** (Ajustes → Ver cómo funciona la app): explicación de todo para la familia.
 - **Nenapuntos** (pestaña con la moneda de Nena): misiones del día que salen solas según haya cole, sea finde o
   vacaciones (máx. 7), botón «¡Hecho!», lo sencillo se aprueba solo y lo demás por Telegram (Aprobar / Revisar,

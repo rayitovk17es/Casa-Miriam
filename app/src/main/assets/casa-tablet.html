@@ -72,7 +72,7 @@ var CONFIG = {
 <style>
   /* --- Tema Nena: chocolate, caramelo y crema; acentos del collar --- */
   :root { --choco:#4a2512; --cafe:#7c4225; --caramelo:#aa643d; --arena:#e9d3b6; --crema:#fbf3e7; --tarjeta:#fffaf3;
-          --suave:#8f6a4c; --tenue:#b89a7c; --rojo:#c2452d; }
+          --suave:#7d5a3e; --tenue:#94755a; --rojo:#c2452d; }
   html, body { margin:0; padding:0; height:100%; overflow:hidden; color:var(--choco);
     background:#f1e3cf; background-image:linear-gradient(135deg, #f8eee0 0%, #f1e2cc 60%, #ead6bb 100%);
     font-family:Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-user-select:none; user-select:none;
@@ -153,7 +153,12 @@ var CONFIG = {
     .nav { padding:5px 0 4px 0; margin:1px 0; font-size:11.5px; } .nav svg { width:24px; height:24px; margin-bottom:2px; }
     .mini { padding:7px 10px; margin-bottom:7px; } #hoyResumen .v { display:none; }
   }
-  #c3 { overflow:hidden; }
+  #c3 { overflow-y:auto; }
+  @media (max-height:650px) {
+    #cumpleBanner { padding:6px 10px !important; gap:8px !important; } #cumpleBanner img { width:46px !important; } #cumpleBanner b { font-size:16px !important; } #cumpleBanner span { display:none !important; }
+    #hoyMenu .l, #hoyPuntos .l { font-size:14px; } #ntTxt { font-size:15px !important; }
+    #ahora { margin-bottom:10px !important; } table.prev td { padding:4px 2px; }
+  }
   @media (max-width:1100px) {
     #c1 { flex:25 1 0; } #c2 { flex:47 1 0; } #c3 { flex:28 1 0; }
     #hora { font-size:62px; } #fecha { font-size:18px; margin-bottom:12px; } #ahora .t { font-size:38px; } #ahora .ico { font-size:40px; line-height:50px; }
@@ -349,6 +354,67 @@ var CONFIG = {
   .escarcha { position:absolute; left:0; right:0; bottom:0; height:16%; background:linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.85)); }
   .vaho { position:absolute; width:120px; height:60px; border-radius:50%; background:radial-gradient(rgba(255,255,255,.9), rgba(255,255,255,0) 70%); opacity:0; animation:vaho 6s ease-out infinite; }
   @keyframes vaho { 0%,55% { opacity:0; transform:scale(.4); } 70% { opacity:.8; } 100% { opacity:0; transform:translate(60px,-40px) scale(1.5); } }
+  /* ---------- Mejoras 1.1 ---------- */
+  #c3 #nena { display:none; }
+  #c1 > * { flex-shrink:0; } #c1 > #nenaTiempo { flex-shrink:1; }
+  #nenaTiempo { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-top:8px; }
+  #nenaTiempo img { flex:1 1 auto; min-height:0; max-width:78%; object-fit:contain; object-position:bottom; }
+  #ntTxt { font-size:17px; color:var(--cafe); text-align:center; margin-top:6px; line-height:1.3; }
+  .ofic.fino { padding:6px 12px; margin-bottom:6px; font-size:16px; gap:8px; border-radius:12px; }
+  .ofic.fino .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ofic.fino .t small { opacity:.8; font-size:14px; } .ofic.fino .cu { font-size:14px; }
+  .mini img.mon { width:22px; height:22px; vertical-align:-5px; margin-right:6px; }
+  #cumpleBanner { display:none; position:relative; overflow:hidden; align-items:center; gap:14px; background:linear-gradient(120deg,#fff1c9,#ffd9c7); border-radius:18px; padding:10px 16px; margin-bottom:10px; }
+  #cumpleBanner img { width:74px; position:relative; z-index:1; } #cumpleBanner > div { position:relative; z-index:1; }
+  #cumpleBanner b { display:block; font-size:22px; color:#a33a2a; font-weight:600; } #cumpleBanner span { font-size:15px; color:var(--suave); }
+  #cumpleBanner .cf i, #salva .cfS i { position:absolute; top:-20px; width:9px; height:14px; border-radius:3px; animation:npConfeti linear infinite; opacity:.85; }
+  #salva .cfS { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  #sCumple { display:none; font-size:22px; color:#a33a2a; font-weight:600; margin:6px 0; }
+  .npIco { position:relative; width:86px; height:86px; margin:0 auto; font-size:60px; line-height:86px; }
+  .npIco img { position:absolute; right:-14px; bottom:-6px; width:32px !important; height:32px !important; }
+  .npForm .chip.emo.t { font-size:24px; }
+  /* Fotos en el salvapantallas */
+  #sFoto { display:none; position:absolute; inset:0; overflow:hidden; background:#2a1a10; }
+  #sFotoFondo { position:absolute; inset:-40px; width:calc(100% + 80px); height:calc(100% + 80px); object-fit:cover; filter:blur(28px) brightness(.75); }
+  #sFotoImg { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; animation:kenBurns 30s ease-in-out both; }
+  @keyframes kenBurns { from { transform:scale(1); } to { transform:scale(1.07); } }
+  #sFotoTxt { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); max-width:70%; text-align:center; color:#fff; font-size:22px;
+    text-shadow:0 2px 8px rgba(0,0,0,.6); background:rgba(40,20,8,.35); padding:8px 18px; border-radius:16px; }
+  #sFotoTxt span { font-size:16px; opacity:.85; } #sFotoTxt:empty { display:none; }
+  #salva.sdia.sfoto #sFoto { display:block; }
+  #salva.sdia.sfoto #sCielo, #salva.sdia.sfoto #sClima { display:none; }
+  #salva.sdia.sfoto #salvaCont { background:rgba(255,250,243,.72); width:360px; padding:18px 22px; }
+  #salva.sdia.sfoto #sHora { font-size:84px; } #salva.sdia.sfoto #sFrase, #salva.sdia.sfoto #sResumen, #salva.sdia.sfoto #sEvento { display:none; }
+  .galeria { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px,1fr)); gap:8px; margin-top:12px; }
+  .galeria .gf { position:relative; } .galeria img { width:100%; height:110px; object-fit:cover; border-radius:12px; display:block; background:#efe1cf; }
+  .galeria b { position:absolute; top:4px; right:4px; width:30px; height:30px; line-height:30px; text-align:center; border-radius:15px; background:rgba(40,20,8,.65); color:#fff; cursor:pointer; }
+  .cfgAdd.sel { background:var(--cafe); color:#fff; border-style:solid; border-color:var(--cafe); }
+  /* Recuerdos */
+  #v-recuerdos { overflow-y:auto; } #v-recuerdos.on { display:block; }
+  #recIn { max-width:1000px; margin:0 auto; padding:4px 6px 40px 6px; }
+  .recCab { display:flex; align-items:center; gap:14px; margin-bottom:10px; } .recCab h1 { margin:0; flex:1; color:var(--cafe); font-weight:400; font-size:32px; }
+  .recFiltros span { display:inline-block; padding:10px 18px; border-radius:22px; background:#f3e6d4; font-size:18px; margin:0 6px 8px 0; cursor:pointer; }
+  .recFiltros span.on { background:var(--cafe); color:#fff; }
+  .recHoy { background:linear-gradient(120deg,#fff4cf,#fde7d6); border-radius:20px; padding:14px 20px; margin:6px 0 12px 0; }
+  .recHoy b { color:var(--cafe); font-size:20px; } .recHoy p { font-size:20px; margin:6px 0; } .recHoy span { color:var(--suave); font-size:16px; }
+  .recC { display:flex; gap:14px; align-items:center; background:var(--tarjeta); border-radius:18px; padding:14px 18px; margin-bottom:10px; border-left:6px solid; cursor:pointer; box-shadow:0 2px 10px rgba(90,46,23,.06); }
+  .recC img { width:110px; height:84px; object-fit:cover; border-radius:12px; }
+  .recC p { font-size:22px; margin:0 0 4px 0; line-height:1.3; font-family:Georgia, serif; font-style:italic; color:var(--choco); }
+  .recC span { font-size:15px; color:var(--suave); } .punto { display:inline-block; width:10px; height:10px; border-radius:5px; margin-right:6px; vertical-align:0; }
+  .npForm textarea { width:100%; box-sizing:border-box; height:110px; font-size:20px; padding:12px; border-radius:12px; border:2px solid #e3ccae; background:#fdf6ec; font-family:inherit; resize:none; }
+  .npForm input[type=date] { width:auto; }
+  /* Menú de la semana */
+  #v-menu.on { display:flex; }
+  .menuCab { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .menuCab .tit { flex:1; font-size:22px; color:var(--cafe); }
+  .menuCab .bt { padding:8px 14px; border-radius:16px; background:#efe1cf; cursor:pointer; font-size:18px; }
+  .menuDia { display:flex; gap:8px; align-items:stretch; margin-bottom:6px; } .menuDia.pasado { opacity:.5; }
+  .menuDia .dn { width:96px; font-size:15px; color:var(--suave); padding-top:6px; } .menuDia .dn b { display:block; font-size:22px; color:var(--cafe); font-weight:500; }
+  .menuDia.hoy .dn b { color:#fff; background:var(--caramelo); border-radius:10px; display:inline-block; padding:0 8px; }
+  .menuCelda { flex:1; background:#fdf6ec; border-radius:12px; padding:6px 12px; font-size:18px; cursor:pointer; min-height:46px; }
+  .menuCelda small { display:block; font-size:12px; color:var(--tenue); text-transform:uppercase; letter-spacing:.5px; }
+  .menuCelda.vacia { color:var(--tenue); text-align:center; font-size:22px; border:2px dashed #e8d6bf; background:none; }
+  .irMenu { float:right; font-size:15px; background:#f3e6d4; color:var(--cafe); padding:6px 12px; border-radius:14px; cursor:pointer; text-transform:none; letter-spacing:0; }
+  @media (max-height:860px) { #rail .nav { padding-top:5px !important; padding-bottom:5px !important; } #rail .logo { margin-bottom:6px; } }
   /* ---------- Información de la app ---------- */
   #info { display:none; position:fixed; inset:0; background:#f1e3cf; overflow-y:auto; z-index:60; }
   #infoIn { max-width:980px; margin:0 auto; padding:22px 22px 80px 22px; }
@@ -421,7 +487,6 @@ var CONFIG = {
   .npTabla { background:var(--tarjeta); border-radius:18px; padding:4px 14px; }
   .npTar { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #f3e7d8; font-size:17px; }
   .npTar.off { opacity:.45; } .npTar .nm { cursor:pointer; } .npTar b.ed { font-weight:400; font-size:14px; color:var(--tenue); }
-  #caja.ancha { width:640px; max-width:92vw; max-height:88vh; overflow-y:auto; }
   .npForm h2 { margin:0 0 12px 0; color:var(--cafe); font-weight:500; font-size:26px; }
   .npForm input { width:100%; box-sizing:border-box; font-size:21px; padding:12px; border-radius:12px; border:2px solid #e3ccae; background:#fdf6ec; font-family:inherit; }
   .npForm label { display:block; font-size:14px; color:var(--suave); text-transform:uppercase; letter-spacing:.5px; margin:16px 0 4px 2px; }
@@ -666,6 +731,7 @@ var CONFIG = {
     <symbol id="n-tareas" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2l4-4M8 15.5h8"/></symbol>
     <symbol id="n-compra" viewBox="0 0 24 24"><path d="M2.5 4H5l2.2 11h10.6l2.2-8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></symbol>
     <symbol id="n-resumen" viewBox="0 0 24 24"><path d="M5 20v-8M11 20V5M17 20v-6M2.5 20.5h19"/></symbol>
+    <symbol id="n-recuerdos" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/><path d="M9 11.5h.01M15 11.5h.01M9.5 14.5c1.4 1.2 3.6 1.2 5 0"/></symbol>
     <symbol id="n-movil" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
     <symbol id="n-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/></symbol>
   </defs>
@@ -679,6 +745,7 @@ var CONFIG = {
   <div class="nav" id="nav-tareas" onclick="ver('tareas')"><svg><use href="#n-tareas" xlink:href="#n-tareas"/></svg>Tareas <span id="bdT"></span></div>
   <div class="nav" id="nav-compra" onclick="ver('compra')"><svg><use href="#n-compra" xlink:href="#n-compra"/></svg>Compra <span id="bdC"></span></div>
   <div class="nav" id="nav-puntos" onclick="ver('puntos')"><img class="navImg" src="nena_moneda.png" alt="">Nenapuntos</div>
+  <div class="nav" id="nav-recuerdos" onclick="ver('recuerdos')"><svg><use href="#n-recuerdos" xlink:href="#n-recuerdos"/></svg>Recuerdos</div>
   <div class="nav" id="nav-resumen" onclick="ver('resumen')"><svg><use href="#n-resumen" xlink:href="#n-resumen"/></svg>Cómo vamos</div>
   <div class="hueco"></div>
   <div class="nav" onclick="abrirConectar()"><svg><use href="#n-movil" xlink:href="#n-movil"/></svg>Móviles</div>
@@ -693,8 +760,10 @@ var CONFIG = {
       <div id="fecha">&nbsp;</div>
       <div id="ahora"></div>
       <table class="prev" id="prev"></table>
+      <div id="nenaTiempo" style="display:none"><img id="ntImg" src="nena-nublado.webp" alt=""><div id="ntTxt"></div></div>
     </div>
     <div class="col" id="c2">
+      <div id="cumpleBanner"></div>
       <h2>Próximos eventos <span class="ir" onclick="ver('calendario')">Ver calendario ›</span></h2>
       <div class="lista" id="proximos" onscroll="indicarMas()"></div>
       <div class="pieCol">
@@ -707,6 +776,8 @@ var CONFIG = {
       <div class="mini" onclick="ver('deberes')" id="hoyDeberes"></div>
       <div class="mini" onclick="ver('tareas')" id="hoyTareas"></div>
       <div class="mini" onclick="ver('compra')" id="hoyCompra"></div>
+      <div class="mini" onclick="ver('puntos')" id="hoyPuntos"></div>
+      <div class="mini" onclick="ver('menu')" id="hoyMenu"></div>
       <div class="mini" onclick="ver('resumen')" id="hoyResumen"></div>
       <div id="nena">
         <img src="nena.webp" alt="Nena">
@@ -773,11 +844,11 @@ var CONFIG = {
       <div class="pieCol">
         <div class="mas" id="masC">▼ desliza para ver más</div>
         <div class="boton" onclick="pedirCompra()">+ Añadir a la lista</div>
-        <div class="boton lleno" onclick="enviarLista()">📱 Enviar lista a los móviles</div>
+        <div class="boton lleno" onclick="enviarLista()">📱 Mandar la lista a Telegram</div>
       </div>
     </div>
     <div class="col" id="k2">
-      <h2>Revisa y añade</h2>
+      <h2>Revisa y añade <span class="irMenu" onclick="ver('menu')">🍽 Menú de la semana ›</span></h2>
       <div class="lista" id="compraRapida"></div>
     </div>
   </section>
@@ -785,6 +856,11 @@ var CONFIG = {
   <!-- CÓMO VAMOS -->
   <section class="vista" id="v-resumen"><div id="dashIn"></div></section>
   <section class="vista" id="v-puntos"><div id="npIn"></div></section>
+  <section class="vista" id="v-recuerdos"><div id="recIn"><div class="recCab"><h1>Recuerdos</h1><span class="boton lleno" onclick="formRecuerdo(0)">+ Apuntar recuerdo</span></div><div id="recLista"></div></div></section>
+  <section class="vista" id="v-menu">
+    <div class="col" style="flex:62 1 0;overflow-y:auto"><div class="menuCab"><div class="tit" id="menuTit"></div><span class="bt" onclick="menuLunes=null;pintarMenu()">Hoy</span><span class="bt" onclick="menuMover(-1)">‹</span><span class="bt" onclick="menuMover(1)">›</span></div><div id="menuGrid"></div></div>
+    <div class="col" style="flex:38 1 0;overflow-y:auto"><h2>Para la compra <span class="irMenu" onclick="ver('compra')">🛒 Lista ›</span></h2><div id="menuIng"></div></div>
+  </section>
 </div>
 
 <div id="pie"></div>
@@ -792,6 +868,7 @@ var CONFIG = {
 <div id="info"><div id="infoIn"></div></div>
 <div id="salva" onclick="cerrarSalva()">
   <div id="sCielo"></div>
+  <div id="sFoto"><img id="sFotoFondo" alt=""><img id="sFotoImg" alt=""><div id="sFotoTxt"></div></div>
   <img id="sClima" src="nena-nublado.webp" alt="">
   <img id="sFondo" src="nena-duerme.webp" alt="">
   <div class="luna"></div>
@@ -799,7 +876,7 @@ var CONFIG = {
   <div id="salvaCont">
     <div id="sHora">--:--</div><div id="sFecha"></div>
     <div id="sNena"><img src="nena.webp" alt="Nena"><span class="corazon">❤️</span><span class="corazon c2">🐾</span></div>
-    <div id="sTiempo"></div><div id="sFrase"></div><div id="sResumen"></div><div id="sEvento"></div><div id="sPuntos"></div>
+    <div id="sTiempo"></div><div id="sFrase"></div><div id="sResumen"></div><div id="sEvento"></div><div id="sPuntos"></div><div id="sCumple"></div>
   </div>
 </div>
 <div id="velo"><div id="caja"></div></div>
@@ -954,7 +1031,7 @@ function generarDia() {
 function avisoManana() {
   var l = pendientesHoy(), P = cfg().personas, grupos = {}, orden = [], i, q, h = hoy(), txt = [];
   var evs = eventosDe(h);
-  if (!l.length && !evs.length && !S.tiempo && !oficialesDe(h).length) return;
+  if (!l.length && !evs.length && !S.tiempo && !oficialesDe(h).length && !cumplesFamiliaDe(h).length) return;
   podarDeberes();
   for (i = 0; i < l.length; i++) {
     q = l[i].quien || "Sin asignar";
@@ -965,7 +1042,10 @@ function avisoManana() {
     function peso(x) { return x === P[0] ? 0 : x === P[1] ? 1 : x === "los dos" ? 2 : 3; }
     return peso(a) - peso(b);
   });
-  if (S.tiempo) txt.push("Hoy va a hacer: " + S.tiempo + (S.lluvia ? "\n" + S.lluvia : ""), "");
+  cumplesFamiliaDe(h).forEach(function (c) { txt.push("🎂 ¡Hoy es el cumple de " + c.n + "!" + (c.edad > 0 ? " Cumple " + c.edad + (c.edad === 1 ? " año" : " años") : "") + " 🎉", ""); });
+  if (S.tiempo) txt.push("Hoy va a hacer: " + S.tiempo + (S.lluvia ? "\n" + S.lluvia : "") + (consejoRopa() ? "\n👕 " + consejoRopa() : ""), "");
+  var mh = (S.menu || {})[h]; if (mh && (mh.c || mh.n)) txt.push("🍽 " + [mh.c ? "Comida: " + mh.c : "", mh.n ? "Cena: " + mh.n : ""].filter(function (x) { return x; }).join(" · "), "");
+  unDiaComoHoy().forEach(function (r) { var n = +h.substr(0, 4) - +r.f.substr(0, 4); txt.push("📖 Un día como hoy, hace " + n + (n === 1 ? " año" : " años") + ": «" + r.txt + "» (" + recNombre(r.quien) + ")", ""); });
   var ofh = avisoOfTxt(h, "Hoy"); if (ofh) txt.push(ofh, "");
   if (evs.length) {
     txt.push("📅 Hoy:");
@@ -1065,6 +1145,7 @@ function pintar() {
   $("bdC").innerHTML = S.compra.length ? '<span class="bd">' + S.compra.length + "</span>" : "";
   pintarInicio();
   pintarCompraRapida();
+  pintarHoyExtra(); pintarCumple(); pintarNenaTiempo();
   pintarSemana();
   if (vistaActual === "calendario") pintarCalendario();
   if (vistaActual === "resumen") pintarDash();
@@ -1249,6 +1330,18 @@ function npMision(id) { for (var i = 0; i < S.np.misiones.length; i++) if (S.np.
 function npPremio(id) { for (var i = 0; i < S.np.premios.length; i++) if (S.np.premios[i].id === id) return S.np.premios[i]; return null; }
 function npPedido(id) { for (var i = 0; i < S.np.pedidos.length; i++) if (S.np.pedidos[i].id === id) return S.np.pedidos[i]; return null; }
 function npImg(cat) { return (NP_CATS[cat] || NP_CATS.casa)[1]; }
+// Un dibujito por misión, para que Carlota la reconozca sin tener que leer
+var NP_EMOJI_REGLAS = [[/cama/i, "🛏️"], [/dientes/i, "🪥"], [/ropa sucia|cesto/i, "🧺"], [/pijama/i, "🌙"], [/ropa del d[ií]a|vestirse/i, "👕"], [/peinarse/i, "💇"],
+  [/poner la mesa/i, "🍽️"], [/recoger la mesa/i, "🧽"], [/cena|cocina/i, "🥘"], [/armario/i, "🗄️"], [/juguetes de nena/i, "🦴"], [/juguetes/i, "🧸"], [/habitaci[oó]n/i, "🧹"],
+  [/rutina de ma[ñn]ana/i, "☀️"], [/rutina de noche/i, "🌜"], [/mochila/i, "🎒"], [/deberes/i, "✏️"], [/terminar un libro/i, "🏆"], [/leer/i, "📖"], [/sumas|restas/i, "➕"],
+  [/tablas/i, "✖️"], [/ingl[eé]s/i, "🇬🇧"], [/escribir/i, "📝"], [/material/i, "🖍️"], [/esforzarse|cuesta/i, "💪"], [/agua/i, "💧"], [/comer/i, "🥣"],
+  [/paseo/i, "🦮"], [/cepillar/i, "🪮"], [/truco/i, "🎾"], [/plantas|regar/i, "🪴"], [/compartir/i, "🤝"], [/perd[oó]n/i, "🫶"], [/miedo|nuevo/i, "🌟"], [/bonito/i, "💐"], [/ayudar/i, "🙋"]];
+function npEmojiDe(n) { for (var i = 0; i < NP_EMOJI_REGLAS.length; i++) if (NP_EMOJI_REGLAS[i][0].test(n)) return NP_EMOJI_REGLAS[i][1]; return ""; }
+function npIcoHtml(m) {
+  var e = m.ic || npEmojiDe(m.n);
+  return e ? '<div class="npIco">' + e + '<img src="' + npImg(m.cat) + '" alt=""></div>' : '<img src="' + npImg(m.cat) + '" alt="">';
+}
+var NP_EMOJIS_T = ["🛏️", "🪥", "🧺", "👕", "🧸", "🧹", "🍽️", "🎒", "✏️", "📖", "➕", "📝", "💧", "🦮", "🦴", "🪴", "🎨", "🎵", "🚲", "🧩", "🌙", "☀️", "💪", "⭐"];
 
 // ---------- Tipo de día: "c" cole, "f" finde o festivo, "v" vacaciones ----------
 function npTipoDia(f) {
@@ -1302,7 +1395,7 @@ function npGenerar(nino, f) {
 function npAnadirMision(nino, f, t, silencio) {
   var ya = npMisionesDe(nino, f), i;
   if (t.frec !== "repetible") for (i = 0; i < ya.length; i++) if (ya[i].tid === t.id && !ya[i].sorpresa) return null;   // una por tarea y día
-  var m = { id: S.np.sig++, tid: t.id, nino: nino, f: f, n: t.n, cat: t.cat, pts: t.pts, auto: t.auto, frec: t.frec, estado: "pendiente", hechaT: 0, aprobT: 0, revisar: 0 };
+  var m = { id: S.np.sig++, tid: t.id, nino: nino, f: f, n: t.n, ic: t.ic || "", cat: t.cat, pts: t.pts, auto: t.auto, frec: t.frec, estado: "pendiente", hechaT: 0, aprobT: 0, revisar: 0 };
   S.np.misiones.push(m);
   if (!silencio) { guardar(); npRepintar(); }
   return m;
@@ -1514,7 +1607,7 @@ function npHoyHtml(n) {
           m.estado === "aprobada" ? '<div class="npEst ok">✓ ¡Conseguido! +' + m.pts + "</div>" :
           m.estado === "hecha" ? '<div class="npEst esp">⏳ Pendiente de confirmar</div>' :
           '<button class="npHecho" onclick="npHecho(' + m.id + ')">¡Hecho!</button>' + (m.revisar ? '<div class="npRev">Nena dice: echadle otro vistazo juntos 🐾</div>' : "");
-    h += '<div class="npMis ' + (m.sorpresa ? "sorpresa" : m.estado) + '"><img src="' + npImg(m.cat) + '" alt=""><div class="npT">' + esc(m.n) +
+    h += '<div class="npMis ' + (m.sorpresa ? "sorpresa" : m.estado) + '">' + npIcoHtml(m) + '<div class="npT">' + esc(m.n) +
          '<span class="npP">+' + m.pts + "</span></div>" + est + "</div>";
   }
   return h + "</div>";
@@ -1669,6 +1762,8 @@ function npPintarFormTarea() {
     '<input id="npfN" type="text" value="' + esc(t.n) + '" placeholder="Por ejemplo: Regar las plantas" autocomplete="off">' +
     "<label>Tipo</label><div class=\"chips\">" + ["casa", "auto", "cole", "nena", "conv"].map(function (c) {
       return '<span class="chip' + (t.cat === c ? " on" : "") + '" onclick="npLeerForm();npTmp.cat=\'' + c + '\';npTmp.sorpresa=' + (c === "conv" ? 1 : 0) + ';npPintarFormTarea()"><img src="' + npImg(c) + '" alt="">' + NP_CATS[c][0] + "</span>"; }).join("") + "</div>" +
+    '<label>Dibujo (para que Carlota la reconozca sin leer)</label><div class="chips">' + NP_EMOJIS_T.map(function (e) {
+      return '<span class="chip emo t' + ((t.ic || npEmojiDe(t.n)) === e ? " on" : "") + '" onclick="npLeerForm();npTmp.ic=\'' + e + '\';npPintarFormTarea()">' + e + "</span>"; }).join("") + "</div>" +
     '<label>Nenapuntos</label><div class="npTar"><span class="pts"><i onclick="npLeerForm();npTmp.pts=Math.max(1,npTmp.pts-1);npPintarFormTarea()">−</i>' + t.pts +
     '<i onclick="npLeerForm();npTmp.pts=Math.min(20,npTmp.pts+1);npPintarFormTarea()">+</i></span></div>';
   if (t.cat === "conv") h += '<div class="npNota">Las de convivencia no salen como misión: las dais vosotros como Nenacorazón sorpresa.</div>';
@@ -1770,7 +1865,7 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.0.2";
+var VERSION_APP = "1.1";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
@@ -1828,8 +1923,8 @@ function infoHtml() {
      "<li><b>Familia</b> (botón a la derecha dentro de Nenapuntos): crear, cambiar o <b>borrar</b> tareas y premios, qué días salen, cuáles se aprueban solas, el reto, la hora del resumen, activar a Héctor y corregir el saldo (queda apuntado con el motivo).</li></ul>"],
     ["", "nena.webp", "Telegram",
      "<ul><li>El bot " + esc(bot) + " está en vuestro grupo. Solo hace caso a ese grupo.</li>" +
-     "<li><b>Lo que podéis escribir:</b> cualquier cosa se apunta en la compra (<code>leche, huevos</code>); <code>tarea llamar al fontanero</code>; <code>hecho leche</code> para tachar; <code>lista</code>; <code>tareas</code>; <code>ayuda</code>.</li>" +
-     "<li><b>Avisos:</b> a las <b>" + hT + "</b> el resumen de la mañana (qué día va a hacer, eventos, tareas, deberes y lo que quizá falte en casa); a las <b>" + esc(hE) + "</b> lo de mañana; " + (hN ? "a las <b>" + esc(hN) + "</b> las tareas que quedan; " : "") + "a las <b>" + esc(hP) + "</b> los Nenapuntos. Los botones de los mensajes funcionan al momento.</li>" +
+     "<li><b>Lo que podéis escribir:</b> cualquier cosa se apunta en la compra (<code>leche, huevos</code>); <code>tarea llamar al fontanero</code>; <code>hecho leche</code> para tachar; <code>lista</code>; <code>tareas</code>; <code>menú</code>; <code>recuerdo …</code>; una foto para el salvapantallas; <code>ayuda</code>.</li>" +
+     "<li><b>Avisos:</b> a las <b>" + hT + "</b> el resumen de la mañana (qué día va a hacer, eventos, tareas, deberes y lo que quizá falte en casa); a las <b>" + esc(hE) + "</b> lo de mañana; " + (hN ? "a las <b>" + esc(hN) + "</b> las tareas que quedan; " : "") + "a las <b>" + esc(hP) + "</b> los Nenapuntos; y el <b>domingo a partir de las 18:00</b>, la semana que viene (eventos, días sin cole, deberes, tareas y menú). Los botones de los mensajes funcionan al momento.</li>" +
      "<li>En el botón <b>Móviles</b> está el QR para meter el bot en el grupo.</li></ul>"],
     ["", "nena-lluvia.webp", "Los iPhone",
      "<p>Todo funciona <b>solo con la wifi de casa</b>: los iPhone hablan directamente con la tablet, sin pasar por internet.</p>" +
@@ -1841,6 +1936,22 @@ function infoHtml() {
      "<ul><li>A los <b>" + salva + " minutos</b> sin tocar (se cambia en Ajustes; 0 = nunca) sale Nena a pantalla completa vestida según el tiempo de ahora: <b>paraguas</b> si llueve, <b>gorro</b> si hace frío o nieva, <b>gafas y toalla</b> si hace sol y <b>bufanda</b> si está nublado, con el cielo animado detrás. Cambia de lado cada 10 minutos para no marcar la pantalla.</li>" +
      "<li>De <b>" + (c.nocheDesde || CONFIG.nocheDesde) + ":00 a " + (c.nocheHasta || CONFIG.nocheHasta) + ":00</b> la pantalla se pone casi a oscuras con Nena durmiendo. Al tocar, se enciende un minuto.</li>" +
      "<li>Un toque lo quita y no pulsa nada de debajo.</li></ul>"],
+    ["", "nena.webp", "Fotos de la familia",
+     "<ul><li>Mandad fotos al <b>grupo de Telegram</b> y se guardan dentro de la tablet; el bot responde con ❤. Si la foto lleva texto, sale debajo.</li>" +
+     "<li>En <b>Ajustes → Fotos de la familia</b> se elige el fondo del salvapantallas de día: <b>Nena</b> según el tiempo, <b>vuestras fotos</b> o <b>las dos</b> alternando (cada 30 segundos). Ahí también se ven y se borran.</li>" +
+     "<li>Se guardan hasta " + FOTOS_MAX + " fotos; al pasar de ahí se borran solas las más antiguas. Las fotos no van en la copia de seguridad: guardad las originales en vuestros móviles.</li></ul>"],
+    ["", "nena_corazon.png", "Recuerdos",
+     "<ul><li>Las frases graciosas y las primeras veces de Carlota y Héctor (y de quien sea). Se apuntan en la pestaña <b>Recuerdos</b>, en la web del iPhone (botón +) o escribiendo en Telegram <code>recuerdo Héctor ha dicho «agua»</code>. Si el texto nombra a alguien de casa, se le asigna solo.</li>" +
+     "<li>Una foto con el texto <code>recuerdo …</code> se guarda con su foto.</li>" +
+     "<li>El mismo día de años siguientes, el mensaje de la mañana lo recuerda: <i>«Un día como hoy, hace 1 año…»</i>.</li></ul>"],
+    ["", "nena-sol.webp", "Menú de la semana",
+     "<ul><li>En <b>Compra → Menú de la semana</b>: comida y cena de cada día. Al poner un plato se apuntan sus ingredientes; la próxima vez se acuerda sola.</li>" +
+     "<li>A la derecha sale lo que falta comprar para el menú, con <b>«Añadir todo a la compra»</b>.</li>" +
+     "<li>El menú de hoy sale en Inicio, en la web del iPhone y en el mensaje de la mañana. En Telegram, <code>menú</code> manda el de la semana.</li></ul>"],
+    ["", "super_nena.png", "Cumpleaños",
+     "<ul><li>El día del cumple de alguien de casa (un evento de tipo cumpleaños de esa persona), la tablet se pone de fiesta: aviso en Inicio, celebración con confeti, confeti en el salvapantallas y felicitación en el mensaje de la mañana.</li>" +
+     "<li>Una semana antes del cumple de cualquier otra persona apuntada (amigos, primos…) llega a Telegram <i>«¿Está el regalo?»</i> con un botón para apuntarlo en la compra.</li>" +
+     "<li>Para que salgan los de " + esc(P.join(" y ")) + ", apuntad su cumple como evento de tipo Cumpleaños, para esa persona y repetido cada año.</li></ul>"],
     ["", "super_nena.png", "Actualizar la app",
      "<ul><li>Las versiones nuevas se descargan del mismo enlace y se <b>instalan encima</b> de la anterior, sin desinstalar: no se pierde nada.</li>" +
      "<li>Si Google Play Protect avisa, tocad <b>Más detalles → Instalar de todos modos</b>. Es normal con apps que no vienen de la Play Store.</li></ul>"]
@@ -1851,6 +1962,356 @@ function infoHtml() {
   h += "</div>";
   secs.forEach(function (x, i) { h += '<div class="infoSec" id="inf' + i + '"><h2><img src="' + x[1] + '" alt="">' + esc(x[2]) + "</h2>" + x[3] + "</div>"; });
   return h + '<span class="boton lleno" onclick="cerrarInfo()" style="margin-top:10px">← Volver a Ajustes</span>';
+}
+
+
+// =====================================================================
+//  CONSEJO DE ROPA según el tiempo (Inicio, debajo del tiempo, con Nena vestida igual)
+// =====================================================================
+function consejoRopa() {
+  var c = S.clima; if (!c) return "";
+  var cl = climaNena(), t = c.temp, pre = npTipoDia && S.np && npTipoDia(hoy()) === "c" ? "Para el cole: " : "Hoy: ";
+  if (cl === "lluvia") return pre + "chubasquero y botas de agua";
+  if (cl === "frio") return pre + "abrigo, gorro y bufanda";
+  if (t >= 24) return pre + "gorra, crema y agua";
+  if (t < 15) return pre + "chaqueta o una sudadera calentita";
+  return pre + "manga larga y una chaqueta fina";
+}
+function pintarNenaTiempo() {
+  var e = $("nenaTiempo"); if (!e) return;
+  if (!S.clima) { e.style.display = "none"; return; }
+  e.style.display = "";
+  var src = "nena-" + climaNena() + ".webp";
+  if ($("ntImg").getAttribute("src") !== src) $("ntImg").src = src;
+  $("ntTxt").innerHTML = esc(consejoRopa());
+}
+
+// =====================================================================
+//  HOY EN CASA: Nenapuntos de los niños y menú de hoy
+// =====================================================================
+function pintarHoyExtra() {
+  var h = "";
+  if (S.np && $("hoyPuntos")) {
+    h = '<h4>Nenapuntos <span>›</span></h4>';
+    S.np.ninos.forEach(function (k) {
+      var l = npMisionesDe(k, hoy()).filter(function (m) { return !m.sorpresa; }), hc = l.filter(function (m) { return m.estado !== "pendiente"; }).length;
+      h += '<div class="l"><img class="mon" src="nena_moneda.png" alt="">' + esc(nombreFam(k)) + " · " + npSaldo(k) +
+           (l.length ? ' <span class="v">· ' + hc + " de " + l.length + " misiones</span>" : "") + "</div>";
+    });
+    $("hoyPuntos").innerHTML = h;
+  }
+  if ($("hoyMenu")) {
+    var m = (S.menu || {})[hoy()] || {};
+    $("hoyMenu").innerHTML = "<h4>Menú de hoy <span>semana ›</span></h4>" +
+      (m.c || m.n ? '<div class="l">' + (m.c ? "🍽 " + esc(m.c) : "") + (m.c && m.n ? '<br>' : "") + (m.n ? "🌙 " + esc(m.n) : "") + "</div>"
+                  : '<div class="v">Sin planear. Toca para preparar el menú de la semana</div>');
+  }
+}
+
+// =====================================================================
+//  FOTOS DE LA FAMILIA (se mandan al grupo de Telegram y salen en la tablet)
+//  Se guardan dentro de la tablet (carpeta privada de la app). S.fotos = [{ id, t, de, txt }]
+// =====================================================================
+var FOTOS_MAX = 400, fotosPend = {};
+function fotoSrc(f) { var r = ""; try { r = Tablet.rutaFotos(); } catch (e) {} return r + f.id + ".jpg"; }
+function fotoRecibida(m, quien) {
+  var ps = m.photo, fid = "", i;
+  if (ps && ps.length) {
+    var mejor = ps[ps.length - 1];
+    for (i = 0; i < ps.length; i++) if (Math.max(ps[i].width, ps[i].height) <= 2000) mejor = ps[i];
+    fid = mejor.file_id;
+  } else if (m.document && /^image\//.test(m.document.mime_type || "")) fid = m.document.file_id;
+  if (!fid || !window.Tablet || !Tablet.guardarFoto) return false;
+  var id = "f" + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+  fotosPend[id] = { t: ahora(), de: quien, txt: trim(m.caption || ""), chat: m.chat.id, msg: m.message_id };
+  tgLlamar("getFile", { file_id: fid }, function (r) {
+    Tablet.guardarFoto("https://api.telegram.org/file/bot" + cfg().tgToken + "/" + r.file_path, id);
+  }, function () { delete fotosPend[id]; });
+  return true;
+}
+// La llama Java cuando ha terminado de guardar la foto
+function fotoGuardada(id, ok) {
+  var p = fotosPend[id]; if (!p) return; delete fotosPend[id];
+  if (!ok) return;
+  var txt = p.txt, rec = /^recuerdo[:\s]+(.+)$/i.exec(txt);
+  if (!S.fotos) S.fotos = [];
+  S.fotos.push({ id: id, t: p.t, de: p.de, txt: rec ? rec[1] : txt });
+  while (S.fotos.length > FOTOS_MAX) { var v = S.fotos.shift(); try { Tablet.borrarFoto(v.id); } catch (e) {} }
+  if (rec) recuerdoNuevo(rec[1], null, p.de, id);
+  fotoOrden = null; guardar();
+  tgLlamar("setMessageReaction", { chat_id: p.chat, message_id: p.msg, reaction: [{ type: "emoji", emoji: "❤" }] });
+  if ($("cfg").style.display === "block") pintarConfig();
+}
+function borrarFoto(id) {
+  confirmar("¿Quitar esta foto de la tablet?", function () {
+    S.fotos = (S.fotos || []).filter(function (f) { return f.id !== id; });
+    try { Tablet.borrarFoto(id); } catch (e) {}
+    S.recuerdos && S.recuerdos.forEach(function (r) { if (r.foto === id) r.foto = ""; });
+    fotoOrden = null; guardar(); pintarConfig();
+  });
+}
+// Orden barajado (se rehace al añadir o quitar fotos)
+var fotoOrden = null;
+function fotoDelTurno(n) {
+  var l = S.fotos || []; if (!l.length) return null;
+  if (!fotoOrden || fotoOrden.length !== l.length) {
+    fotoOrden = l.map(function (f, i) { return i; });
+    for (var i = fotoOrden.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = fotoOrden[i]; fotoOrden[i] = fotoOrden[j]; fotoOrden[j] = x; }
+  }
+  return l[fotoOrden[n % l.length]];
+}
+// ¿Qué toca en el salvapantallas de día? null = Nena; si no, la foto
+function salvaFotoAhora() {
+  var modo = cfg().fondo || "ambos", l = S.fotos || [];
+  if (modo === "nena" || !l.length) return null;
+  var k = Math.floor(ahora() / 30000);                       // cambia cada 30 segundos
+  if (modo === "fotos") return fotoDelTurno(k);
+  return k % 4 === 0 ? null : fotoDelTurno(Math.floor(k / 4) * 3 + (k % 4) - 1);   // las dos: Nena, foto, foto, foto…
+}
+var salvaFotoId = "";
+function pintarSalvaFoto(f) {
+  if (!f) { salvaFotoId = ""; return; }
+  if (f.id === salvaFotoId) return;
+  salvaFotoId = f.id;
+  var src = fotoSrc(f), d = new Date(f.t);
+  $("sFotoFondo").src = src; $("sFotoImg").src = src;
+  $("sFotoImg").style.animation = "none"; void $("sFotoImg").offsetWidth; $("sFotoImg").style.animation = "";
+  $("sFotoTxt").innerHTML = (f.txt ? esc(f.txt) + "<br>" : "") + '<span>📸 ' + esc(f.de || "") + " · " + d.getDate() + " " + MESES[d.getMonth()] + " " + d.getFullYear() + "</span>";
+}
+function fotosConfigHtml() {
+  var l = (S.fotos || []).slice().reverse(), h = '<div class="cfgSec"><h3>📸 Fotos de la familia</h3>' +
+    '<div class="nota" style="margin-bottom:8px">Mandad fotos al grupo de Telegram y se guardan en la tablet (el bot responde con ❤). Si la foto lleva un texto que empieza por «recuerdo», se apunta también en Recuerdos. Hay ' + l.length + " foto" + (l.length === 1 ? "" : "s") + ".</div>" +
+    "<label>Fondo del salvapantallas de día</label><div class=\"chips\">" + [["nena", "🐾 Nena según el tiempo"], ["fotos", "📸 Vuestras fotos"], ["ambos", "Las dos, alternando"]].map(function (o) {
+      return '<span class="cfgAdd' + ((cfgTmp.fondo || "ambos") === o[0] ? " sel" : "") + '" onclick="cfgTmp.fondo=\'' + o[0] + '\';pintarConfig()">' + o[1] + "</span>"; }).join(" ") + "</div>";
+  if (l.length) {
+    h += '<div class="galeria">';
+    l.slice(0, 60).forEach(function (f) { h += '<div class="gf"><img src="' + fotoSrc(f) + '" alt="" loading="lazy"><b onclick="borrarFoto(\'' + f.id + '\')">✕</b></div>'; });
+    h += "</div>" + (l.length > 60 ? '<div class="nota">Se ven las 60 últimas. Se guardan hasta ' + FOTOS_MAX + "; las más antiguas se borran solas.</div>" : "");
+  }
+  return h + "</div>";
+}
+
+// =====================================================================
+//  MODO CUMPLEAÑOS (alguien de casa cumple años hoy) y aviso de regalos
+// =====================================================================
+function cumplesFamiliaDe(f) {
+  var l = [], evs = eventosDe(f), i, j, e, nom;
+  for (i = 0; i < evs.length; i++) {
+    e = evs[i]; if (e.cat !== "cumple") continue;
+    for (j = 0; j < CONFIG.familia.length; j++) {
+      nom = nombreFam(j);
+      if ((e.quien && e.quien.length === 1 && e.quien[0] === j) || new RegExp("\\b" + nom + "\\b", "i").test(e.t))
+        { l.push({ n: nom, i: j, edad: e.nace ? +f.substr(0, 4) - e.nace : 0 }); break; }
+    }
+  }
+  return l;
+}
+function cumpleTxt(c) { return "¡Feliz cumpleaños, " + c.n + "!" + (c.edad > 0 ? " · " + c.edad + (c.edad === 1 ? " año" : " años") : ""); }
+function pintarCumple() {
+  var e = $("cumpleBanner"); if (!e) return;
+  var l = cumplesFamiliaDe(hoy());
+  if (!l.length) { e.style.display = "none"; e.innerHTML = ""; return; }
+  var cf = "", i, cols = ["#f2b632", "#c8553d", "#00897b", "#8048a0", "#e07aa0"];
+  for (i = 0; i < 18; i++) cf += '<i style="left:' + Math.round(Math.random() * 100) + "%;background:" + cols[i % 5] + ";animation-delay:-" + (Math.random() * 4).toFixed(1) + "s;animation-duration:" + (3 + Math.random() * 2).toFixed(1) + 's"></i>';
+  var h = '<div class="cf">' + cf + '</div><img src="super_nena.png" alt=""><div><b>🎂 ' + l.map(function (c) { return esc(cumpleTxt(c)); }).join("<br>🎂 ") + "</b><span>Nena se ha puesto la capa de fiesta 🎉</span></div>";
+  if (e.getAttribute("data-k") !== hoy() + l.length) { e.innerHTML = h; e.setAttribute("data-k", hoy() + l.length); }
+  e.style.display = "flex";
+  // Celebración a pantalla completa una vez al día
+  if (!S.cumpleVisto) S.cumpleVisto = {};
+  if (S.cumpleVisto[hoy()] !== true && S.np && !modoSalva) {
+    S.cumpleVisto = {}; S.cumpleVisto[hoy()] = true; guardar();
+    npCelebrar({ tipo: "cumple", nino: l[0].i, txt: cumpleTxt(l[0]), img: "super_nena.png" }); npVistoCel = 0; npMostrarCelebracion();
+  }
+}
+// Una semana antes del cumple de un amigo: ¿regalo?
+function avisoRegalos() {
+  var f = iso(sumaDias(new Date(), 7)), evs = eventosDe(f), i, e, nom, fam;
+  if (!S.regaloAvisado) S.regaloAvisado = {};
+  for (i = 0; i < evs.length; i++) {
+    e = evs[i]; if (e.cat !== "cumple") continue;
+    fam = cumplesFamiliaDe(f).some(function (c) { return new RegExp("\\b" + c.n + "\\b", "i").test(e.t); });
+    if (fam || S.regaloAvisado[e.id + "|" + f]) continue;
+    S.regaloAvisado[e.id + "|" + f] = 1;
+    nom = (/cumple(?:años)?\s+de\s+(.+)/i.exec(e.t) || [0, e.t])[1];
+    encolar("🎁 El " + fechaBonita(f) + " es el cumple de " + nom, "Faltan 7 días. ¿Está el regalo?", ["gift"], [{ label: "🛒 Apuntar el regalo en la compra", body: "regalo#" + e.id }]);
+  }
+}
+function regaloAlaCompra(id) {
+  var e = buscarEvento(id); if (!e) return false;
+  var nom = (/cumple(?:años)?\s+de\s+(.+)/i.exec(e.t) || [0, e.t])[1];
+  anadirCompra("Regalo para " + nom, "Telegram"); return true;
+}
+
+// =====================================================================
+//  RECUERDOS (frases graciosas y primeras veces)
+//  S.recuerdos = [{ id, f, quien: índice de la familia | -2 Nena | -1 todos, txt, de, foto }]
+// =====================================================================
+var recFiltro = "todos";
+function recQuienDe(txt) {
+  for (var j = 0; j < CONFIG.familia.length; j++) if (new RegExp("\\b" + nombreFam(j).replace(/é/g, "[eé]") + "\\b", "i").test(txt)) return j;
+  if (/\bnena\b/i.test(txt)) return -2;
+  return -1;
+}
+function recNombre(q) { return q === -2 ? "Nena" : q === -1 ? "Toda la familia" : nombreFam(q); }
+function recColor(q) { return q >= 0 && CONFIG.familia[q] ? CONFIG.familia[q].c : q === -2 ? "#7c4225" : "#b89a7c"; }
+function recuerdoNuevo(txt, quien, de, foto, f) {
+  txt = trim(txt || ""); if (!txt) return null;
+  if (!S.recuerdos) S.recuerdos = [];
+  var r = { id: S.sig++, f: f || hoy(), quien: quien == null ? recQuienDe(txt) : quien, txt: txt.charAt(0).toUpperCase() + txt.substr(1), de: de || "", foto: foto || "" };
+  S.recuerdos.push(r); guardar();
+  if (vistaActual === "recuerdos") pintarRecuerdos();
+  return r;
+}
+function unDiaComoHoy() {
+  var md = hoy().substr(5), y = +hoy().substr(0, 4);
+  return (S.recuerdos || []).filter(function (r) { return r.f.substr(5) === md && +r.f.substr(0, 4) < y; });
+}
+function pintarRecuerdos() {
+  var l = (S.recuerdos || []).slice().sort(function (a, b) { return a.f < b.f ? 1 : a.f > b.f ? -1 : b.id - a.id; }), h = "", mes = "", i, r, d;
+  var quienes = [["todos", "Todos"]];
+  niniosIdx().forEach(function (k) { quienes.push([String(k), nombreFam(k)]); });
+  quienes.push(["0", nombreFam(0)], ["1", nombreFam(1)], ["-2", "Nena"]);
+  h += '<div class="recFiltros">' + quienes.map(function (q) { return '<span class="' + (recFiltro === q[0] ? "on" : "") + '" onclick="recFiltro=\'' + q[0] + '\';pintarRecuerdos()">' + esc(q[1]) + "</span>"; }).join("") + "</div>";
+  var dch = unDiaComoHoy();
+  if (dch.length && recFiltro === "todos") {
+    h += '<div class="recHoy"><b>📖 Un día como hoy</b>';
+    dch.forEach(function (r) { var n = +hoy().substr(0, 4) - +r.f.substr(0, 4); h += "<p>«" + esc(r.txt) + "» <span>· " + esc(recNombre(r.quien)) + " · hace " + n + (n === 1 ? " año" : " años") + "</span></p>"; });
+    h += "</div>";
+  }
+  if (recFiltro !== "todos") l = l.filter(function (r) { return String(r.quien) === recFiltro; });
+  for (i = 0; i < l.length; i++) {
+    r = l[i]; d = fechaDe(r.f);
+    var m = MESES[d.getMonth()] + " " + d.getFullYear();
+    if (m !== mes) { h += '<div class="grupo">' + m.charAt(0).toUpperCase() + m.substr(1) + "</div>"; mes = m; }
+    h += '<div class="recC" onclick="formRecuerdo(' + r.id + ')" style="border-left-color:' + recColor(r.quien) + '">' +
+      (r.foto ? '<img src="' + fotoSrc({ id: r.foto }) + '" alt="">' : "") + '<div><p>«' + esc(r.txt) + '»</p><span><i class="punto" style="background:' + recColor(r.quien) + '"></i>' +
+      esc(recNombre(r.quien)) + " · " + d.getDate() + " de " + MESES[d.getMonth()] + (r.de ? " · lo apuntó " + esc(r.de) : "") + "</span></div></div>";
+  }
+  if (!l.length) h += '<div class="vacio"><img src="nena.webp" alt="">Aquí se guardan las frases graciosas y las primeras veces.<br>Apuntadlas aquí o escribid en Telegram: <b>recuerdo Héctor ha dicho «agua»</b></div>';
+  $("recLista").innerHTML = h;
+}
+var recTmp = null;
+function formRecuerdo(id) {
+  var r = null, i; for (i = 0; S.recuerdos && i < S.recuerdos.length; i++) if (S.recuerdos[i].id === id) r = S.recuerdos[i];
+  recTmp = r ? JSON.parse(JSON.stringify(r)) : { id: 0, f: hoy(), quien: niniosIdx()[0], txt: "", de: "", foto: "" };
+  pintarFormRecuerdo();
+}
+function recLeer() { var e = $("recT"); if (e) recTmp.txt = e.value; var f = $("recF"); if (f && f.value) recTmp.f = f.value; }
+function pintarFormRecuerdo() {
+  var r = recTmp, ops = niniosIdx().concat([0, 1, -2, -1]);
+  var h = '<div class="npForm"><h2>' + (r.id ? "Recuerdo" : "Nuevo recuerdo") + "</h2>" +
+    '<textarea id="recT" placeholder="Lo que ha dicho o hecho… «Mamá, Nena me ha guiñado un ojo»">' + esc(r.txt) + "</textarea>" +
+    "<label>De quién</label><div class=\"chips\">" + ops.map(function (q) {
+      return '<span class="chip' + (r.quien === q ? " on" : "") + '" onclick="recLeer();recTmp.quien=' + q + ';pintarFormRecuerdo()"><i class="punto" style="background:' + recColor(q) + '"></i>' + esc(recNombre(q)) + "</span>"; }).join("") + "</div>" +
+    '<label>Día</label><input id="recF" type="date" value="' + esc(r.f) + '">' +
+    (r.foto ? '<img src="' + fotoSrc({ id: r.foto }) + '" style="max-width:100%;max-height:220px;border-radius:14px;margin-top:10px" alt="">' : "") +
+    '<div class="npAcc">' + (r.id ? '<span class="borrar" onclick="borrarRecuerdo()">🗑 Borrar</span>' : "") + '<span onclick="cerrar()">Cancelar</span><span class="si" onclick="guardarRecuerdo()">Guardar</span></div></div>';
+  $("caja").innerHTML = h; $("caja").className = "ancha"; $("velo").style.display = "block";
+}
+function guardarRecuerdo() {
+  recLeer(); var r = recTmp;
+  if (!trim(r.txt)) { $("recT").focus(); return; }
+  if (r.id) { for (var i = 0; i < S.recuerdos.length; i++) if (S.recuerdos[i].id === r.id) S.recuerdos[i] = r; guardar(); }
+  else recuerdoNuevo(r.txt, r.quien, "tablet", "", r.f);
+  cerrar(); pintarRecuerdos();
+}
+function borrarRecuerdo() {
+  var id = recTmp.id;
+  confirmar("¿Borrar este recuerdo?", function () { S.recuerdos = S.recuerdos.filter(function (r) { return r.id !== id; }); guardar(); pintarRecuerdos(); });
+}
+
+// =====================================================================
+//  MENÚ DE LA SEMANA (comida y cena) con ingredientes que pasan a la compra
+//  S.menu = { "yyyy-mm-dd": { c: "comida", n: "cena" } }   S.platos = { clave: { n, ing:[..], usos } }
+// =====================================================================
+var menuLunes = null, menuTmp = null;
+function menuSemana(d) { return iso(sumaDias(d, -((d.getDay() + 6) % 7))); }
+function menuMover(n) { menuLunes = iso(sumaDias(fechaDe(menuLunes || menuSemana(new Date())), 7 * n)); pintarMenu(); }
+function platoDe(n) { return S.platos ? S.platos[trim(n).toLowerCase()] : null; }
+function pintarMenu() {
+  if (!S.menu) S.menu = {}; if (!S.platos) S.platos = {};
+  if (!menuLunes) menuLunes = menuSemana(new Date());
+  var l0 = fechaDe(menuLunes), fin = sumaDias(l0, 6), h = "", i, f, d, m, ing = {}, n = 0;
+  $("menuTit").innerHTML = "Semana del " + l0.getDate() + (l0.getMonth() !== fin.getMonth() ? " de " + MESES[l0.getMonth()] : "") + " al " + fin.getDate() + " de " + MESES[fin.getMonth()];
+  for (i = 0; i < 7; i++) {
+    d = sumaDias(l0, i); f = iso(d); m = S.menu[f] || {};
+    h += '<div class="menuDia' + (f === hoy() ? " hoy" : "") + (f < hoy() ? " pasado" : "") + '"><div class="dn">' + DIAS[d.getDay()] + "<b>" + d.getDate() + "</b></div>" +
+      ["c", "n"].map(function (k) {
+        var v = m[k] || "", p = v ? platoDe(v) : null;
+        if (p && f >= hoy()) p.ing.forEach(function (x) { ing[x.toLowerCase()] = x; });
+        if (v) n++;
+        return '<div class="menuCelda' + (v ? "" : " vacia") + '" onclick="formMenu(\'' + f + "','" + k + '\')"><small>' + (k === "c" ? "Comida" : "Cena") + "</small>" + (v ? esc(v) : "+") + "</div>";
+      }).join("") + "</div>";
+  }
+  $("menuGrid").innerHTML = h;
+  function nrm(x) { return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/s$/, ""); }
+  var enLista = {}; S.compra.forEach(function (c) { enLista[nrm(c.txt)] = 1; });
+  var falta = Object.keys(ing).filter(function (k) { return !enLista[nrm(k)]; }).map(function (k) { return ing[k]; });
+  $("menuIng").innerHTML = (falta.length ? '<div class="chips">' + falta.map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") +
+    '</div><span class="boton lleno" onclick="menuIngACompra()">🛒 Añadir todo a la compra</span>' :
+    '<div class="vacio">' + (n ? "Lo de esta semana ya está en la lista 👍" : "Planead las comidas y aquí saldrá lo que hay que comprar.") + "</div>") +
+    '<div class="nota" style="margin-top:12px">Al poner un plato podéis apuntar sus ingredientes; la próxima vez se acuerda sola.</div>';
+  menuFalta = falta;
+}
+var menuFalta = [];
+function menuIngACompra() { if (menuFalta.length) anadirCompra(menuFalta.join(", "), "menú de la semana"); pintarMenu(); }
+function formMenu(f, k) {
+  var v = ((S.menu || {})[f] || {})[k] || "", p = v ? platoDe(v) : null, d = fechaDe(f);
+  menuTmp = { f: f, k: k, v: v, ing: p ? p.ing.join(", ") : "" };
+  var pl = Object.keys(S.platos || {}).map(function (x) { return S.platos[x]; }).sort(function (a, b) { return b.usos - a.usos; }).slice(0, 24);
+  var h = '<div class="npForm"><h2>' + (k === "c" ? "Comida" : "Cena") + " del " + DIAS[d.getDay()].toLowerCase() + " " + d.getDate() + "</h2>" +
+    '<input id="mnV" type="text" value="' + esc(v) + '" placeholder="Lentejas, pizza casera, sobras…" oninput="menuSugerirIng(this.value)" autocomplete="off">' +
+    (pl.length ? "<label>Los de siempre</label><div class=\"chips\">" + pl.map(function (p) { return '<span class="chip" onclick="$(\'mnV\').value=\'' + esc(p.n).replace(/'/g, "\\'") + '\';menuSugerirIng(\'' + esc(p.n).replace(/'/g, "\\'") + '\')">' + esc(p.n) + "</span>"; }).join("") + "</div>" : "") +
+    '<label>Ingredientes que hay que comprar (separados por comas)</label><input id="mnI" type="text" value="' + esc(menuTmp.ing) + '" placeholder="lentejas, chorizo, zanahoria" autocomplete="off">' +
+    '<div class="npAcc">' + (v ? '<span class="borrar" onclick="guardarMenu(true)">🗑 Quitar</span>' : "") + '<span onclick="cerrar()">Cancelar</span><span class="si" onclick="guardarMenu(false)">Guardar</span></div></div>';
+  $("caja").innerHTML = h; $("caja").className = "ancha"; $("velo").style.display = "block";
+}
+function menuSugerirIng(v) { var p = platoDe(v || ""); if (p && $("mnI") && !trim($("mnI").value)) $("mnI").value = p.ing.join(", "); }
+function guardarMenu(quitar) {
+  var f = menuTmp.f, k = menuTmp.k, v = quitar ? "" : trim($("mnV").value), ing = quitar ? [] : trim($("mnI").value).split(/\s*,\s*/).filter(function (x) { return x; });
+  if (!S.menu[f]) S.menu[f] = {};
+  S.menu[f][k] = v ? v.charAt(0).toUpperCase() + v.substr(1) : "";
+  if (!S.menu[f].c && !S.menu[f].n) delete S.menu[f];
+  if (v) {
+    var key = v.toLowerCase(), p = S.platos[key] || { n: S.menu[f][k], ing: [], usos: 0 };
+    p.usos++; if (ing.length) p.ing = ing.map(function (x) { return x.charAt(0).toUpperCase() + x.substr(1); });
+    S.platos[key] = p;
+  }
+  // limpiar menús de hace más de 2 meses
+  var lim = iso(sumaDias(new Date(), -60)); Object.keys(S.menu).forEach(function (x) { if (x < lim) delete S.menu[x]; });
+  guardar(); cerrar(); pintarMenu(); pintarHoyExtra();
+}
+function menuTexto(desde, dias) {
+  var t = [], i, d, f, m;
+  for (i = 0; i < dias; i++) {
+    d = sumaDias(fechaDe(desde), i); f = iso(d); m = (S.menu || {})[f];
+    if (m && (m.c || m.n)) t.push("• " + DIAS[d.getDay()] + ": " + [m.c ? "comida " + m.c : "", m.n ? "cena " + m.n : ""].filter(function (x) { return x; }).join(" · "));
+  }
+  return t.join("\n");
+}
+
+// =====================================================================
+//  RESUMEN DEL DOMINGO POR LA TARDE (la semana que viene)
+// =====================================================================
+function resumenDomingo() {
+  var d = new Date(); if (d.getDay() !== 0 || d.getHours() < 18 || S.resDom === hoy()) return;
+  S.resDom = hoy(); guardar();
+  var t = [], i, f, dd, evs, os, j, lun = sumaDias(d, 1), dbs = [], tq = {}, P = cfg().personas;
+  for (i = 0; i < 7; i++) {
+    dd = sumaDias(lun, i); f = iso(dd); evs = eventosDe(f); os = oficialesDe(f).filter(function (o) { return o.tipo !== "e" || o.primero; });
+    var lin = [];
+    for (j = 0; j < os.length; j++) lin.push(emojiOf(os[j]) + " " + os[j].t);
+    for (j = 0; j < evs.length; j++) lin.push(emojiCat(evs[j].cat) + " " + tituloEv(evs[j], f) + (evs[j].h ? " " + evs[j].h : ""));
+    if (lin.length) t.push(DIAS[dd.getDay()] + " " + dd.getDate() + ": " + lin.join(" · "));
+    deberesPendientes(f).forEach(function (x) { if (x.f === f) dbs.push(x); });
+    tareasDeHoy(dd).forEach(function (x) { var q = x.quien || "sin asignar"; tq[q] = (tq[q] || 0) + 1; });
+  }
+  var txt = (t.length ? "📅 " + t.join("\n📅 ") : "📅 Semana tranquila: nada apuntado.");
+  if (dbs.length) txt += "\n\n📚 Deberes de la semana:\n" + dbs.map(function (x) { return "• " + lineaDeber(x); }).join("\n");
+  var tqs = Object.keys(tq); if (tqs.length) txt += "\n\n🧹 Tareas: " + tqs.map(function (q) { return q + " " + tq[q]; }).join(" · ");
+  var mt = menuTexto(iso(lun), 7);
+  txt += mt ? "\n\n🍽 Menú:\n" + mt : "\n\n🍽 Aún no hay menú para la semana: se prepara en Compra → Menú de la semana.";
+  encolar("🗓 La semana que viene", txt, ["calendar"]);
 }
 
 // ---------- Clima del salvapantallas de día ----------
@@ -1892,9 +2353,9 @@ function cieloDe(cl) {
   }
   return h;
 }
-function pintarClima(lado) {
+function pintarClima(lado, foto) {
   var cl = climaNena(), s = $("salva");
-  s.className = "sdia c-" + cl + (lado ? " izq" : "");
+  s.className = "sdia c-" + cl + (lado ? " izq" : "") + (foto ? " sfoto" : "");
   if (cl !== climaPintado) {
     climaPintado = cl;
     $("sCielo").innerHTML = cieloDe(cl);
@@ -1926,8 +2387,16 @@ function salvapantallas(modo) {
   $("sPuntos").innerHTML = S.np ? S.np.ninos.map(function (k) { return '<img src="nena_moneda.png" alt="">' + esc(nombreFam(k)) + ": " + npSaldo(k) + " Nenapuntos"; }).join(" &nbsp; ") : "";
   if (modo === "dia") {
     // Nena y la tarjeta cambian de lado cada 10 minutos y la tarjeta sube o baja un poco cada minuto (no se queda marcada la pantalla)
-    var lado = Math.floor(ahora() / 600000) % 2;
-    pintarClima(lado);
+    var lado = Math.floor(ahora() / 600000) % 2, foto = salvaFotoAhora();
+    pintarClima(lado, !!foto); pintarSalvaFoto(foto);
+    var cu = cumplesFamiliaDe(hoy());
+    $("sCumple").style.display = cu.length ? "block" : "none";
+    $("sCumple").innerHTML = cu.map(function (c) { return "🎂 " + esc(cumpleTxt(c)); }).join("<br>");
+    if (cu.length && !$("sCielo").querySelector(".cfS")) {
+      var cfs = '<div class="cfS">', ii, cols = ["#f2b632", "#c8553d", "#00897b", "#8048a0", "#e07aa0"];
+      for (ii = 0; ii < 40; ii++) cfs += '<i style="left:' + Math.round(Math.random() * 100) + "%;background:" + cols[ii % 5] + ";animation-delay:-" + (Math.random() * 8).toFixed(1) + "s;animation-duration:" + (6 + Math.random() * 4).toFixed(1) + 's"></i>';
+      $("sCielo").innerHTML += cfs + "</div>";
+    }
     if (ahora() - movida > 60000) {
       movida = ahora();
       var cc = $("salvaCont");
@@ -2066,6 +2535,7 @@ function pintarConfig() {
          '<div class="nota" style="margin:2px 0 0 0">' + (prox ? "Próxima: " + prox.getDate() + " de " + MESES[prox.getMonth()] + " de " + prox.getFullYear() : "Sin fecha: no avisará") + "</div></div>";
   }
   h += '<span class="cfgAdd" onclick="cfgCuiAdd()">+ Añadir cuidado</span></div>';
+  h += fotosConfigHtml();
   h += '<div class="cfgSec"><h3>Calendarios oficiales de A Coruña</h3>' +
        '<span class="cfgAdd" style="' + (cfgTmp.calEscolar !== false ? "background:var(--cafe);color:#fff;border-style:solid" : "") + '" onclick="cfgTmp.calEscolar=(cfgTmp.calEscolar===false);pintarConfig()">🎒 Escolar (vacaciones y días sin cole)</span> ' +
        '<span class="cfgAdd" style="' + (cfgTmp.calLaboral !== false ? "background:var(--cafe);color:#fff;border-style:solid" : "") + '" onclick="cfgTmp.calLaboral=(cfgTmp.calLaboral===false);pintarConfig()">🎉 Laboral (festivos)</span>' +
@@ -2499,13 +2969,23 @@ function procesarMensaje(t, origen, q) {
   if (b === "tareas" || b === "hoy") { enviarTareas(); return; }
   if (b === "ayuda" || b === "help") {
     publicar("Casa · cómo usarme", "Escribid aquí:\n• leche, huevos → a la compra\n• tarea llamar al fontanero → nueva tarea\n" +
-      "• hecho leche → tacharlo\n• lista → la compra con botones\n• tareas → las de hoy con botones", ["bulb"]);
+      "• hecho leche → tacharlo\n• lista → la compra con botones\n• tareas → las de hoy con botones\n• recuerdo Héctor ha dicho «agua» → a Recuerdos\n• menú → el menú de la semana\n• una foto → al salvapantallas de la tablet", ["bulb"]);
     return;
   }
   if ((r = /^hecho#(\d+)$/.exec(b))) { quitar("tareas", +r[1], origen, q != null && q >= 0 ? q : null); return; }   // botón ✔
   if ((r = /^compra#(\d+)$/.exec(b))) { quitar("compra", +r[1], origen); return; }
   if ((r = /^deber#(\d+)$/.exec(b))) { marcarDeber(+r[1], origen); return; }
   if ((r = /^tarea[:\s]+(.+)$/i.exec(t))) { anadirTarea(r[1], origen); return; }
+  if ((r = /^recuerdo[:\s]+([\s\S]+)$/i.exec(t))) {
+    var rr = recuerdoNuevo(r[1], null, origen.replace(/ por Telegram$/, ""));
+    if (rr) publicar("📖 Guardado en Recuerdos", "«" + rr.txt + "» · " + recNombre(rr.quien), ["star"]);
+    return;
+  }
+  if (b === "menu" || b === "menú") {
+    var mt = menuTexto(menuSemana(new Date()), 7);
+    publicar("🍽 Menú de esta semana", mt || "Todavía no hay nada planeado. Se prepara en la tablet: Compra → Menú de la semana.", ["fork_and_knife"]);
+    return;
+  }
   if ((r = /^(hecho|hecha|comprado|quitar)[:\s]+(.+)$/i.exec(t))) {
     if (!buscarYQuitar(r[2], origen)) publicar("Casa", "No encuentro «" + r[2] + "» en las listas", ["question"]);
     return;
@@ -2596,9 +3076,10 @@ function tgProcesar(u) {
     }
     if (m.chat.id !== S.tgChat.id) return;      // cualquier otro chat se ignora
     if (m.from) S.tgUsuarios[String(m.from.id)] = m.from.first_name || "?";
-    if (!m.text) return;
     q = m.from ? tgPersona(m.from) : -1;
     quien = q === 0 || q === 1 ? P[q] : (m.from && m.from.first_name) || "Telegram";
+    if (m.photo || m.document) { fotoRecibida(m, quien); return; }
+    if (!m.text) return;
     procesarMensaje(m.text, quien + " por Telegram", q);
     tgLlamar("setMessageReaction", { chat_id: m.chat.id, message_id: m.message_id, reaction: [{ type: "emoji", emoji: "👍" }] });
   } else if (cq && cq.message && S.tgChat && cq.message.chat.id === S.tgChat.id) {
@@ -2610,6 +3091,7 @@ function tgProcesar(u) {
     if ((r = /^hecho#(\d+)$/.exec(data))) hecho = quitar("tareas", +r[1], quien + " por Telegram", q >= 0 ? q : null);
     else if ((r = /^compra#(\d+)$/.exec(data))) hecho = quitar("compra", +r[1], quien + " por Telegram");
     else if ((r = /^deber#(\d+)$/.exec(data))) hecho = marcarDeber(+r[1], quien + " por Telegram");
+    else if ((r = /^regalo#(\d+)$/.exec(data))) hecho = regaloAlaCompra(+r[1]);
     tgLlamar("answerCallbackQuery", { callback_query_id: cq.id, text: hecho ? "✔ Hecho" : "Ya estaba hecho" });
     // Se quita ese botón del mensaje para que se vea lo que queda
     var kb = (cq.message.reply_markup && cq.message.reply_markup.inline_keyboard) || [], nuevo = [], i;
@@ -2670,6 +3152,7 @@ function casaApi(ruta, pin, cuerpo) {
           break;
         case "deber_deshacer": desmarcarDeber(id); break;
         case "queda": quedaTodavia(String(b.k || "")); break;
+        case "recuerdo": recuerdoNuevo(String(b.txt || ""), b.quien == null || b.quien === "" ? null : +b.quien, yo >= 0 ? P[yo] : "móvil"); break;
         case "np":
           var quienNp = yo >= 0 ? P[yo] : "móvil";
           if (b.op === "ok") npAprobar(id, quienNp); else if (b.op === "no") npDevolver(id);
@@ -2736,7 +3219,7 @@ function estadoParaMovil() {
     cuidados: cui,
     ninios: niniosIdx().map(function (i) { return { i: i, n: nombreFam(i), c: CONFIG.familia[i].c }; }),
     familia: CONFIG.familia, cats: CATS,
-    np: npParaMovil(),
+    np: npParaMovil(), menuHoy: (S.menu || {})[hoy()] || null,
     calOf: calTodo(), calOfOn: { e: calOfOn("e"), l: calOfOn("l") }, tiposD: TIPOS_D.map(function (x) { return [x[0], x[1], x[2], x[3]]; }),
     evRaw: S.eventos.map(function (e) { return { id: e.id, t: e.t, f: e.f, h: e.h || "", cat: e.cat, quien: e.quien || [], rep: e.rep || "", nota: e.nota || "", aviso: e.aviso === 0 ? 0 : 1, nace: e.nace || 0 }; }),
     debRaw: S.deberes.map(function (x) { return { id: x.id, t: x.t, f: x.f, quien: x.quien, tipo: x.tipo, nota: x.nota || "", hecho: x.hecho ? 1 : 0, hechoF: x.hechoF || "" }; }),
@@ -2804,6 +3287,7 @@ function cargarTiempo() {
         '</td><td class="max">' + Math.round(f.temperature_2m_max[i]) + '°</td><td class="min">' + Math.round(f.temperature_2m_min[i]) + "°</td></tr>";
     }
     $("prev").innerHTML = html;
+    pintarNenaTiempo();
   });
 }
 
@@ -2883,14 +3367,16 @@ function enviarCopia() {
 // =====================================================================
 var vistaActual = "inicio";
 function ver(v) {
-  var vs = ["inicio", "calendario", "deberes", "tareas", "compra", "resumen", "puntos"], i;
+  var vs = ["inicio", "calendario", "deberes", "tareas", "compra", "resumen", "puntos", "recuerdos", "menu"], i;
   for (i = 0; i < vs.length; i++) {
     $("v-" + vs[i]).className = "vista" + (vs[i] === v ? " on" : "");
-    $("nav-" + vs[i]).className = "nav" + (vs[i] === v ? " on" : "");
+    if ($("nav-" + vs[i])) $("nav-" + vs[i]).className = "nav" + (vs[i] === v ? " on" : "");
   }
   vistaActual = v;
   if (v === "calendario") pintarCalendario();
   if (v === "resumen") { pintarDash(); $("v-resumen").scrollTop = 0; }
+  if (v === "recuerdos") { pintarRecuerdos(); $("v-recuerdos").scrollTop = 0; }
+  if (v === "menu") { menuLunes = null; pintarMenu(); if ($("nav-compra")) $("nav-compra").className += " on"; }
   if (v === "puntos") { npUltimo = ""; npPintar(); $("v-puntos").scrollTop = 0; npMostrarCelebracion(); }
   indicarMas();
 }
@@ -2985,13 +3471,13 @@ function filaEvento(o) {
 //  Inicio
 // =====================================================================
 function pintarInicio() {
-  var l = proximos(60).concat(proximosOf(60)), h = "", grupo = "", g, i, n, d = new Date(), finSemana = 6 - (d.getDay() + 6) % 7;
+  var l = proximos(60).concat(proximosOf(14)), h = "", grupo = "", g, i, n, d = new Date(), finSemana = 6 - (d.getDay() + 6) % 7;
   l.sort(function (a, b) { return a.f < b.f ? -1 : a.f > b.f ? 1 : (a.of ? -1 : 0) - (b.of ? -1 : 0); });
   for (i = 0; i < l.length && i < 30; i++) {
     n = diasEntre(hoy(), l[i].f);
     g = n === 0 ? "Hoy" : n === 1 ? "Mañana" : n <= finSemana ? "Esta semana" : n <= finSemana + 7 ? "La semana que viene" : "Más adelante";
     if (g !== grupo) { h += '<div class="grupo">' + g + "</div>"; grupo = g; }
-    h += l[i].of ? filaOficial(l[i].of, l[i].f) : filaEvento(l[i]);
+    h += l[i].of ? filaOficialFina(l[i].of, l[i].f) : filaEvento(l[i]);
   }
   $("proximos").innerHTML = h || '<div class="vacio"><img src="nena.webp" alt="">No hay nada apuntado en los próximos dos meses.<br>¡Añadid el primer plan y Nena os lo recordará!</div>';
   // Tareas de hoy
@@ -3229,6 +3715,10 @@ function filaOficial(o, f) {
   var n = diasEntre(hoy(), f), r = rangoTxt(o);
   return '<div class="ofic ' + (o.tipo === "l" ? "l" : "e") + '"><span style="font-size:24px">' + emojiOf(o) + '</span><div style="flex:1;min-width:0"><div>' + esc(o.t) + "</div>" +
     '<div class="su">' + esc((r ? r + " · " : "") + o.s) + "</div></div>" + (f ? '<span class="cu' + (n <= 1 ? " ya" : "") + '">' + cuandoTxt(f) + "</span>" : "") + "</div>";
+}
+function filaOficialFina(o, f) {
+  var r = rangoTxt(o);
+  return '<div class="ofic fino ' + (o.tipo === "l" ? "l" : "e") + '"><span>' + emojiOf(o) + '</span><span class="t">' + esc(o.t) + " <small>· " + esc(r || o.s) + '</small></span><span class="cu">' + cuandoTxt(f) + "</span></div>";
 }
 // Para "Próximos eventos": el primer día de cada periodo (o hoy si ya estamos dentro) y los días sueltos
 function proximosOf(n) {
@@ -3512,7 +4002,7 @@ function pintarDeberes() {
     h += '<div class="deb hecho">' + '<span class="chk2 on" onclick="desmarcarDeber(' + hechos[i].id + ')">✓</span>' + iconoD(hechos[i].tipo, "ic mini") +
       '<div class="tx"><div class="ti">' + esc(hechos[i].t) + '</div><div class="su">' + puntoFam(hechos[i].quien) + esc(nombreFam(hechos[i].quien)) +
       " · hecho " + esc(cuando(hechos[i].hechoF || hh)) + "</div></div></div>";
-  $("deberesHechos").innerHTML = h || '<div class="vacio">Aquí saldrán los que vayáis terminando.</div>';
+  $("deberesHechos").innerHTML = h || '<div class="vacio"><img src="nena-sol.webp" alt="">Aquí saldrán los que vayáis terminando.<br>¡Nena se apunta a celebrarlo!</div>';
 }
 function filaDeber(d) {
   var n = diasEntre(hoy(), d.f);
@@ -3767,6 +4257,9 @@ function vuelta() {
   jobEnvio();
   recordatorioNoche();
   npGenerarHoy(); npResumenNoche();
+  var dAh = new Date(), hmAh = dos(dAh.getHours()) + ":" + dos(dAh.getMinutes());
+  if (hmAh >= (cfg().avisoEventos || CONFIG.avisoEventos)) avisoRegalos();
+  resumenDomingo();
   if (S.copiaDia !== hoy() && hayCopia()) guardarCopia(false);   // copia automática una vez al día
   pintar();
   npRepintar();
