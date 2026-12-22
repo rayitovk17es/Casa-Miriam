@@ -29,6 +29,8 @@ pueden convivir en el mismo dispositivo.
   el iPhone). Vacaciones y días sin cole del curso 2026/27 (Xunta) y festivos laborales de 2027 (Galicia + locales de
   A Coruña). Salen en Próximos eventos, en los avisos de Telegram ("Mañana no hay cole", "Mañana vuelve el cole",
   "Mañana es festivo") y en el calendario suscrito del iPhone.
+  Para los años siguientes la tablet hace sola una previsión (marcada «previsto»): festivos de España y Galicia
+  consultados cada mes en Nager.Date, martes de Carnaval de A Coruña y vacaciones del cole con las reglas de la Xunta.
 - **Web del iPhone** (Añadir a pantalla de inicio): lo mismo que la tablet — inicio, calendario del mes,
   deberes, tareas, compra por secciones con "Revisa si queda" y "Compradas antes", cómo vamos — y con el
   botón **+** se añaden y editan eventos (tipo, quién, hora, repetir, nota, aviso), deberes y tareas.

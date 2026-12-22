@@ -10,8 +10,8 @@ android {
         applicationId 'es.casa.miriam'
         minSdk 24          // Android 7 o superior (la PEAQ MIA TAB 11 trae Android 15)
         targetSdk 34
-        versionCode 6
-        versionName '0.6'
+        versionCode 7
+        versionName '0.7'
     }
 
     // Clave fija (repositorio privado): así cada APK nueva se instala ENCIMA de la anterior

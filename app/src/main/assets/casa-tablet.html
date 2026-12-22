@@ -1151,7 +1151,7 @@ function pintarConfig() {
        '<span class="cfgAdd" style="' + (cfgTmp.calEscolar !== false ? "background:var(--cafe);color:#fff;border-style:solid" : "") + '" onclick="cfgTmp.calEscolar=(cfgTmp.calEscolar===false);pintarConfig()">🎒 Escolar (vacaciones y días sin cole)</span> ' +
        '<span class="cfgAdd" style="' + (cfgTmp.calLaboral !== false ? "background:var(--cafe);color:#fff;border-style:solid" : "") + '" onclick="cfgTmp.calLaboral=(cfgTmp.calLaboral===false);pintarConfig()">🎉 Laboral (festivos)</span>' +
        '<div class="nota">Salen en el calendario, en Próximos eventos, en los avisos de Telegram y en el calendario del iPhone. Fechas oficiales del ' + CAL_OF_HASTA +
-       '. Si el cole de Carlota tiene algún día libre propio, apuntadlo como evento.</div></div>';
+       '. Para los años siguientes la tablet prepara sola una previsión (marcada como «previsto») y revisa los festivos en internet cada mes. Si el cole de Carlota tiene algún día libre propio, apuntadlo como evento.</div></div>';
   h += '<div class="cfgSec"><h3>Avisos y tiempo</h3>' +
        '<div class="fila2"><div><label>Crear las tareas a las (hora)</label>' +
        '<input type="text" value="' + esc(String(cfgTmp.horaTareas)) + '" oninput="cfgHora(this)" style="width:90px"></div>' +
@@ -1787,7 +1787,7 @@ function estadoParaMovil() {
     cuidados: cui,
     ninios: niniosIdx().map(function (i) { return { i: i, n: nombreFam(i), c: CONFIG.familia[i].c }; }),
     familia: CONFIG.familia, cats: CATS,
-    calOf: CAL_OF, calOfOn: { e: calOfOn("e"), l: calOfOn("l") }, tiposD: TIPOS_D.map(function (x) { return [x[0], x[1], x[2], x[3]]; }),
+    calOf: calTodo(), calOfOn: { e: calOfOn("e"), l: calOfOn("l") }, tiposD: TIPOS_D.map(function (x) { return [x[0], x[1], x[2], x[3]]; }),
     evRaw: S.eventos.map(function (e) { return { id: e.id, t: e.t, f: e.f, h: e.h || "", cat: e.cat, quien: e.quien || [], rep: e.rep || "", nota: e.nota || "", aviso: e.aviso === 0 ? 0 : 1, nace: e.nace || 0 }; }),
     debRaw: S.deberes.map(function (x) { return { id: x.id, t: x.t, f: x.f, quien: x.quien, tipo: x.tipo, nota: x.nota || "", hecho: x.hecho ? 1 : 0, hechoF: x.hechoF || "" }; }),
     revisar: porRevisar().map(function (x) { return { n: x.n, k: x.k, desde: x.desde, emoji: seccionDe(x.n)[2] }; }),
@@ -2166,6 +2166,86 @@ var CAL_OF = [
   { tipo: "l", f: "2027-12-25", t: "Navidad", s: "Festivo nacional" }
 ];
 var CAL_OF_HASTA = "curso 2026/27 y festivos hasta diciembre de 2027";
+
+// ---------------------------------------------------------------------
+//  Años siguientes (job anual). Lo de arriba es lo oficial ya publicado. Para los años y cursos que
+//  aún no lo tienen, la app hace sola una previsión y la marca como "previsto":
+//   · Festivos nacionales y de Galicia: los pide cada mes a Nager.Date (servicio público de festivos).
+//     Sin internet, usa los fijos de siempre. A Coruña: el martes de Carnaval (su festivo local de siempre).
+//   · Cole: Navidad del 22 dic al 7 ene, Carnaval de lunes a miércoles y Semana Santa de lunes santo a lunes
+//     de Pascua (como hace la Xunta cada curso), y sin cole los festivos entre semana del curso.
+//  Cuando salga lo oficial, se mete arriba con una versión nueva y sustituye a la previsión.
+// ---------------------------------------------------------------------
+var OF_LAB_HASTA = 2027, OF_ESC_HASTA = 2026;   // último año laboral / último curso (inicio) oficiales
+function pascua(y) {
+  var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mes - 1, dia);
+}
+function labPrevisto(y) {
+  var P = pascua(y), l = [], net = S.festNet && S.festNet[y], i;
+  if (net && net.l && net.l.length) for (i = 0; i < net.l.length; i++) l.push({ tipo: "l", f: net.l[i].f, t: net.l[i].n, s: net.l[i].g ? "Festivo nacional" : "Festivo en Galicia", p: 1 });
+  else {
+    [["01-01", "Año Nuevo"], ["01-06", "Reyes"], ["05-01", "Día del Trabajo"], ["05-17", "Letras Galegas", 1], ["07-25", "Día de Galicia", 1], ["08-15", "La Asunción"],
+     ["10-12", "Fiesta Nacional"], ["11-01", "Todos los Santos"], ["12-06", "Día de la Constitución"], ["12-08", "Inmaculada"], ["12-25", "Navidad"]].forEach(function (x) {
+      l.push({ tipo: "l", f: y + "-" + x[0], t: x[1], s: x[2] ? "Festivo en Galicia" : "Festivo nacional", p: 1 }); });
+    l.push({ tipo: "l", f: iso(sumaDias(P, -3)), t: "Jueves Santo", s: "Festivo en Galicia", p: 1 });
+    l.push({ tipo: "l", f: iso(sumaDias(P, -2)), t: "Viernes Santo", s: "Festivo nacional", p: 1 });
+  }
+  l.push({ tipo: "l", f: iso(sumaDias(P, -47)), t: "Martes de Carnaval", s: "Festivo local de A Coruña", p: 1 });
+  return l;
+}
+function escPrevisto(c, lab) {   // curso c/c+1
+  var P = pascua(c + 1), l = [], i, d, f, ini = c + "-09-08", fin = (c + 1) + "-06-20", vac = [];
+  function finde(x) { var w = fechaDe(x).getDay(); return w === 0 || w === 6; }
+  function habil(x) { while (finde(x)) x = iso(sumaDias(fechaDe(x), 1)); return x; }
+  vac.push({ tipo: "e", f: c + "-12-22", hasta: (c + 1) + "-01-07", t: "Vacaciones de Navidad", s: "No hay cole", p: 1 });
+  vac.push({ tipo: "e", f: iso(sumaDias(P, -48)), hasta: iso(sumaDias(P, -46)), t: "Vacaciones de Carnaval", s: "No hay cole (Entroido)", p: 1 });
+  vac.push({ tipo: "e", f: iso(sumaDias(P, -6)), hasta: iso(sumaDias(P, 1)), t: "Vacaciones de Semana Santa", s: "No hay cole", p: 1 });
+  for (i = 0; i < vac.length; i++) {
+    l.push(vac[i]);
+    l.push({ tipo: "m", f: habil(iso(sumaDias(fechaDe(vac[i].hasta), 1))), t: "Vuelta al cole", s: "Después de " + vac[i].t.replace(/^Vacaciones de /, ""), p: 1 });
+  }
+  function enVac(x) { for (var j = 0; j < vac.length; j++) if (x >= vac[j].f && x <= vac[j].hasta) return true; return false; }
+  for (i = 0; i < lab.length; i++) {
+    f = lab[i].f;
+    if (f >= ini && f <= fin && !finde(f) && !enVac(f)) l.push({ tipo: "e", f: f, t: lab[i].t, s: "No hay cole", p: 1 });
+  }
+  return l;
+}
+var calTodoCache = null;
+function calTodo() {
+  var clave = new Date().getFullYear() + "|" + JSON.stringify(S.festNet || {});
+  if (calTodoCache && calTodoCache.k === clave) return calTodoCache.l;
+  var l = CAL_OF.slice(0), y, top = new Date().getFullYear() + 2, lab = [];
+  for (y = OF_LAB_HASTA + 1; y <= top; y++) lab = lab.concat(labPrevisto(y));
+  l = l.concat(lab);
+  var labTodo = l.filter(function (x) { return x.tipo === "l"; });
+  for (y = OF_ESC_HASTA + 1; y < top; y++) l = l.concat(escPrevisto(y, labTodo));
+  l.forEach(function (x) { if (x.p && x.s.indexOf("previsto") < 0) x.s += " · previsto"; });
+  calTodoCache = { k: clave, l: l };
+  return l;
+}
+// El job: una vez al día mira si le falta (o tiene de hace más de un mes) algún año de festivos y lo pide
+function revisarFestivos() {
+  if (!S.festNet) S.festNet = {};
+  var y, top = new Date().getFullYear() + 2, ahora = Date.now();
+  for (y = OF_LAB_HASTA + 1; y <= top; y++) {
+    if (S.festNet[y] && ahora - S.festNet[y].t < 30 * 86400000) continue;
+    (function (y) {
+      peticion("GET", "https://date.nager.at/api/v3/PublicHolidays/" + y + "/ES", null, function (txt) {
+        var r; try { r = JSON.parse(txt); } catch (e) { return; }
+        var l = [];
+        for (var i = 0; r && i < r.length; i++) {
+          var x = r[i], ga = !x.counties || x.counties.indexOf("ES-GA") >= 0, pub = !x.types || x.types.indexOf("Public") >= 0;
+          if (ga && pub && x.date) l.push({ f: x.date, n: x.localName || x.name, g: !x.counties ? 1 : 0 });
+        }
+        if (l.length >= 8) { S.festNet[y] = { t: Date.now(), l: l }; guardar(); pintar(); }
+      }, function () {});
+    })(y);
+  }
+}
 function calOfOn(tipo) {   // "e" (incluye las marcas del cole) o "l"; si no se ha tocado nunca, los dos activos
   var c = cfg(); return tipo === "l" ? c.calLaboral !== false : c.calEscolar !== false;
 }
@@ -2176,8 +2256,9 @@ function calOfPoner(cual) {
 // Lo oficial de un día (según lo que esté activado). Cada elemento: { tipo, t, s, primero, ultimo }
 function oficialesDe(f) {
   var l = [], i, o;
-  for (i = 0; i < CAL_OF.length; i++) {
-    o = CAL_OF[i];
+  var CT = calTodo();
+  for (i = 0; i < CT.length; i++) {
+    o = CT[i];
     if (!calOfOn(o.tipo === "l" ? "l" : "e")) continue;
     if (f === o.f || (o.hasta && f > o.f && f <= o.hasta))
       l.push({ tipo: o.tipo, t: o.t, s: o.s || "", primero: f === o.f, ultimo: !o.hasta || f === o.hasta, desde: o.f, hasta: o.hasta || o.f });
@@ -2362,8 +2443,9 @@ function icsTexto() {
   var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Casa Nena//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
            "X-WR-CALNAME:Casa 🐾", "X-WR-TIMEZONE:Europe/Madrid", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
   var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), i, e, fin, p;
-  for (i = 0; i < CAL_OF.length; i++) {
-    e = CAL_OF[i]; if (!calOfOn(e.tipo === "l" ? "l" : "e")) continue;
+  var CT = calTodo();
+  for (i = 0; i < CT.length; i++) {
+    e = CT[i]; if (!calOfOn(e.tipo === "l" ? "l" : "e")) continue;
     L.push("BEGIN:VEVENT", "UID:of" + e.tipo + e.f + "@casa-nena", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + icsFecha(e.f),
            "DTEND;VALUE=DATE:" + icsFecha(iso(sumaDias(fechaDe(e.hasta || e.f), 1))),
            "SUMMARY:" + icsEsc(emojiOf(e) + " " + e.t), "DESCRIPTION:" + icsEsc(e.s || ""), "TRANSP:TRANSPARENT", "END:VEVENT");
@@ -2742,6 +2824,7 @@ if (copiaPrevia) ofrecerRestaurar(true, copiaPrevia);
 setInterval(reloj, 10000);
 setInterval(vuelta, 30000);
 setInterval(cargarTiempo, 30 * 60000);
+setTimeout(revisarFestivos, 20000); setInterval(revisarFestivos, 24 * 3600000);   // job de los años siguientes
 setTimeout(function () { location.reload(); }, 12 * 3600000);   // recarga cada 12 h (el estado se conserva)
 </script>
 </body>
