@@ -1882,7 +1882,7 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.5.2";
+var VERSION_APP = "1.5.3";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
@@ -2956,7 +2956,15 @@ function cfgCui(i, campo, el) {
 }
 function cfgTg(el) { cfgTmp.tgToken = trim(el.value); }
 function cfgTgPersona(uid, el) { cfgTmp.tgPersonas[uid] = +el.value; }
-function tgDesvincular() { S.tgChat = null; guardar(); pintarConfig(); }
+// Desvincular el grupo (p. ej. tras borrar el grupo de pruebas): se olvida todo lo del grupo anterior
+function tgDesvincular() {
+  confirmar("¿Desvincular el grupo «" + esc(S.tgChat ? S.tgChat.nombre : "") + "»?<br><small>El QR de Telegram (botón Móviles) volverá a servir para crear el grupo nuevo.</small>", function () {
+    S.tgChat = null; S.tgInvita = ""; S.tgUsuarios = {}; S.tgUndo = {};
+    if (cfgTmp) cfgTmp.tgPersonas = {};
+    S.config.tgPersonas = {};
+    guardar(); pintarConfig();
+  });
+}
 function tgComprobar() {
   var tok = cfgTmp.tgToken;
   if (!tok) { $("tgEstado").innerHTML = "Pega primero el token."; return; }
@@ -3340,6 +3348,10 @@ function tgLlamar(metodo, params, ok, ko, espera) {
       S.tgChat.id = j.parameters.migrate_to_chat_id; guardar();
       params.chat_id = S.tgChat.id; tgLlamar(metodo, params, ok, ko, espera); return;
     }
+    // El grupo ya no existe o han sacado al bot: se desvincula para que el QR vuelva a servir para crear el grupo
+    if (S.tgChat && String(params.chat_id) === String(S.tgChat.id) && /kicked|chat not found|group chat was deleted|not a member|bot was blocked/i.test(d)) {
+      S.tgChat = null; S.tgInvita = ""; S.tgUsuarios = {}; S.tgUndo = {}; guardar();
+    }
     if (ko) ko(d || st || "sin red");
   }, "application/x-www-form-urlencoded", espera);
 }
@@ -3391,6 +3403,9 @@ function tgProcesar2(u) {
   if (m && m.chat) {
     var esGrupo = m.chat.type === "group" || m.chat.type === "supergroup";
     if (m.migrate_to_chat_id && S.tgChat && m.chat.id === S.tgChat.id) { S.tgChat.id = m.migrate_to_chat_id; guardar(); return; }
+    if (m.left_chat_member && m.left_chat_member.is_bot && m.left_chat_member.username === S.tgBot && S.tgChat && m.chat.id === S.tgChat.id) {
+      S.tgChat = null; S.tgInvita = ""; S.tgUsuarios = {}; S.tgUndo = {}; guardar(); return;   // han sacado al bot del grupo
+    }
     if (S.tgChat && S.tgChat.privado && esGrupo) S.tgChat = null;   // estaba vinculado a un chat privado: el grupo tiene preferencia
     if (!S.tgChat && !esGrupo) {               // chat privado con el bot: se explica y no se vincula
       tgLlamar("sendMessage", { chat_id: m.chat.id, text: "🐾 ¡Hola! Soy la tablet de casa. Añádeme al grupo de la familia (botón Móviles de la tablet → QR de Telegram) y os avisaré ahí de todo." });
@@ -3398,6 +3413,7 @@ function tgProcesar2(u) {
     }
     if (!S.tgChat) {                            // el primer grupo que escribe (o que añade al bot) queda vinculado
       S.tgChat = { id: m.chat.id, nombre: m.chat.title || m.chat.first_name || "chat" };
+      S.tgInvita = "";                          // el enlace de invitación era del grupo anterior
       tgEnviar("🐾 Hola, soy la tablet de casa",
         "Este chat queda vinculado. Escribid aquí lo que haga falta comprar (leche, huevos…), «tarea …», «hecho …», «lista» o «tareas». Os iré avisando de todo." +
         (S.tgLeeTodo === false ? "\n\n⚠️ Ahora mismo solo veo los botones y los comandos con /. Para que lea todo lo que escribís: en @BotFather → /setprivacy → Disable, y sacadme y volvedme a meter en el grupo." : ""), null);
