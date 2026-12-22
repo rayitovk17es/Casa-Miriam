@@ -25,6 +25,9 @@ pueden convivir en el mismo dispositivo.
   tablet al llegar a la wifi de casa con un atajo (instrucciones en la página del QR del calendario).
 - **Telegram**: resumen a las 8:00 ("qué día va a hacer", eventos de hoy, tareas, compra) y aviso a las
   19:00 de los eventos de mañana.
+- **Salvapantallas de día a pantalla completa**: Nena vestida según el tiempo de ahora (paraguas si llueve, gorro si
+  hace frío o nieva, gafas y toalla si hace sol, bufanda si está nublado) con el cielo animado detrás (lluvia, nubes,
+  sol con rayos, nieve). Cambia de lado cada 10 minutos. De noche sigue Nena durmiendo.
 - **Calendarios oficiales de A Coruña**: botones 🎒 Escolar y 🎉 Festivos encima del mes (también en Ajustes y en
   el iPhone). Vacaciones y días sin cole del curso 2026/27 (Xunta) y festivos laborales de 2027 (Galicia + locales de
   A Coruña). Salen en Próximos eventos, en los avisos de Telegram ("Mañana no hay cole", "Mañana vuelve el cole",

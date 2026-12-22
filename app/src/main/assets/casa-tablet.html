@@ -298,6 +298,57 @@ var CONFIG = {
   @keyframes duerme { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.012,1.02); } }
   @keyframes corazon { 0%,70% { opacity:0; transform:translateY(10px) scale(.5); } 78% { opacity:1; transform:translateY(0) scale(1); } 100% { opacity:0; transform:translateY(-50px) scale(1.1); } }
   @keyframes zzz { 0% { opacity:0; transform:translate(0,0) scale(.6); } 25% { opacity:.9; } 100% { opacity:0; transform:translate(50px,-110px) scale(1.25); } }
+  /* De día: pantalla completa con Nena vestida según el tiempo y el cielo animado detrás */
+  #sCielo { display:none; position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  #sClima { display:none; position:absolute; bottom:2%; height:92%; max-width:52%; object-fit:contain; right:5%;
+    filter:drop-shadow(0 18px 24px rgba(60,30,10,.22)); animation:nenaDia 7s ease-in-out infinite; transform-origin:50% 100%; transition:opacity 1.2s; }
+  #salva.sdia #sCielo, #salva.sdia #sClima { display:block; }
+  #salva.sdia #sNena { display:none; }
+  #salva.sdia #salvaCont { width:480px; margin-left:0; margin-top:0; transform:translateY(-50%); left:6%; top:50%;
+    background:rgba(255,250,243,.78); border-radius:30px; padding:26px 26px 22px 26px; box-shadow:0 10px 40px rgba(60,30,10,.14);
+    transition:left 3s ease-in-out, top 6s ease-in-out; }
+  #salva.sdia.izq #sClima { right:auto; left:5%; }
+  #salva.sdia #sTiempo { font-size:24px; margin:14px 0 6px 0; color:var(--choco); }
+  #salva.sdia #sFrase { display:block; }
+  #sFrase { display:none; font-size:19px; color:var(--caramelo); font-style:italic; margin:2px 0 10px 0; }
+  @media (min-width:1600px) { #salva.sdia #salvaCont { width:640px; padding:36px; } #salva.sdia #sHora { font-size:160px; }
+    #salva.sdia #sFecha { font-size:32px; } #salva.sdia #sTiempo { font-size:34px; } #sFrase { font-size:26px; } #salva.sdia #sResumen, #salva.sdia #sEvento { font-size:26px; } }
+  @media (max-width:1400px) { #salva.sdia #salvaCont { width:400px; } #salva.sdia #sHora { font-size:100px; } #sClima { max-width:50%; } }
+  @media (max-width:1100px) { #salva.sdia #salvaCont { width:340px; padding:20px; } #salva.sdia #sHora { font-size:84px; } #sClima { max-width:56%; height:84%; } }
+  @keyframes nenaDia { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-10px) rotate(1deg); } }
+  /* Cielos */
+  #salva.c-lluvia { background:linear-gradient(180deg, #8c9cab 0%, #b7c2c9 55%, #d9d4c8 100%); }
+  #salva.c-nublado { background:linear-gradient(180deg, #c3cdd6 0%, #e3e2dc 60%, #efe5d6 100%); }
+  #salva.c-sol { background:linear-gradient(170deg, #ffe7a8 0%, #ffd3a1 45%, #f8e9d4 100%); }
+  #salva.c-frio { background:linear-gradient(180deg, #c9dcea 0%, #e6eef3 60%, #f6f1ea 100%); }
+  .gota { position:absolute; top:-120px; width:3px; height:100px; border-radius:2px; background:linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.95));
+    animation:cae linear infinite; }
+  @keyframes cae { from { transform:translate(0,0) rotate(14deg); } to { transform:translate(-34vh,130vh) rotate(14deg); } }
+  .onda { position:absolute; bottom:3%; width:70px; height:14px; border:2px solid rgba(255,255,255,.7); border-radius:50%; opacity:0; animation:onda 2.6s ease-out infinite; }
+  @keyframes onda { 0% { opacity:.9; transform:scale(.2); } 100% { opacity:0; transform:scale(1.6); } }
+  .rayo { position:absolute; inset:0; background:#fff; opacity:0; animation:rayo 17s infinite; }
+  @keyframes rayo { 0%,90%,93%,100% { opacity:0; } 91%,94% { opacity:.55; } }
+  .nube { position:absolute; left:0; animation:nube linear infinite; }
+  .nube svg { display:block; width:100%; height:auto; }
+  @keyframes nube { from { transform:translateX(-45vw); } to { transform:translateX(120vw); } }
+  .sol { position:absolute; left:-140px; top:-140px; width:420px; height:420px; border-radius:50%;
+    background:radial-gradient(circle, #fff6c9 0%, #ffd866 38%, rgba(255,200,80,.0) 70%); animation:late 6s ease-in-out infinite; }
+  .rayos { position:absolute; left:-620px; top:-620px; width:1380px; height:1380px; border-radius:50%; opacity:.45;
+    background:repeating-conic-gradient(rgba(255,244,200,.9) 0deg 7deg, rgba(255,244,200,0) 7deg 20deg);
+    -webkit-mask-image:radial-gradient(circle, #000 18%, transparent 62%); mask-image:radial-gradient(circle, #000 18%, transparent 62%);
+    animation:gira 90s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  @keyframes late { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
+  .chispa { position:absolute; bottom:-20px; width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.9);
+    box-shadow:0 0 10px 3px rgba(255,236,170,.8); animation:sube linear infinite; }
+  @keyframes sube { 0% { transform:translateY(0); opacity:0; } 15% { opacity:1; } 100% { transform:translateY(-105vh); opacity:0; } }
+  .copo { position:absolute; top:-30px; animation:nieva linear infinite; }
+  .copo i { display:block; border-radius:50%; background:#fff; box-shadow:0 0 6px rgba(255,255,255,.9); animation:vaiven 3.4s ease-in-out infinite alternate; }
+  @keyframes nieva { to { transform:translateY(112vh); } }
+  @keyframes vaiven { from { transform:translateX(-18px); } to { transform:translateX(18px); } }
+  .escarcha { position:absolute; left:0; right:0; bottom:0; height:16%; background:linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.85)); }
+  .vaho { position:absolute; width:120px; height:60px; border-radius:50%; background:radial-gradient(rgba(255,255,255,.9), rgba(255,255,255,0) 70%); opacity:0; animation:vaho 6s ease-out infinite; }
+  @keyframes vaho { 0%,55% { opacity:0; transform:scale(.4); } 70% { opacity:.8; } 100% { opacity:0; transform:translate(60px,-40px) scale(1.5); } }
   /* De noche: fondo con Nena durmiendo, todo tenue */
   #salva.noche { background:#1a100a; background-image:radial-gradient(circle at 30% 30%, #2a1a10 0%, #140c07 70%); }
   #salva.noche #sFondo, #salva.noche .zz, #salva.noche .luna { display:block; }
@@ -636,13 +687,15 @@ var CONFIG = {
 
 <div id="pie"></div>
 <div id="salva" onclick="cerrarSalva()">
+  <div id="sCielo"></div>
+  <img id="sClima" src="nena-nublado.webp" alt="">
   <img id="sFondo" src="nena-duerme.webp" alt="">
   <div class="luna"></div>
   <span class="zz z1">z</span><span class="zz z2">z</span><span class="zz z3">z</span>
   <div id="salvaCont">
     <div id="sHora">--:--</div><div id="sFecha"></div>
     <div id="sNena"><img src="nena.webp" alt="Nena"><span class="corazon">❤️</span><span class="corazon c2">🐾</span></div>
-    <div id="sTiempo"></div><div id="sResumen"></div><div id="sEvento"></div>
+    <div id="sTiempo"></div><div id="sFrase"></div><div id="sResumen"></div><div id="sEvento"></div>
   </div>
 </div>
 <div id="velo"><div id="caja"></div></div>
@@ -1000,6 +1053,56 @@ var despierto = 0, brilloBajo = null, ultimoToque = ahora(), modoSalva = "", mov
 function despertar() { ultimoToque = ahora(); if (!modoSalva) despierto = ahora() + 60000; }
 // Al tocar el salvapantallas solo se quita (el toque no llega al panel de debajo)
 function cerrarSalva() { ultimoToque = ahora(); despierto = ahora() + 60000; reloj(); }
+
+// ---------- Clima del salvapantallas de día ----------
+// lluvia (paraguas), frio (gorro), sol (gafas y toalla) o nublado (bufanda)
+function climaNena() {
+  var c = S.clima; if (!c) return "nublado";
+  var k = c.cod, t = c.temp;
+  if ((k >= 51 && k <= 67) || (k >= 80 && k <= 82) || k >= 95) return "lluvia";
+  if ((k >= 71 && k <= 77) || k === 85 || k === 86 || t <= 8) return "frio";
+  if (k <= 1 || (k === 2 && t >= 19) || t >= 25) return "sol";
+  return "nublado";
+}
+var FRASES_CLIMA = {
+  lluvia: ["Hoy toca chubasquero 🌂", "Nena dice: paseo cortito y a casa", "Día de charcos (y de toalla al volver)"],
+  frio: ["Abrigaos bien, que hace frío ❄️", "Nena ya tiene puesto el gorro", "Día de mantita y sofá"],
+  sol: ["¡Qué día tan bueno hace! ☀️", "Nena ya ha puesto la toalla", "Buen día para un paseo largo"],
+  nublado: ["Día gris, pero sin lluvia ☁️", "Nena no se fía de esas nubes", "Bufanda por si acaso"]
+};
+var NUBE_SVG = '<svg viewBox="0 0 220 100"><path d="M40 92c-20 0-34-14-34-30s14-29 32-29c4-18 21-31 41-31 18 0 33 10 39 25 5-3 11-4 17-4 19 0 34 14 35 32 15 2 26 14 26 28 0 5-1 9-4 9z"/></svg>';
+var climaPintado = "";
+function cieloDe(cl) {
+  var h = "", i, w = window.innerWidth;
+  function r(a, b) { return a + Math.random() * (b - a); }
+  if (cl === "lluvia") {
+    for (i = 0; i < 4; i++) h += '<div class="nube" style="top:' + r(-4, 14) + '%;width:' + r(380, 620) + 'px;animation-duration:' + r(80, 150) + 's;animation-delay:-' + r(0, 150) + 's;fill:#7d8b99;opacity:.75">' + NUBE_SVG + "</div>";
+    for (i = 0; i < 70; i++) h += '<div class="gota" style="left:' + r(0, 125) + '%;animation-duration:' + r(.7, 1.25) + 's;animation-delay:-' + r(0, 2) + 's;opacity:' + r(.35, .9) + '"></div>';
+    for (i = 0; i < 6; i++) h += '<div class="onda" style="left:' + r(5, 90) + '%;bottom:' + r(1, 7) + '%;animation-delay:-' + r(0, 2.6) + 's;animation-duration:' + r(2, 3.2) + 's"></div>';
+    if (S.clima && S.clima.cod >= 95) h += '<div class="rayo"></div>';
+  } else if (cl === "nublado") {
+    for (i = 0; i < 7; i++) h += '<div class="nube" style="top:' + r(-5, 60) + '%;width:' + r(260, 640) + 'px;animation-duration:' + r(90, 200) + 's;animation-delay:-' + r(0, 200) + 's;fill:' +
+      (i % 3 ? "#ffffff" : "#d6dce2") + ";opacity:" + r(.55, .95) + '">' + NUBE_SVG + "</div>";
+  } else if (cl === "sol") {
+    h += '<div class="rayos"></div><div class="sol"></div>';
+    for (i = 0; i < 18; i++) h += '<div class="chispa" style="left:' + r(0, 100) + '%;animation-duration:' + r(14, 26) + 's;animation-delay:-' + r(0, 26) + 's;transform:scale(' + r(.5, 1.2) + ')"></div>';
+    for (i = 0; i < 2; i++) h += '<div class="nube" style="top:' + r(5, 30) + '%;width:' + r(220, 320) + 'px;animation-duration:' + r(160, 240) + 's;animation-delay:-' + r(0, 240) + 's;fill:#fff;opacity:.7">' + NUBE_SVG + "</div>";
+  } else {
+    for (i = 0; i < 60; i++) { var t = r(4, 11); h += '<div class="copo" style="left:' + r(0, 100) + '%;animation-duration:' + r(9, 18) + 's;animation-delay:-' + r(0, 18) + 's;opacity:' + r(.5, 1) + '"><i style="width:' + t + "px;height:" + t + 'px;animation-delay:-' + r(0, 3.4) + 's"></i></div>'; }
+    h += '<div class="escarcha"></div>';
+  }
+  return h;
+}
+function pintarClima(lado) {
+  var cl = climaNena(), s = $("salva");
+  s.className = "sdia c-" + cl + (lado ? " izq" : "");
+  if (cl !== climaPintado) {
+    climaPintado = cl;
+    $("sCielo").innerHTML = cieloDe(cl);
+    $("sClima").src = "nena-" + cl + ".webp";
+    var fr = FRASES_CLIMA[cl]; $("sFrase").innerHTML = esc(fr[Math.floor(Math.random() * fr.length)]);
+  }
+}
 // modo: "" (panel), "dia" (Nena despierta) o "noche" (Nena dormida)
 function salvapantallas(modo) {
   var s = $("salva"), d = new Date();
@@ -1007,7 +1110,8 @@ function salvapantallas(modo) {
     modoSalva = modo;
     s.className = modo === "noche" ? "noche" : "";
     s.style.display = modo ? "block" : "none";
-    movida = 0;
+    movida = 0; climaPintado = "";
+    if (modo !== "dia") $("sCielo").innerHTML = "";   // sin animaciones fuera del día (ahorra batería)
   }
   if (!modo) return;
   $("sHora").innerHTML = dos(d.getHours()) + ":" + dos(d.getMinutes());
@@ -1020,6 +1124,19 @@ function salvapantallas(modo) {
   var px = modo === "noche" ? eventosDe(iso(sumaDias(d, 1))) : null, prox = proximos(14);
   $("sEvento").innerHTML = px ? (px.length ? "Mañana: " + esc(px.map(function (e) { return emojiCat(e.cat) + " " + tituloEv(e, iso(sumaDias(d, 1))); }).join(" · ")) : "")
     : (prox.length ? "Próximo: " + emojiCat(prox[0].ev.cat) + " " + esc(tituloEv(prox[0].ev, prox[0].f)) + " · " + esc(cuandoTxt(prox[0].f)) : "");
+  if (modo === "dia") {
+    // Nena y la tarjeta cambian de lado cada 10 minutos y la tarjeta sube o baja un poco cada minuto (no se queda marcada la pantalla)
+    var lado = Math.floor(ahora() / 600000) % 2;
+    pintarClima(lado);
+    if (ahora() - movida > 60000) {
+      movida = ahora();
+      var cc = $("salvaCont");
+      cc.style.left = lado ? "auto" : "6%"; cc.style.right = lado ? "6%" : "auto";
+      cc.style.top = Math.round(40 + Math.random() * 20) + "%";
+    }
+    return;
+  }
+  $("salvaCont").style.right = "";
   // Cada minuto Nena se cambia de sitio poco a poco (así la pantalla no muestra siempre lo mismo)
   if (ahora() - movida > 60000) {
     movida = ahora();
@@ -1840,6 +1957,7 @@ function cargarTiempo() {
     var d; try { d = JSON.parse(txt); } catch (e) { return; }
     var c = d.current || {}, w = WMO[c.weather_code] || ["🌡", ""], html = "", i, f, p;
     S.tiempo = w[0] + " " + Math.round(c.temperature_2m) + "° · " + w[1];
+    S.clima = { cod: c.weather_code, temp: c.temperature_2m };
     S.lluvia = avisoLluvia(d);
     $("ahora").innerHTML = '<div class="ico">' + iconoTiempo(c.weather_code, "wt grande") + '</div><div class="t">' + Math.round(c.temperature_2m) + "°</div>" +
       '<div class="d">' + w[1] + (c.relative_humidity_2m != null ? " · " + c.relative_humidity_2m + "% hum." : "") +
