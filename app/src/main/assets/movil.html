@@ -65,7 +65,8 @@
   .rv:first-of-type { border-top:none; }
   .rv .nm { flex:1; font-size:16px; } .rv .nm small { display:block; color:var(--tenue); font-size:12.5px; }
   .rv button { border:none; border-radius:11px; padding:8px 10px; font-size:14px; background:#efe1cf; }
-  .rv button.si { background:var(--cafe); color:#fff; }
+  .rv button.si { background:var(--cafe); color:#fff; } .rv button.no { background:#f6ddd5; color:#c2452d; }
+  .fila .quitar { border:none; background:#f3e6d4; color:#8f6a4c; width:34px; height:34px; border-radius:17px; font-size:15px; flex:0 0 auto; }
   /* Calendario */
   .calCab { display:flex; align-items:center; gap:8px; margin:6px 4px 8px 4px; }
   .calCab .t { flex:1; font-size:22px; color:var(--cafe); }
@@ -499,10 +500,11 @@ var busca = "";
 function pintarCompra() {
   var h = '<div class="anadir" style="margin-top:12px"><input id="nuevaCompra" placeholder="¿Qué hay que comprar?" enterkeyhint="done"><button class="btn" onclick="anadirCompra()">Añadir</button></div>';
   if (E.revisar.length) {
-    h += '<div class="revisa"><h4>🔎 Revisa si queda…</h4>';
+    h += '<div class="revisa"><h4>🔎 ¿Queda en casa…? <small style="font-weight:400;color:#8f6a4c">🚫 = ya no lo compramos</small></h4>';
     E.revisar.forEach(function (r) {
       h += '<div class="rv"><span class="nm">' + r.emoji + " " + esc(r.n) + "<small>comprado hace " + r.desde + " días</small></span>" +
-        '<button class="si" onclick="compraTxt(\'' + esc(r.n) + '\')">Añadir</button><button onclick="queda(\'' + esc(r.k) + '\')">Aún queda</button></div>';
+        '<button class="si" onclick="compraTxt(\'' + esc(r.n) + '\')">No queda</button><button onclick="queda(\'' + esc(r.k) + '\')">Sí, queda</button>' +
+        '<button class="no" onclick="accion({tipo:\'nocomprar\',k:\'' + esc(r.k) + '\'},\'Vale, ya no te lo pregunto\')">🚫</button></div>';
     });
     h += "</div>";
   }
@@ -512,7 +514,8 @@ function pintarCompra() {
   orden.forEach(function (s) {
     if (!grupos[s]) return;
     lista += '<div class="grupo">' + grupos[s][0].emoji + " " + esc(grupos[s][0].secN) + "</div>";
-    grupos[s].forEach(function (c) { lista += '<div class="fila" id="c' + c.id + '" onclick="comprado(' + c.id + ')"><span class="chk"></span><div class="tx"><div class="ti">' + esc(c.txt) + "</div></div></div>"; });
+    grupos[s].forEach(function (c) { lista += '<div class="fila" id="c' + c.id + '"><span class="chk" onclick="comprado(' + c.id + ')"></span><div class="tx" onclick="comprado(' + c.id + ')"><div class="ti">' + esc(c.txt) + "</div></div>" +
+      '<button class="quitar" onclick="borrarCompra(' + c.id + ')" aria-label="Quitar">✕</button></div>'; });
   });
   h += '<h2>Lista de la compra <span class="n">' + (E.compra.length || "") + '</span></h2><div class="tarj">' + (lista || '<div class="vacio">La lista está vacía</div>') + "</div>";
   h += '<button class="btn ancho sec" onclick="accion({ tipo: \'enviarLista\' }, \'Lista enviada al grupo\')">📨 Mandar la lista al grupo de Telegram</button>';
@@ -533,6 +536,7 @@ function pintarChips() {
 function anadirCompra() { var v = $("nuevaCompra").value.trim(); if (!v) return; $("nuevaCompra").value = ""; accion({ tipo: "compra", txt: v }, "🛒 Apuntado"); }
 function compraTxt(n, b) { if (b) { b.disabled = true; b.style.opacity = .4; } accion({ tipo: "compra", txt: n }, "🛒 " + n); }
 function queda(k) { accion({ tipo: "queda", k: k }, "Vale, lo vuelvo a preguntar más adelante"); }
+function borrarCompra(id) { var el = $("c" + id); if (el) el.className += " fuera"; setTimeout(function () { accion({ tipo: "compra_borrar", id: id }, "🗑 Quitado (no cuenta como comprado)"); }, 220); }
 function comprado(id) { var el = $("c" + id); if (el) el.className += " fuera"; setTimeout(function () { accion({ tipo: "comprado", id: id }); }, 220); }
 // Cómo vamos
 function pintarResumen() {

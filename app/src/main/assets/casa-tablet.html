@@ -432,6 +432,9 @@ var CONFIG = {
   .lolaAct { display:flex; gap:18px; align-items:center; background:linear-gradient(120deg,#fff4cf,#fde7d6); border-radius:18px; padding:14px 18px; margin:6px 0 10px 0; }
   .lolaAct img { width:110px; height:110px; object-fit:contain; } .lolaAct > div { flex:1; }
   .lolaAct b { font-size:20px; color:var(--cafe); } .lolaAct p { margin:6px 0 0 0; }
+  #caja .acc.tres { display:flex; gap:8px; flex-wrap:wrap; text-align:center; }
+  #caja .acc.tres span { flex:1 1 30%; margin:0; float:none; padding:14px 8px; }
+  .rv .b.no { background:#f6ddd5; color:#c2452d; min-width:34px; text-align:center; }
   /* ---------- Nenapuntos ---------- */
   #v-puntos { overflow-y:auto; } #v-puntos.on { display:block; }
   #npIn { max-width:1240px; margin:0 auto; padding:4px 6px 40px 6px; }
@@ -1079,10 +1082,12 @@ function anadirCompra(texto, origen) {
     t = trim(partes[i]);
     if (!t || existe(S.compra, t)) continue;
     t = t.charAt(0).toUpperCase() + t.substr(1);
-    S.compra.push({ id: S.sig++, txt: t });
-    nuevos.push(t);
+    var it = { id: S.sig++, txt: t };
+    S.compra.push(it);
+    nuevos.push(it);
   }
-  if (nuevos.length) cambio("🛒 Añadido: " + nuevos.join(", ") + (origen ? " (" + origen + ")" : ""));
+  if (nuevos.length) cambio("🛒 Añadido: " + nuevos.map(function (x) { return x.txt; }).join(", ") + (origen ? " (" + origen + ")" : ""));
+  return nuevos;
 }
 // Persona como número (0, 1, 2 = los dos, -1 = nadie), así el historial no depende de los nombres
 function idxPersona(nombre) {
@@ -1169,6 +1174,7 @@ function tocar(cual, id) {
   for (i = 0; i < l.length; i++) if (l[i].id === id) it = l[i];
   if (!it) return;
   if (cual === "tareas") { preguntarQuien(it); return; }
+  if (cual === "compra") { tocarCompra(id); return; }
   confirmar("¿Ya lo tenéis?<br><br><b>" + esc(it.txt) + "</b>", function () { quitar(cual, id, ""); });
 }
 // Al marcar una tarea: ¿quién la ha hecho? (resaltado quien la tenía asignada)
@@ -1868,7 +1874,7 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.3.1";
+var VERSION_APP = "1.4";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
@@ -1914,7 +1920,8 @@ function infoHtml() {
      "<li><b>Cuidados de Nena:</b> pipeta, desparasitar, peluquería y vacuna salen solos como tarea cuando toca (se cambian en Ajustes).</li></ul>"],
     ["", "nena-sol.webp", "Lista de la compra",
      "<ul><li>Se ordena por <b>secciones del súper</b> (fruta, carne, lácteos, pan, bebé, limpieza, Nena…) para ir por pasillos.</li>" +
-     "<li>La app aprende cada cuánto compráis cada cosa. Cuando toca, sale en <b>«Revisa si queda…»</b>: <i>Añadir</i> la apunta; <i>Aún queda</i> le dice que dura más y vuelve a preguntar más tarde.</li>" +
+     "<li>Al tocar algo de la lista pregunta <b>«¿Ya lo tenéis?»</b>: <i>Sí, comprado</i> lo tacha (y la app aprende cada cuánto lo compráis), <i>No, sigue en la lista</i> lo deja, y <i>Ya no hace falta</i> lo quita sin contarlo como comprado. En el iPhone, la ✕ de cada cosa hace lo mismo.</li>" +
+     "<li>Cuando toca, sale en <b>«¿Queda en casa…?»</b>: <i>No queda</i> lo apunta; <i>Sí, queda</i> le dice que dura más y vuelve a preguntar más tarde; <b>🚫</b> = ya no lo compramos, y deja de preguntarlo (vuelve solo si algún día lo volvéis a comprar).</li>" +
      "<li><b>Compradas antes:</b> todo lo que habéis comprado alguna vez, para añadirlo con un toque, con buscador.</li>" +
      "<li>Botón para mandar la lista al grupo de Telegram: cada cosa lleva un botón para tacharla en el súper.</li></ul>"],
     ["", "nena_moneda.png", "Nenapuntos de Carlota",
@@ -1939,8 +1946,9 @@ function infoHtml() {
      "<li><code>el martes de la semana que viene peluquería de Nena a las 11 de la mañana</code> · <code>comida con Pepe y Ana el domingo a mediodía</code></li></ul>" +
      "Entiende <i>hoy, mañana, pasado mañana, el viernes, el sábado que viene</i> (el próximo que llega), <i>el martes de la semana que viene</i>, <i>el 15, el 15 de enero, 15/1</i> y horas como <i>a las 5</i> (si no decís «de la mañana», de 1 a 7 entiende tarde), <i>a las 9 de la noche, a las 17:30, a las 5 y media, a mediodía</i>. " +
      "El bot contesta qué ha apuntado, con dos botones: <b>↩ Deshacer</b> y <b>🛒 Era para la compra</b>. La hora, el tipo o la persona se cambian tocando el evento en la tablet o en el iPhone.</li>" +
-     "<li><b>🛒 A la compra:</b> cualquier otra cosa: <code>leche</code>, <code>huevos, tomates, pan</code>. Para tachar: <code>hecho leche</code>. <code>lista</code> manda la lista con un botón por cosa.</li>" +
-     "<li><b>🧹 Tareas:</b> <code>tarea llamar al fontanero</code> la añade para hoy; <code>tareas</code> manda las de hoy con botones ✔.</li>" +
+     "<li><b>🛒 A la compra:</b> cualquier otra cosa: <code>leche</code>, <code>huevos, tomates, pan</code>, <code>falta papel de cocina</code>. El bot contesta qué ha apuntado con <b>↩ Deshacer</b> y <b>🔀 No era para la compra</b> (os pregunta dónde iba). Para tachar: <code>hecho leche</code> (con <b>↩ Volver a ponerlo</b>). <code>lista</code> manda la lista con un botón por cosa.</li>" +
+     "<li><b>🤔 Si duda, pregunta:</b> si escribís una frase que no parece compra (<code>a Carlota se le ha caído un diente</code>), el bot pregunta dónde apuntarla: <b>📖 Recuerdo</b>, <b>🧹 Tarea</b>, <b>🛒 Compra</b> o <b>✖ En ningún sitio</b>.</li>" +
+     "<li><b>🧹 Tareas:</b> <code>tarea llamar al fontanero</code> la añade para hoy (con ↩ Deshacer); <code>tareas</code> manda las de hoy con botones ✔.</li>" +
      "<li><b>📖 Recuerdos:</b> <code>recuerdo Héctor ha dicho agua por primera vez</code>.</li>" +
      "<li><b>📸 Fotos:</b> mandad una foto (con texto si queréis) y va al salvapantallas. Con el texto <code>recuerdo …</code> se guarda también en Recuerdos.</li>" +
      "<li><b>🍽 Menú:</b> <code>menú</code> manda el de la semana.</li>" +
@@ -2450,6 +2458,107 @@ function eventoDeshacer(id, aCompra) {
   }
   return false;
 }
+
+
+// =====================================================================
+//  TELEGRAM: el bot confirma lo que apunta (con «Deshacer») y pregunta cuando duda
+//  S.tgUndo = { clave: { tipo, ... } } guarda lo necesario para deshacer o mover (las 80 últimas)
+// =====================================================================
+function tgGuardaUndo(o) {
+  if (!S.tgUndo) S.tgUndo = {};
+  var k = String(S.sig++); o.t = ahora(); S.tgUndo[k] = o;
+  var ks = Object.keys(S.tgUndo); if (ks.length > 80) ks.sort(function (a, b) { return S.tgUndo[a].t - S.tgUndo[b].t; }).slice(0, ks.length - 80).forEach(function (x) { delete S.tgUndo[x]; });
+  return k;
+}
+// ¿Parece una frase (y no algo para comprar)?
+function pareceFrase(t) {
+  var w = trim(t).split(/\s+/).length;
+  if (/[,;\n]/.test(t)) return false;                                   // «leche, huevos» es una lista
+  if (w >= 5) return true;
+  return w >= 3 && /\b(ha|han|he|hemos|has|se|le|les|me|nos|te|est[aá]|estamos|est[aá]n|tiene|tienen|dice|dijo|ayer|porque|qu[eé]|mi|tu|su)\b/i.test(t);
+}
+// Lo que llega por Telegram y no es un comando: compra, o pregunta si hay dudas
+function tgTextoLibre(t, origen, q) {
+  var r = /^(?:comprar|compra|falta|faltan|no queda|no quedan|hay que comprar|apunta|a[ñn]ade|a[ñn]adir)[:\s]+(.+)$/i.exec(t);
+  if (!r && pareceFrase(t)) { tgPreguntarDonde(t, origen, q); return; }
+  tgApuntarCompra(r ? r[1] : t, origen);
+}
+function tgApuntarCompra(txt, origen) {
+  var nuevos = anadirCompra(txt, origen) || [];
+  if (!nuevos.length) { tgEnviar("🛒 Ya estaba en la lista", txt, null); return; }
+  var k = tgGuardaUndo({ tipo: "compra", ids: nuevos.map(function (x) { return x.id; }), txt: txt, origen: origen });
+  tgEnviar("🛒 Apuntado en la compra", nuevos.map(function (x) { return x.txt; }).join(", "),
+    [{ label: "↩ Deshacer", body: "undo#" + k }, { label: "🔀 No era para la compra", body: "mover#" + k }]);
+}
+function tgPreguntarDonde(txt, origen, q) {
+  var k = tgGuardaUndo({ tipo: "duda", txt: txt, origen: origen, q: q });
+  tgEnviar("🤔 ¿Dónde lo apunto?", "«" + txt + "»",
+    [{ label: "📖 Es un recuerdo", body: "duda#" + k + "#recuerdo" }, { label: "🧹 Es una tarea", body: "duda#" + k + "#tarea" },
+     { label: "🛒 A la compra", body: "duda#" + k + "#compra" }, { label: "✖ En ningún sitio", body: "duda#" + k + "#nada" }]);
+}
+// Confirmaciones de tareas, recuerdos y tachados
+function tgConfirmarTarea(it, origen) {
+  var k = tgGuardaUndo({ tipo: "tarea", id: it.id, txt: it.txt });
+  tgEnviar("🧹 Tarea para hoy", it.txt, [{ label: "↩ Deshacer", body: "undo#" + k }]);
+}
+function tgConfirmarRecuerdo(r) {
+  var k = tgGuardaUndo({ tipo: "recuerdo", id: r.id });
+  tgEnviar("📖 Guardado en Recuerdos", "«" + r.txt + "» · " + recNombre(r.quien), [{ label: "↩ Deshacer", body: "undo#" + k }]);
+}
+function tgConfirmarTachado(lista, txt) {
+  var k = tgGuardaUndo({ tipo: "tachado", lista: lista, txt: txt });
+  tgEnviar(lista === "compra" ? "✔ Tachado de la compra" : "✔ Tarea hecha", txt, [{ label: "↩ Volver a ponerlo", body: "undo#" + k }]);
+}
+// Botones: undo#k, mover#k, duda#k#destino. Devuelve el texto con el que queda el mensaje
+function tgUndoBoton(data, quien) {
+  var r, u, i, res = "";
+  if ((r = /^undo#(\d+)$/.exec(data))) {
+    u = (S.tgUndo || {})[r[1]]; if (!u) return "Ya no se puede deshacer";
+    delete S.tgUndo[r[1]];
+    if (u.tipo === "compra") { S.compra = S.compra.filter(function (c) { return u.ids.indexOf(c.id) < 0; }); cambio("↩ Quitado de la compra: " + u.txt); res = "↩ Deshecho por " + quien; }
+    else if (u.tipo === "tarea") { S.tareas = S.tareas.filter(function (x) { return x.id !== u.id; }); cambio("↩ Tarea quitada: " + u.txt); res = "↩ Deshecho por " + quien; }
+    else if (u.tipo === "recuerdo") { S.recuerdos = (S.recuerdos || []).filter(function (x) { return x.id !== u.id; }); guardar(); res = "↩ Recuerdo quitado"; }
+    else if (u.tipo === "tachado") { if (u.lista === "compra") anadirCompra(u.txt, quien); else anadirTarea(u.txt, quien); res = "↩ Vuelve a estar en la lista"; }
+    pintar(); return res;
+  }
+  if ((r = /^mover#(\d+)$/.exec(data))) {
+    u = (S.tgUndo || {})[r[1]]; if (!u || u.tipo !== "compra") return "Ya no se puede mover";
+    delete S.tgUndo[r[1]];
+    S.compra = S.compra.filter(function (c) { return u.ids.indexOf(c.id) < 0; }); cambio("↩ Quitado de la compra: " + u.txt);
+    tgPreguntarDonde(u.txt, u.origen, null);
+    return "Quitado de la compra 👇";
+  }
+  if ((r = /^duda#(\d+)#(\w+)$/.exec(data))) {
+    u = (S.tgUndo || {})[r[1]]; if (!u) return "Ya estaba resuelto";
+    delete S.tgUndo[r[1]];
+    if (r[2] === "recuerdo") { var rc = recuerdoNuevo(u.txt, null, quien); if (rc) tgConfirmarRecuerdo(rc); return "📖 A Recuerdos"; }
+    if (r[2] === "tarea") { anadirTarea(u.txt, quien); var tt = S.tareas[S.tareas.length - 1]; if (tt) tgConfirmarTarea(tt); return "🧹 A tareas"; }
+    if (r[2] === "compra") { tgApuntarCompra(u.txt, u.origen); return "🛒 A la compra"; }
+    return "✖ No lo apunto";
+  }
+  return "";
+}
+
+// =====================================================================
+//  COMPRA: «¿Ya lo tenéis?» con tres respuestas y cosas que ya no se compran
+// =====================================================================
+function tocarCompra(id) {
+  var it = null, i; for (i = 0; i < S.compra.length; i++) if (S.compra[i].id === id) it = S.compra[i];
+  if (!it) return;
+  $("caja").className = "";
+  $("caja").innerHTML = "¿Ya lo tenéis?<br><b>" + esc(it.txt) + "</b>" +
+    '<div class="acc tres"><span class="si" onclick="cerrar(); quitar(\'compra\',' + id + ',\'\')">✔ Sí, comprado</span>' +
+    '<span onclick="cerrar()">No, sigue en la lista</span>' +
+    '<span class="peligro" onclick="cerrar(); borrarDeCompra(' + id + ')">🗑 Ya no hace falta</span></div>';
+  $("velo").style.display = "block";
+}
+// Quitar sin contar como comprado (no enseña nada a «Revisa si queda»)
+function borrarDeCompra(id, origen) {
+  for (var i = 0; i < S.compra.length; i++) if (S.compra[i].id === id) { var it = S.compra.splice(i, 1)[0]; cambio("🗑 Quitado de la compra: " + it.txt + (origen ? " (" + origen + ")" : "")); return true; }
+  return false;
+}
+// «No lo compramos»: deja de sugerirse en «Revisa si queda» (vuelve si un día se compra)
+function noLoCompramos(k) { var r = S.comprado[k]; if (!r) return; r.ignorar = 1; guardar(); pintar(); }
 
 // ---------- Clima del salvapantallas de día ----------
 // lluvia (paraguas), frio (gorro), sol (gafas y toalla) o nublado (bufanda)
@@ -3097,7 +3206,7 @@ function leerEntrada() {
   }, function () { leyendo = false; });
 }
 // Lo que llega escrito desde el móvil (ntfy o Telegram). q: quién lo manda si se sabe.
-function procesarMensaje(t, origen, q) {
+function procesarMensaje(t, origen, q, tg) {
   origen = origen || "desde el móvil";
   t = trim(t).replace(/^\/(\w+)(@\w+)?/, "$1");     // "/lista@CasaBot" -> "lista"
   var b = t.toLowerCase(), r;
@@ -3114,10 +3223,14 @@ function procesarMensaje(t, origen, q) {
   if ((r = /^hecho#(\d+)$/.exec(b))) { quitar("tareas", +r[1], origen, q != null && q >= 0 ? q : null); return; }   // botón ✔
   if ((r = /^compra#(\d+)$/.exec(b))) { quitar("compra", +r[1], origen); return; }
   if ((r = /^deber#(\d+)$/.exec(b))) { marcarDeber(+r[1], origen); return; }
-  if ((r = /^tarea[:\s]+(.+)$/i.exec(t))) { anadirTarea(r[1], origen); return; }
+  if ((r = /^tarea[:\s]+(.+)$/i.exec(t))) {
+    var nT = S.tareas.length; anadirTarea(r[1], origen);
+    if (tg) { if (S.tareas.length > nT) tgConfirmarTarea(S.tareas[S.tareas.length - 1]); else tgEnviar("🧹 Esa tarea ya estaba", r[1], null); }
+    return;
+  }
   if ((r = /^recuerdo[:\s]+([\s\S]+)$/i.exec(t))) {
     var rr = recuerdoNuevo(r[1], null, origen.replace(/ por Telegram$/, ""));
-    if (rr) publicar("📖 Guardado en Recuerdos", "«" + rr.txt + "» · " + recNombre(rr.quien), ["star"]);
+    if (rr) { if (tg) tgConfirmarRecuerdo(rr); else publicar("📖 Guardado en Recuerdos", "«" + rr.txt + "» · " + recNombre(rr.quien), ["star"]); }
     return;
   }
   if (b === "menu" || b === "menú") {
@@ -3126,11 +3239,15 @@ function procesarMensaje(t, origen, q) {
     return;
   }
   if ((r = /^(hecho|hecha|comprado|quitar)[:\s]+(.+)$/i.exec(t))) {
+    var bq = trim(r[2]).toLowerCase(), hallado = null;
+    ["compra", "tareas"].forEach(function (li) { S[li].forEach(function (x) { if (!hallado && x.txt.toLowerCase().indexOf(bq) >= 0) hallado = { li: li, txt: x.txt }; }); });
     if (!buscarYQuitar(r[2], origen)) publicar("Casa", "No encuentro «" + r[2] + "» en las listas", ["question"]);
+    else if (tg && hallado) tgConfirmarTachado(hallado.li, hallado.txt);
     return;
   }
   var evT = eventoDesdeTexto(t, origen);           // «el sábado barbacoa con Lara» → calendario
   if (evT) { confirmarEventoTg(evT); return; }
+  if (tg) { tgTextoLibre(t, origen, q); return; }   // compra (con «Deshacer») o pregunta dónde va
   anadirCompra(t, origen);
 }
 
@@ -3221,14 +3338,20 @@ function tgProcesar(u) {
     quien = q === 0 || q === 1 ? P[q] : (m.from && m.from.first_name) || "Telegram";
     if (m.photo || m.document) { fotoRecibida(m, quien); return; }
     if (!m.text) return;
-    procesarMensaje(m.text, quien + " por Telegram", q);
-    tgLlamar("setMessageReaction", { chat_id: m.chat.id, message_id: m.message_id, reaction: [{ type: "emoji", emoji: "👍" }] });
+    procesarMensaje(m.text, quien + " por Telegram", q, true);
   } else if (cq && cq.message && S.tgChat && cq.message.chat.id === S.tgChat.id) {
     S.tgUsuarios[String(cq.from.id)] = cq.from.first_name || "?";
     q = tgPersona(cq.from);
     quien = q === 0 || q === 1 ? P[q] : cq.from.first_name || "Telegram";
     var data = String(cq.data || ""), hecho = false, r;
     if (/^np/.test(data)) { npTg(data, cq, quien); return; }
+    if (/^(undo|mover|duda)#/.test(data)) {
+      var resU = tgUndoBoton(data, quien);
+      tgLlamar("answerCallbackQuery", { callback_query_id: cq.id, text: resU });
+      tgLlamar("editMessageText", { chat_id: S.tgChat.id, message_id: cq.message.message_id, text: escH(cq.message.text || "") + "\n<i>" + escH(resU) + "</i>",
+        parse_mode: "HTML", reply_markup: { inline_keyboard: [] } });
+      guardar(); return;
+    }
     if ((r = /^hecho#(\d+)$/.exec(data))) hecho = quitar("tareas", +r[1], quien + " por Telegram", q >= 0 ? q : null);
     else if ((r = /^compra#(\d+)$/.exec(data))) hecho = quitar("compra", +r[1], quien + " por Telegram");
     else if ((r = /^deber#(\d+)$/.exec(data))) hecho = marcarDeber(+r[1], quien + " por Telegram");
@@ -3295,6 +3418,8 @@ function casaApi(ruta, pin, cuerpo) {
           break;
         case "deber_deshacer": desmarcarDeber(id); break;
         case "queda": quedaTodavia(String(b.k || "")); break;
+        case "nocomprar": noLoCompramos(String(b.k || "")); break;
+        case "compra_borrar": borrarDeCompra(id, origen); break;
         case "recuerdo": recuerdoNuevo(String(b.txt || ""), b.quien == null || b.quien === "" ? null : +b.quien, yo >= 0 ? P[yo] : "móvil"); break;
         case "np":
           var quienNp = yo >= 0 ? P[yo] : "móvil";
@@ -4254,7 +4379,7 @@ function apuntarCompra(txt) {
   if (!r.fechas) r.fechas = [];
   if (r.fechas[r.fechas.length - 1] !== h) r.fechas.push(h);
   if (r.fechas.length > 12) r.fechas.splice(0, r.fechas.length - 12);
-  delete r.posp;
+  delete r.posp; delete r.ignorar;
 }
 // Días que suele durar: media de los últimos intervalos entre compras (o la estimación inicial)
 function duracionDe(r) {
@@ -4268,7 +4393,7 @@ function porRevisar() {
   for (k in S.comprado) {
     if (!S.comprado.hasOwnProperty(k)) continue;
     r = S.comprado[k];
-    if (!r.fechas || !r.fechas.length || existe(S.compra, r.n) || (r.posp && r.posp > h)) continue;
+    if (!r.fechas || !r.fechas.length || r.ignorar || existe(S.compra, r.n) || (r.posp && r.posp > h)) continue;
     dur = duracionDe(r); if (!dur) continue;
     desde = diasEntre(r.fechas[r.fechas.length - 1], h);
     if (desde >= dur * 0.85) l.push({ n: r.n, k: k, desde: desde, ratio: desde / dur });
@@ -4307,11 +4432,12 @@ function pintarCompraLista() {
 function pintarCompraRapida() {
   var rv = porRevisar(), h = "", i, l = [], k, r, q = buscaCompra.toLowerCase();
   if (rv.length) {
-    h += '<div class="revisa"><h4>🔎 Revisa si queda…</h4>';
+    h += '<div class="revisa"><h4>🔎 ¿Queda en casa…? <span class="v">🚫 = ya no lo compramos</span></h4>';
     for (i = 0; i < rv.length; i++)
       h += '<div class="rv"><span class="nm">' + seccionDe(rv[i].n)[2] + " " + esc(rv[i].n) + '<span class="v">comprado hace ' + rv[i].desde + (rv[i].desde === 1 ? " día" : " días") + "</span></span>" +
-        '<span class="b si" onclick="anadirRevisar(\'' + esc(rv[i].k).replace(/'/g, "\\'") + '\')">Añadir</span>' +
-        '<span class="b" onclick="quedaTodavia(\'' + esc(rv[i].k).replace(/'/g, "\\'") + '\')">Aún queda</span></div>';
+        '<span class="b si" onclick="anadirRevisar(\'' + esc(rv[i].k).replace(/'/g, "\\'") + '\')">No queda</span>' +
+        '<span class="b" onclick="quedaTodavia(\'' + esc(rv[i].k).replace(/'/g, "\\'") + '\')">Sí, queda</span>' +
+        '<span class="b no" onclick="noLoCompramos(\'' + esc(rv[i].k).replace(/'/g, "\\'") + '\')" title="No lo compramos">🚫</span></div>';
     h += "</div>";
   }
   // compradas antes (buscador) + lo de siempre
