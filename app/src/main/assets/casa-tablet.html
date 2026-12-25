@@ -1883,7 +1883,7 @@ function npParaMovil() {
 //  Información de la app (Ajustes → Información de la app)
 //  Se escribe con los valores reales de la configuración (horas, PIN, bot…)
 // =====================================================================
-var VERSION_APP = "1.6";
+var VERSION_APP = "1.6.1";
 function abrirInfo() { $("info").innerHTML = '<div id="infoIn">' + infoHtml() + "</div>"; $("info").style.display = "block"; $("info").scrollTop = 0; }
 function cerrarInfo() { $("info").style.display = "none"; }
 function infoIr(id) { var e = $(id); if (e) $("info").scrollTop = e.offsetTop - 10; }
@@ -1944,7 +1944,7 @@ function infoHtml() {
      "<ul><li>El bot " + esc(bot) + " está en vuestro grupo. Solo hace caso a ese grupo.</li>" +
      "<li><b>Lo que podéis escribir:</b> mirad el apartado <b>«Qué le podéis decir al bot»</b>: eventos con palabras normales, compra, tareas, recuerdos, fotos y menú.</li>" +
      "<li><b>Avisos:</b> a las <b>" + hT + "</b> el resumen de la mañana (qué día va a hacer, eventos, tareas, deberes y lo que quizá falte en casa); a las <b>" + esc(hE) + "</b> lo de mañana; " + (hN ? "a las <b>" + esc(hN) + "</b> las tareas que quedan; " : "") + "a las <b>" + esc(hP) + "</b> los Nenapuntos; y el <b>domingo a partir de las 18:00</b>, la semana que viene (eventos, días sin cole, deberes, tareas y menú). Los botones de los mensajes funcionan al momento.</li>" +
-     "<li>En el botón <b>Móviles</b> está el QR para meter el bot en el grupo.</li></ul>"],
+     "<li><b>Para meter el bot en el grupo:</b> primero cread el grupo en Telegram (✏️ → Nuevo grupo, con la familia); luego, en el botón <b>Móviles</b>, escanead el QR de Telegram y <b>elegid ese grupo</b>. El QR no crea grupos: solo mete al bot en uno que ya exista. También se puede hacer desde el grupo: Añadir miembros → @" + esc(S.tgBot || "CasaNena_bot") + ".</li></ul>"],
     ["", "nena_huella.png", "Qué le podéis decir al bot",
      "<p>Se escribe en el grupo de Telegram como si fuera una persona. Estos son los ejemplos que entiende:</p>" +
      "<ul><li><b>📅 Al calendario</b> (cualquier frase que diga un día):<ul>" +
@@ -4339,7 +4339,7 @@ function icsTexto() {
 // =====================================================================
 function tgConocerBot() {
   if (tgConocerBot.pidiendo) return; tgConocerBot.pidiendo = true;
-  tgLlamar("getMe", {}, function (r) { tgConocerBot.pidiendo = false; S.tgBot = r.username; S.tgLeeTodo = !!r.can_read_all_group_messages; S.tgBotT = ahora(); guardar(); },
+  tgLlamar("getMe", {}, function (r) { tgConocerBot.pidiendo = false; S.tgBot = r.username; S.tgLeeTodo = !!r.can_read_all_group_messages; S.tgUneGrupos = r.can_join_groups !== false; S.tgBotT = ahora(); guardar(); },
            function () { tgConocerBot.pidiendo = false; });
 }
 function tgPedirInvitacion(listo) {
@@ -4351,12 +4351,20 @@ function abrirConectar() {
   tgPedirInvitacion(function () { pintarConectar(url); });
 }
 function pintarConectar(url) {
+  if (cfg().tgToken && S.tgBot && !S.tgChat && ahora() - (S.tgBotT || 0) > 20000) tgConocerBot();
   var tg = "", tgTxt = "", h;
   if (!cfg().tgToken) tgTxt = "Falta el bot de Telegram: pon su token en Ajustes.";
   else if (!S.tgBot) tgTxt = "Conectando con Telegram… vuelve a abrir esta ventana en unos segundos.";
-  else if (!S.tgChat) { tg = "https://t.me/" + S.tgBot + "?startgroup=casa"; tgTxt = "Escanéalo para <b>crear el grupo de la familia</b> con Nena dentro. Elige o crea el grupo y añade también al otro."; }
+  else if (!S.tgChat) {
+    tg = "https://t.me/" + S.tgBot + "?startgroup=casa";
+    tgTxt = "Para <b>crear el grupo de la familia</b> con el bot dentro:<br>" +
+      "<b>1.</b> En Telegram: lápiz ✏️ → <b>Nuevo grupo</b>, añade a la familia y créalo.<br>" +
+      "<b>2.</b> Escanea este QR y <b>elige ese grupo</b> (el QR no crea grupos: solo mete al bot en uno que ya exista).<br>" +
+      "<small>O dentro del grupo: nombre del grupo → <b>Añadir miembros</b> → busca <b>@" + esc(S.tgBot) + "</b>.</small>";
+  }
   else if (S.tgInvita) { tg = S.tgInvita; tgTxt = "Escanéalo para <b>entrar al grupo</b> «" + esc(S.tgChat.nombre) + "»."; }
   else { tg = "https://t.me/" + S.tgBot; tgTxt = "Grupo «" + esc(S.tgChat.nombre) + "» vinculado. Para que este QR invite al grupo, haced a Nena administradora del grupo."; }
+  if (S.tgBot && S.tgUneGrupos === false) tgTxt = '<span style="color:#c2452d">⚠️ El bot no se puede meter en grupos. En @BotFather: <b>/setjoingroups</b> → @' + esc(S.tgBot) + " → <b>Enable</b>, y vuelve a abrir esta ventana.</span><br>" + tgTxt;
   if (S.tgBot && S.tgLeeTodo === false) tgTxt = '<span style="color:#c2452d">⚠️ El bot todavía no puede leer lo que escribís en el grupo (los botones sí funcionan). En @BotFather: <b>/setprivacy</b> → @' + esc(S.tgBot) +
     " → <b>Disable</b>. Si ya estaba en el grupo, sacadlo y volvedlo a meter.</span><br>" + tgTxt;
   h = '<div style="font-size:25px;color:var(--cafe);margin-bottom:12px">Conectar los móviles</div><div class="qrs">' +
@@ -4669,7 +4677,7 @@ function vuelta() {
   generarDia();
   avisoEventos();
   leerUbicacion();
-  if (cfg().tgToken && (!S.tgBot || (!S.tgLeeTodo && ahora() - (S.tgBotT || 0) > 600000))) tgConocerBot();   // se vuelve a mirar cada 10 min mientras no lea el grupo
+  if (cfg().tgToken && (!S.tgBot || ((!S.tgLeeTodo || S.tgUneGrupos === false) && ahora() - (S.tgBotT || 0) > 60000))) tgConocerBot();   // se vuelve a mirar cada 10 min mientras no lea el grupo
   avisarCambioIp();
   if (cfg().tgToken) tgEscuchar(); else leerEntrada();   // Telegram si está puesto; si no, ntfy
   jobEnvio();
